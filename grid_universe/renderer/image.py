@@ -1,6 +1,6 @@
 """Image-based renderer utilities.
 
-Transforms a ``State`` into a composited RGBA image using per-entity
+Transforms a ``World`` into a composited RGBA image using per-entity
 ``Appearance`` metadata, property-derived image variants, optional group
 recoloring and motion glyph overlays.
 
@@ -35,23 +35,27 @@ Performance Notes
 """
 
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Hashable
 from pathlib import Path
 import colorsys
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any
+from typing import Any, TypeVar
 from PIL import Image
-from grid_universe.components.properties.appearance import Appearance
-from grid_universe.state import State
-from grid_universe.types import EntityID
-from grid_universe.utils.image import (
+from grid_universe.core.world import World
+from grid_universe.core.entity import EntityID
+from grid_universe.plugins.appearance.components import Appearance
+from grid_universe.renderer.image_utils import (
     draw_direction_triangles_on_image,
     recolor_image_keep_tone,
 )
-from grid_universe.utils.ds import HashableDict
 import os
 import random
+from grid_universe.plugins.doorkey.components import Key, Locked
+from grid_universe.plugins.ai_patrol.components import Patrol
+from grid_universe.plugins.position.components import Position
+from grid_universe.plugins.position.resources import GridConfig
+from grid_universe.plugins.portal.components import Portal
 
 
 DEFAULT_RESOLUTION = 640
@@ -59,6 +63,15 @@ DEFAULT_SUBICON_PERCENT = 0.4
 DEFAULT_ASSET_ROOT = os.path.join(Path(__file__).parent.parent.resolve(), "assets")
 
 ObjectAsset = tuple[str, tuple[str, ...]]
+K = TypeVar("K", bound=Hashable)
+V = TypeVar("V", bound=Hashable)
+
+
+class HashableDict(dict[K, V]):
+    """Dictionary wrapper used only as an immutable renderer cache key."""
+
+    def __hash__(self) -> int:  # type: ignore[override]
+        return hash(frozenset(self.items()))
 
 
 @dataclass(frozen=True)
@@ -107,7 +120,7 @@ IMAGEN1_IMAGE_MAP: ImageMap = ImageMap(
         ("human", tuple([])): "imagen1/human",
         ("human", tuple(["dead"])): "imagen1/sleeping",
         ("coin", tuple([])): "imagen1/coin",
-        ("core", tuple(["requirable"])): "imagen1/gem",
+        ("core", tuple(["required"])): "imagen1/gem",
         ("box", tuple([])): "imagen1/metalbox",
         ("box", tuple(["pushable"])): "imagen1/box",
         ("monster", tuple([])): "imagen1/robot",
@@ -136,7 +149,7 @@ KENNEY_IMAGE_MAP: ImageMap = ImageMap(
         ): "kenney/animated_characters/male_adventurer/maleAdventurer_idle.png",
         ("human", tuple(["dead"])): "kenney/animated_characters/zombie/zombie_fall.png",
         ("coin", tuple([])): "kenney/items/coinGold.png",
-        ("core", tuple(["requirable"])): "kenney/items/gold_1.png",
+        ("core", tuple(["required"])): "kenney/items/gold_1.png",
         ("box", tuple([])): "kenney/tiles/boxCrate.png",
         ("box", tuple(["pushable"])): "kenney/tiles/boxCrate_double.png",
         ("monster", tuple([])): "kenney/enemies/slimeBlue.png",
@@ -161,7 +174,7 @@ FUTURAMA_IMAGE_MAP: ImageMap = ImageMap(
         ("human", tuple([])): "futurama/character01",
         ("human", tuple(["dead"])): "futurama/character02",
         ("coin", tuple([])): "futurama/character03",
-        ("core", tuple(["requirable"])): "futurama/character04",
+        ("core", tuple(["required"])): "futurama/character04",
         ("box", tuple([])): "futurama/character06",
         ("box", tuple(["pushable"])): "futurama/character07",
         ("monster", tuple([])): "futurama/character08",
@@ -192,21 +205,24 @@ IMAGE_MAP_REGISTRY: dict[str, ImageMap] = {
 
 # --- Grouping Rules ---
 
-GroupRule = Callable[[State, EntityID], str | None]
+GroupRule = Callable[[World, EntityID], str | None]
 
 
-def key_door_group_rule(state: State, eid: EntityID) -> str | None:
-    if eid in state.key:
-        return f"key:{state.key[eid].key_id}"
-    if eid in state.locked:
-        return f"key:{state.locked[eid].key_id}"
+def key_door_group_rule(world: World, eid: EntityID) -> str | None:
+    key = world.get(eid, Key)
+    if key is not None:
+        return f"key:{key.key_id}"
+    locked = world.get(eid, Locked)
+    if locked is not None:
+        return f"key:{locked.key_id}"
     return None
 
 
-def portal_pair_group_rule(state: State, eid: EntityID) -> str | None:
-    if eid not in state.portal:
+def portal_pair_group_rule(world: World, eid: EntityID) -> str | None:
+    portal = world.get(eid, Portal)
+    if portal is None:
         return None
-    pair = state.portal[eid].pair_entity
+    pair = portal.pair_entity
     a, b = (eid, pair) if eid <= pair else (pair, eid)
     return f"portal:{a}-{b}"
 
@@ -218,7 +234,7 @@ DEFAULT_GROUP_RULES: list[GroupRule] = [
 
 
 def derive_groups(
-    state: State, rules: list[GroupRule] = DEFAULT_GROUP_RULES
+    world: World, rules: list[GroupRule] = DEFAULT_GROUP_RULES
 ) -> dict[EntityID, str | None]:
     """Apply grouping rules to each entity.
 
@@ -227,7 +243,7 @@ def derive_groups(
     using the original image shading).
 
     Args:
-        state (State): Simulation state.
+        world: Simulation world.
         rules (List[GroupRule]): Ordered list of functions; first non-None group returned is used.
 
     Returns:
@@ -235,10 +251,10 @@ def derive_groups(
     """
     rule_groups: dict[str, set[str]] = defaultdict(set)
     out: dict[EntityID, str | None] = {}
-    for eid, _ in state.position.items():
+    for eid in world.components(Position):
         group: str | None = None
         for rule in rules:
-            group = rule(state, eid)
+            group = rule(world, eid)
             if group is not None:
                 rule_groups[rule.__name__].add(group)
                 break
@@ -292,54 +308,57 @@ def load_image(path: str, size: int) -> Image.Image | None:
         return None
 
 
-def get_eid_properties_map(state: State) -> dict[EntityID, tuple[str, ...]]:
+COMPONENT_PROPERTY_NAMES: dict[str, str] = {
+    "SpeedBoost": "speed",
+}
+
+
+def get_eid_properties_map(world: World) -> dict[EntityID, tuple[str, ...]]:
     """Build a mapping from eid to its component store names efficiently."""
     eid_to_props: dict[EntityID, list[str]] = {}
-    # Identify component stores once (avoid scanning __dict__ per eid)
-    component_store_names: list[str] = []
-    for name, value in state.__dict__.items():
-        if isinstance(value, dict) and not name.startswith("_"):
-            component_store_names.append(name)
-
-    for store_name in component_store_names:
-        store: dict[EntityID, Any] = getattr(state, store_name)
+    for component_type in world.component_types():
+        property_name = COMPONENT_PROPERTY_NAMES.get(
+            component_type.__name__, component_type.__name__.lower()
+        )
+        store = world.components(component_type)
         # Iterate keys once; append store_name to that eid’s props
         for eid in store.keys():
             lst = eid_to_props.get(eid)
             if lst is None:
-                eid_to_props[eid] = [store_name]
+                eid_to_props[eid] = [property_name]
             else:
-                lst.append(store_name)
+                lst.append(property_name)
 
     # Ensure all positioned eids exist (even if no components beyond position)
-    for eid in state.position.keys():
+    for eid in world.components(Position).keys():
         eid_to_props.setdefault(eid, [])
 
     return {eid: tuple(props) for eid, props in eid_to_props.items()}
 
 
 def get_object_renderings(
-    state: State,
+    world: World,
     eids: list[EntityID],
     groups: dict[EntityID, str | None],
     eid_properties_map: dict[EntityID, tuple[str, ...]],
 ) -> list[ObjectRendering]:
     """Build rendering descriptors for entity IDs in a single cell.
 
-    Inspects component stores on the ``State`` to infer property labels,
+    Inspects component stores on the ``World`` to infer property labels,
     movement direction and speed, then packages them in ``ObjectRendering``
     objects for subsequent image lookup and layering decisions.
     """
     renderings: list[ObjectRendering] = []
     default_appearance: Appearance = Appearance(name="none")
     for eid in eids:
-        appearance = state.appearance.get(eid, default_appearance)
+        appearance = world.get(eid, Appearance) or default_appearance
         properties = eid_properties_map[eid]
 
         move_dir: tuple[int, int] | None = None
         move_speed: int = 0
-        if eid in state.moving:
-            m = state.moving[eid]
+        mover = world.get(eid, Patrol)
+        if mover is not None:
+            m = mover
             move_dir = m.vector
             move_speed = m.speed
 
@@ -489,7 +508,7 @@ def render_cell(
 
 
 def get_floor_base_image(
-    state: State,
+    world: World,
     *,
     render_width: int,
     render_height: int,
@@ -513,8 +532,9 @@ def get_floor_base_image(
         )
         floor_tex = tex_lookup(FLOOR_RENDERING, cell_size)
         if floor_tex:
-            for y in range(state.height):
-                for x in range(state.width):
+            grid = world.resources.get(GridConfig)
+            for y in range(grid.height):
+                for x in range(grid.width):
                     base_img.paste(floor_tex, (x * cell_size, y * cell_size))
         base_cache[base_key] = base_img
     return base_img.copy()
@@ -551,15 +571,15 @@ def select_image_from_directory(
     return os.path.join(dir, chosen)
 
 
-def validate_appearance_names(state: State, image_map: ImageMap) -> None:
+def validate_appearance_names(world: World, image_map: ImageMap) -> None:
     """Validate that all appearance names in the state have a corresponding image.
 
     Raises:
         ValueError: If any appearance name in the state is missing from the image map.
     """
-    appearance_names_in_state = set(
-        appearance.name for appearance in state.appearance.values()
-    )
+    appearance_names_in_state = {
+        appearance.name for appearance in world.components(Appearance).values()
+    }
     appearance_names_in_state.add(FLOOR_RENDERING.appearance.name)
     appearance_names_in_image_map = set(name for (name, _) in image_map.keys())
     missing_names = appearance_names_in_state - appearance_names_in_image_map
@@ -581,7 +601,7 @@ def validate_image_map_files(image_map: ImageMap, asset_root: str) -> None:
 
 
 def render(
-    state: State,
+    world: World,
     resolution: int = DEFAULT_RESOLUTION,
     subicon_percent: float = DEFAULT_SUBICON_PERCENT,
     image_map: ImageMap | None = None,
@@ -591,10 +611,10 @@ def render(
     cell_cache: dict[tuple[Any, ...], Image.Image] | None = None,
     base_cache: dict[BaseCacheKey, Image.Image] | None = None,
 ) -> Image.Image:
-    """Render a ``State`` into a PIL Image.
+    """Render a ``World`` into a PIL Image.
 
     Args:
-        state (State): Game state to visualize.
+        world: Game world to visualize.
         resolution (int): Output image width in pixels (height derived from aspect ratio).
         subicon_percent (float): Relative size of corner icons compared to a cell's size.
         image_map (ImageMap | None): Mapping from ``(appearance name, property tuple)`` to asset path.
@@ -607,17 +627,18 @@ def render(
     Returns:
         Image.Image: Composited RGBA image of the entire grid.
     """
-    cell_size: int = resolution // state.width
+    grid = world.resources.get(GridConfig)
+    cell_size: int = resolution // grid.width
     subicon_size: int = int(cell_size * subicon_percent)
-    render_width: int = cell_size * state.width
-    render_height: int = cell_size * state.height
+    render_width: int = cell_size * grid.width
+    render_height: int = cell_size * grid.height
     target_width: int = resolution
-    target_height: int = (resolution * state.height) // state.width
+    target_height: int = (resolution * grid.height) // grid.width
 
     if image_map is None:
         image_map = DEFAULT_IMAGE_MAP
 
-    validate_appearance_names(state, image_map)
+    validate_appearance_names(world, image_map)
     validate_image_map_files(image_map, asset_root)
 
     if cache is None:
@@ -631,13 +652,13 @@ def render(
     for (obj_name, obj_properties), value in image_map.items():
         image_hmap[obj_name][tuple(obj_properties)] = value
 
-    state_rng = random.Random(state.seed)
+    state_rng = random.Random(grid.seed)
     object_seeds = [state_rng.randint(0, 2**31) for _ in range(len(image_map))]
     image_map_values = list(image_map.values())
     value_to_first_index = {v: i for i, v in enumerate(image_map_values)}
-    groups = derive_groups(state)
+    groups = derive_groups(world)
 
-    eid_properties_map: dict[EntityID, tuple[str, ...]] = get_eid_properties_map(state)
+    eid_properties_map: dict[EntityID, tuple[str, ...]] = get_eid_properties_map(world)
 
     def resolve_asset_path(object_rendering: ObjectRendering) -> str | None:
         path = get_path(object_rendering.asset(), image_hmap)
@@ -689,7 +710,7 @@ def render(
     tex_lookup = tex_lookup_fn or default_get_tex
 
     img = get_floor_base_image(
-        state,
+        world,
         render_width=render_width,
         render_height=render_height,
         cell_size=cell_size,
@@ -700,14 +721,14 @@ def render(
     )
 
     grid_entities: dict[tuple[int, int], list[EntityID]] = {}
-    for eid, pos in state.position.items():
+    for eid, pos in world.components(Position).items():
         grid_entities.setdefault((pos.x, pos.y), []).append(eid)
 
     for (x, y), eids in grid_entities.items():
         x0, y0 = x * cell_size, y * cell_size
 
         object_renderings = get_object_renderings(
-            state, eids, groups, eid_properties_map
+            world, eids, groups, eid_properties_map
         )
 
         background = choose_background(object_renderings)
@@ -795,10 +816,10 @@ class ImageRenderer:
         self._cell_cache = {}
         self._base_cache = {}
 
-    def render(self, state: State) -> Image.Image:
+    def render(self, world: World) -> Image.Image:
         """Render convenience wrapper using stored configuration."""
         return render(
-            state,
+            world,
             resolution=self.resolution,
             subicon_percent=self.subicon_percent,
             image_map=self.image_map,

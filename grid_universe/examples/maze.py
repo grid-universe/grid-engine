@@ -8,12 +8,12 @@ Design Goals
 ------------
 * Showcase composition of factories (agent, walls, doors, portals, hazards,
     power-ups, enemies) with reference wiring (e.g., portal pairing,
-  enemy pathfinding target reference to the agent) that are resolved during
-  ``to_state`` conversion.
+  enemy chase target reference to the agent) that are resolved during
+  ``to_world`` conversion.
 * Provide tunable difficulty levers: wall density, counts of required
   objectives, rewards, hazards, enemies, doors, portals and power-ups.
-* Illustrate how movement styles (static, directional patrol, straight-line
-  pathfinding, full pathfinding) can be expressed via component choices.
+* Illustrate how AI strategies (static, patrol, greedy chase,
+  path chase) can be expressed via component choices.
 
 Usage Example
 -------------
@@ -31,7 +31,7 @@ Power-Ups:
     Effects created with optional time or usage limits (speed, immunity,
     phasing) acting as pickups.
 Enemies:
-    Configurable movement style and lethality; pathfinding enemies reference
+    Configurable movement style and lethality; chasing enemies reference
     the agent to resolve target entity IDs later.
 Essential Path:
     Minimal union of shortest paths that touch required items and exit. Other
@@ -42,24 +42,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from enum import StrEnum, auto
-from typing import Any
+from typing import Any, Literal
 
 import random
 
-from grid_universe.state import State
-from grid_universe.types import (
-    EffectLimit,
-    EffectLimitAmount,
-    EffectType,
-)
-from grid_universe.movements import BaseMovement, CardinalMovement
-from grid_universe.objectives import BaseObjective, CollectAndExitObjective
-from grid_universe.components.properties import (
-    PathfindingType,
-    Direction,
-)
-from grid_universe.grid.gridstate import GridState, Position
-from grid_universe.grid.convert import to_state
+from grid_universe.core.world import World
+from grid_universe.plugins.movement.actions import Direction
+from grid_universe.grid.gridstate import GridState, ObjectiveName, Position
+from grid_universe.grid.convert import to_world
 from grid_universe.grid.entity import Entity
 from grid_universe.grid.factories import (
     create_agent,
@@ -73,11 +63,11 @@ from grid_universe.grid.factories import (
     create_box,
     create_monster,
     create_hazard,
-    create_speed_effect,
+    create_speed_boost_effect,
     create_immunity_effect,
     create_phasing_effect,
 )
-from grid_universe.utils.maze import (
+from grid_universe.examples.maze_utils import (
     generate_perfect_maze,
     adjust_maze_wall_percentage,
     all_required_path_positions,
@@ -89,6 +79,9 @@ from grid_universe.utils.maze import (
 # -------------------------
 
 EffectOption = dict[str, Any]
+EffectType = Literal["speed_boost", "phasing", "immunity"]
+EffectLimit = Literal["time", "usage"]
+EffectLimitAmount = int
 PowerupSpec = tuple[
     EffectType, EffectLimit | None, EffectLimitAmount | None, EffectOption
 ]
@@ -97,9 +90,9 @@ IsLethal = bool
 HazardSpec = tuple[str, DamageAmount, IsLethal]
 
 DEFAULT_POWERUPS: list[PowerupSpec] = [
-    (EffectType.SPEED, EffectLimit.TIME, 10, {"multiplier": 2}),
-    (EffectType.PHASING, EffectLimit.TIME, 10, {}),
-    (EffectType.IMMUNITY, EffectLimit.USAGE, 5, {}),
+    ("speed_boost", "time", 10, {"move_budget": 2}),
+    ("phasing", "time", 10, {}),
+    ("immunity", "usage", 5, {}),
 ]
 
 DEFAULT_HAZARDS: list[HazardSpec] = [
@@ -110,17 +103,17 @@ DEFAULT_HAZARDS: list[HazardSpec] = [
 
 class MovementType(StrEnum):
     STATIC = auto()
-    DIRECTIONAL = auto()
-    PATHFINDING_LINE = auto()
-    PATHFINDING_PATH = auto()
+    PATROL = auto()
+    GREEDY_CHASE = auto()
+    PATH_CHASE = auto()
 
 
 EnemySpec = tuple[DamageAmount, IsLethal, MovementType, int]
 BoxSpec = tuple[bool, int]
 
 DEFAULT_ENEMIES: list[EnemySpec] = [
-    (5, True, MovementType.DIRECTIONAL, 2),
-    (3, False, MovementType.PATHFINDING_LINE, 1),
+    (5, True, MovementType.PATROL, 2),
+    (3, False, MovementType.GREEDY_CHASE, 1),
 ]
 
 DEFAULT_BOXES: list[BoxSpec] = [
@@ -169,23 +162,23 @@ def generate(
     width: int,
     height: int,
     num_required_items: int = 1,
-    num_rewardable_items: int = 1,
+    num_reward_items: int = 1,
     num_portals: int = 1,
     num_doors: int = 1,
     health: int = 5,
     movement_cost: int = 1,
     required_item_reward: int = 10,
-    rewardable_item_reward: int = 10,
+    reward_item_reward: int = 10,
     boxes: list[BoxSpec] = DEFAULT_BOXES,
     powerups: list[PowerupSpec] = DEFAULT_POWERUPS,
     hazards: list[HazardSpec] = DEFAULT_HAZARDS,
     enemies: list[EnemySpec] = DEFAULT_ENEMIES,
     wall_percentage: float = 0.8,
-    movement: BaseMovement = CardinalMovement(),
-    objective: BaseObjective = CollectAndExitObjective(),
+    movement: str = "cardinal",
+    objective: ObjectiveName = "collect_exit",
     seed: int | None = None,
     turn_limit: int | None = None,
-) -> State:
+) -> World:
     """Generate a randomized maze game state.
 
     This function orchestrates maze carving, tile classification, entity
@@ -195,20 +188,20 @@ def generate(
         width (int): Width of the maze grid.
         height (int): Height of the maze grid.
         num_required_items (int): Number of required cores that must be collected before exit.
-        num_rewardable_items (int): Number of optional reward coins.
+        num_reward_items (int): Number of optional reward coins.
         num_portals (int): Number of portal pairs to place (each pair consumes two open cells).
         num_doors (int): Number of door/key pairs; each door is locked by its matching key.
         health (int): Initial agent health points.
         movement_cost (int): Base score cost applied once per action step.
         required_item_reward (int): Reward granted for collecting each required item.
-        rewardable_item_reward (int): Reward granted for each optional reward item (coin).
+        reward_item_reward (int): Reward granted for each optional reward item (coin).
         boxes (List[BoxSpec]): List defining ``(pushable?, speed)`` for box entities; speed > 0 creates moving boxes.
         powerups (List[PowerupSpec]): Effect specifications converted into pickup entities.
         hazards (List[HazardSpec]): Hazard specifications ``(appearance, damage, lethal)``.
         enemies (List[EnemySpec]): Enemy specifications ``(damage, lethal, movement type, speed)``.
         wall_percentage (float): Fraction of original maze walls to retain (``0.0`` => open field, ``1.0`` => perfect maze).
-        movement (BaseMovement): Movement system configuration for the level.
-        objective (BaseObjective): Win condition configuration for the level.
+        movement (str): Movement plugin rule name for the level.
+        objective (str): Win condition configuration for the level.
         seed (int | None): RNG seed for deterministic generation.
 
     Returns:
@@ -262,11 +255,11 @@ def generate(
         maze_grid, start_pos, required_positions, goal_pos
     )
 
-    # 6) Rewardable coins
-    for _ in range(num_rewardable_items):
+    # 6) Reward coins
+    for _ in range(num_reward_items):
         if not open_positions:
             break
-        gridstate.add(open_positions.pop(), create_coin(reward=rewardable_item_reward))
+        gridstate.add(open_positions.pop(), create_coin(reward=reward_item_reward))
 
     # 7) Portals (explicit pairing by reference)
     for _ in range(num_portals):
@@ -289,9 +282,9 @@ def generate(
 
     # 9) Powerups (as pickups)
     create_effect_fn_map: dict[EffectType, Callable[..., Entity]] = {
-        EffectType.SPEED: create_speed_effect,
-        EffectType.IMMUNITY: create_immunity_effect,
-        EffectType.PHASING: create_phasing_effect,
+        "speed_boost": create_speed_boost_effect,
+        "immunity": create_immunity_effect,
+        "phasing": create_phasing_effect,
     }
     for type_, lim_type, lim_amount, extra in powerups:
         if not open_positions:
@@ -299,8 +292,8 @@ def generate(
         pos = open_positions.pop()
         create_effect_fn = create_effect_fn_map[type_]
         kwargs = {
-            "time": lim_amount if lim_type == EffectLimit.TIME else None,
-            "usage": lim_amount if lim_type == EffectLimit.USAGE else None,
+            "time": lim_amount if lim_type == "time" else None,
+            "usage": lim_amount if lim_type == "usage" else None,
         }
         gridstate.add(pos, create_effect_fn(**extra, **kwargs))
 
@@ -318,37 +311,39 @@ def generate(
         direction = _random_direction(rng) if speed > 0 else None
         box = create_box(
             pushable=pushable,
-            moving_direction=direction,
-            moving_speed=speed,
+            patrol_direction=direction,
+            patrol_speed=speed,
         )
         gridstate.add(pos, box)
 
-    # 12) Enemies (wire pathfinding to agent by reference if requested)
+    # 12) Enemies (wire chasing strategies to agent by reference if requested)
     for dmg, lethal, mtype, mspeed in enemies:
         if not open_non_essential:
             break
         pos = open_non_essential.pop()
 
-        # Explicit pathfinding via reference to the agent
-        path_type: PathfindingType | None = None
-        if mtype == MovementType.PATHFINDING_LINE:
-            path_type = PathfindingType.STRAIGHT_LINE
-        elif mtype == MovementType.PATHFINDING_PATH:
-            path_type = PathfindingType.PATH
-
-        # If path_type is set, wire target to agent; otherwise directional/static
-        if path_type is not None:
+        if mtype == MovementType.GREEDY_CHASE:
             enemy = create_monster(
-                damage=dmg, lethal=lethal, pathfind_target=agent, path_type=path_type
+                damage=dmg,
+                lethal=lethal,
+                greedy_chase_target=agent,
             )
-        else:
+        elif mtype == MovementType.PATH_CHASE:
+            enemy = create_monster(
+                damage=dmg,
+                lethal=lethal,
+                path_chase_target=agent,
+            )
+        elif mtype == MovementType.PATROL:
             mdirection = _random_direction(rng) if mspeed > 0 else None
             enemy = create_monster(
                 damage=dmg,
                 lethal=lethal,
-                moving_direction=mdirection,
-                moving_speed=mspeed,
+                patrol_direction=mdirection,
+                patrol_speed=mspeed,
             )
+        else:
+            enemy = create_monster(damage=dmg, lethal=lethal)
 
         gridstate.add(pos, enemy)
 
@@ -365,5 +360,5 @@ def generate(
     for pos in wall_positions:
         gridstate.add(pos, create_wall())
 
-    # Convert to State (wiring is resolved inside to_state)
-    return to_state(gridstate)
+    # Convert to World (wiring is resolved inside to_world)
+    return to_world(gridstate)

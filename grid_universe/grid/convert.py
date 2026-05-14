@@ -1,146 +1,145 @@
-"""Conversion utilities between ``GridState`` and ``State``.
-
-GridState and State are complementary representations of game state:
-
-- **GridState**: Grid-centric, ideal for authoring and editing
-- **State**: ECS representation optimized for simulation and stepping
-
-Two primary operations:
-
-* ``to_state``: Build ECS State from a GridState with grid-based entities.
-* ``from_state``: Build GridState from an ECS State for editing/inspection.
-
-Handles wiring of portals, pathfinding targets, inventory & status effect
-embedding (nested lists -> separate entities), and assigns deterministic
-EntityIDs.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any
 
-from grid_universe.state import State
-from grid_universe.types import EntityID
-from grid_universe.components.properties import (
-    Position as PositionComp,
-    Inventory,
-    Status,
-    Pathfinding,
-    PathfindingType,
-    Portal,
+from grid_universe.core.entity import EntityID
+from grid_universe.core.world import World
+from grid_universe.grid.entity import BaseEntity, Entity
+from grid_universe.grid.gridstate import GridState, ObjectiveName, Position
+from grid_universe.plugins.ai_greedy_chase.components import GreedyChase
+from grid_universe.plugins.ai_path_chase.components import PathChase
+from grid_universe.plugins.clock.resources import Clock
+from grid_universe.plugins.inventory.components import Inventory
+from grid_universe.plugins.movement.resources import ActiveMovementRule
+from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
+from grid_universe.plugins.objective_collect_exit.resources import (
+    CollectExitObjectiveState,
 )
-from grid_universe.grid.gridstate import GridState, Position
-from grid_universe.grid.entity import BaseEntity, Entity, FIELD_TO_COMPONENT
+from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
+from grid_universe.plugins.objective_push.resources import PushObjectiveState
+from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveState
+from grid_universe.plugins.portal.components import Portal
+from grid_universe.plugins.position.components import Position as PositionComp
+from grid_universe.plugins.position.queries import build_position_index
+from grid_universe.plugins.position.resources import GridConfig
+from grid_universe.plugins.position.resources import (
+    PositionHistory,
+    PositionIndex,
+)
+from grid_universe.plugins.score.resources import Score, StepCost
+from grid_universe.plugins.status.components import Status
+from grid_universe.plugins.terminal.resources import TerminalState
 
 
-def _init_store_maps() -> dict[str, dict[EntityID, Any]]:
-    """Initialize component-store maps mirroring State."""
-    return {
-        # effects
-        "immunity": {},
-        "phasing": {},
-        "speed": {},
-        "time_limit": {},
-        "usage_limit": {},
-        # properties
-        "agent": {},
-        "appearance": {},
-        "blocking": {},
-        "collectible": {},
-        "collidable": {},
-        "cost": {},
-        "damage": {},
-        "dead": {},
-        "exit": {},
-        "health": {},
-        "inventory": {},
-        "key": {},
-        "lethal_damage": {},
-        "locked": {},
-        "moving": {},
-        "pathfinding": {},
-        "portal": {},
-        "position": {},
-        "pushable": {},
-        "requirable": {},
-        "rewardable": {},
-        "status": {},
-    }
+EntityIDsByObject = dict[int, EntityID]
 
 
 def _alloc_from_obj(
     obj: BaseEntity,
-    stores: dict[str, dict[EntityID, Any]],
+    world: World,
+    entity_ids: EntityIDsByObject,
     place_pos: Position | None = None,
 ) -> EntityID:
-    """Copy ECS/effect components from obj, and optionally set Position."""
-    eid: EntityID = obj.entity_id
-    assert eid is not None, "Entity must have an EntityID"
-
-    for store_name, comp in obj.iter_components():
-        stores[store_name][eid] = comp
-
+    entity_id = entity_ids[id(obj)]
+    world.reserve_entity(entity_id)
+    for _, component in obj.iter_components():
+        world.add_component(entity_id, component)
     if place_pos is not None:
-        x, y = place_pos
-        stores["position"][eid] = PositionComp(x, y)
-
-    return eid
+        world.add_component(entity_id, PositionComp(*place_pos))
+    return entity_id
 
 
-def _build_state(gridstate: GridState, stores: dict[str, dict[EntityID, Any]]) -> State:
-    """Construct State from component stores."""
-    return State(
-        width=gridstate.width,
-        height=gridstate.height,
-        movement=gridstate.movement,
-        objective=gridstate.objective,
-        # effects
-        immunity=stores["immunity"],
-        phasing=stores["phasing"],
-        speed=stores["speed"],
-        time_limit=stores["time_limit"],
-        usage_limit=stores["usage_limit"],
-        # properties
-        agent=stores["agent"],
-        appearance=stores["appearance"],
-        blocking=stores["blocking"],
-        collectible=stores["collectible"],
-        collidable=stores["collidable"],
-        cost=stores["cost"],
-        damage=stores["damage"],
-        dead=stores["dead"],
-        exit=stores["exit"],
-        health=stores["health"],
-        inventory=stores["inventory"],
-        key=stores["key"],
-        lethal_damage=stores["lethal_damage"],
-        locked=stores["locked"],
-        moving=stores["moving"],
-        pathfinding=stores["pathfinding"],
-        portal=stores["portal"],
-        position=stores["position"],
-        pushable=stores["pushable"],
-        requirable=stores["requirable"],
-        rewardable=stores["rewardable"],
-        status=stores["status"],
-        # meta
-        step_cost=gridstate.step_cost,
-        turn=gridstate.turn,
-        score=gridstate.score,
-        win=gridstate.win,
-        lose=gridstate.lose,
-        message=gridstate.message,
-        turn_limit=gridstate.turn_limit,
-        seed=gridstate.seed,
+def _add_resources(gridstate: GridState, world: World) -> None:
+    world.resources.add(GridConfig(gridstate.width, gridstate.height, gridstate.seed))
+    world.resources.add(ActiveMovementRule(gridstate.movement))
+    _add_objective_resources(gridstate, world)
+    world.resources.add(Score(gridstate.score))
+    world.resources.add(StepCost(gridstate.step_cost))
+    world.resources.add(Clock(gridstate.turn, gridstate.turn_limit))
+    world.resources.add(TerminalState(gridstate.win, gridstate.lose, gridstate.message))
+
+
+def _add_objective_resources(gridstate: GridState, world: World) -> None:
+    set_objective(world, gridstate.objective)
+
+
+def set_objective(world: World, objective: ObjectiveName) -> None:
+    world.resources.set(ExitObjectiveState, ExitObjectiveState(objective == "exit"))
+    world.resources.set(
+        CollectObjectiveState, CollectObjectiveState(objective == "collect")
+    )
+    world.resources.set(
+        CollectExitObjectiveState,
+        CollectExitObjectiveState(objective == "collect_exit"),
+    )
+    world.resources.set(
+        UnlockObjectiveState, UnlockObjectiveState(objective == "unlock")
+    )
+    world.resources.set(PushObjectiveState, PushObjectiveState(objective == "push"))
+
+
+def _prepare_position_resources(world: World) -> None:
+    if not world.resources.has(PositionIndex):
+        world.resources.add(PositionIndex())
+    if not world.resources.has(PositionHistory):
+        world.resources.add(PositionHistory())
+    world.resources.get(PositionIndex).index = build_position_index(
+        world.components(PositionComp)
     )
 
 
-def to_state(gridstate: GridState) -> State:
-    """Convert a GridState (grid of BaseEntity objects) into a State."""
-    stores: dict[str, dict[EntityID, Any]] = _init_store_maps()
+def _grid_objects(gridstate: GridState) -> list[BaseEntity]:
+    objects: dict[int, BaseEntity] = {}
+    for x in range(gridstate.width):
+        for y in range(gridstate.height):
+            for obj in gridstate.grid[x][y]:
+                _collect_materialized_objects(obj, objects)
+    return list(objects.values())
 
-    # source object -> eid for on-grid objects
+
+def _collect_materialized_objects(
+    obj: BaseEntity,
+    objects: dict[int, BaseEntity],
+) -> None:
+    object_id = id(obj)
+    if object_id in objects:
+        return
+    objects[object_id] = obj
+    for _, nested_objects in obj.iter_nested_objects():
+        for nested_obj in nested_objects:
+            _collect_materialized_objects(nested_obj, objects)
+
+
+def _assign_entity_ids(gridstate: GridState, world: World) -> EntityIDsByObject:
+    entity_ids: EntityIDsByObject = {}
+    explicit_ids: set[EntityID] = set()
+    objects = _grid_objects(gridstate)
+
+    for obj in objects:
+        entity_id = obj.entity_id
+        if entity_id is None:
+            continue
+        if entity_id in explicit_ids:
+            raise ValueError(f"Duplicate EntityID {entity_id} detected")
+        explicit_ids.add(entity_id)
+        world.reserve_entity(entity_id)
+        entity_ids[id(obj)] = entity_id
+
+    for obj in objects:
+        if id(obj) in entity_ids:
+            continue
+        entity_id = world.create_entity()
+        obj.entity_id = entity_id
+        entity_ids[id(obj)] = entity_id
+
+    return entity_ids
+
+
+def to_world(gridstate: GridState) -> World:
+    world = World()
+    _add_resources(gridstate, world)
+    entity_ids = _assign_entity_ids(gridstate, world)
     obj_to_eid: dict[int, EntityID] = {}
     placed: list[tuple[BaseEntity, EntityID]] = []
     seen_ids: set[EntityID] = set()
@@ -148,187 +147,189 @@ def to_state(gridstate: GridState) -> State:
     for x in range(gridstate.width):
         for y in range(gridstate.height):
             for obj in gridstate.grid[x][y]:
-                eid = _alloc_from_obj(obj, stores, place_pos=(x, y))
-                assert eid not in seen_ids, f"Duplicate EntityID {eid} detected"
-                seen_ids.add(eid)
-                obj_to_eid[id(obj)] = eid
-                placed.append((obj, eid))
+                entity_id = _alloc_from_obj(obj, world, entity_ids, place_pos=(x, y))
+                if entity_id in seen_ids:
+                    raise ValueError(f"Duplicate EntityID {entity_id} detected")
+                seen_ids.add(entity_id)
+                obj_to_eid[id(obj)] = entity_id
+                placed.append((obj, entity_id))
 
-                # Gather nested lists once
-                nested_lists: dict[str, list[BaseEntity]] = {
+                nested_lists = {
                     name: items for name, items in obj.iter_nested_objects()
                 }
-
-                # Inventory nested items
                 if "inventory_list" in nested_lists:
-                    base_inv = stores["inventory"].get(eid, Inventory(set()))
-                    item_ids: list[EntityID] = [
-                        _alloc_from_obj(item, stores, place_pos=None)
+                    inventory = world.get(entity_id, Inventory) or Inventory(set())
+                    item_ids = {
+                        _alloc_from_obj(item, world, entity_ids)
                         for item in nested_lists["inventory_list"]
-                    ]
-                    stores["inventory"][eid] = Inventory(
-                        item_ids=base_inv.item_ids | set(item_ids)
+                    }
+                    world.set_component(
+                        entity_id, Inventory, Inventory(inventory.item_ids | item_ids)
                     )
-
-                # Status nested effects
                 if "status_list" in nested_lists:
-                    base_status = stores["status"].get(eid, Status(set()))
-                    eff_ids: list[EntityID] = [
-                        _alloc_from_obj(eff, stores, place_pos=None)
-                        for eff in nested_lists["status_list"]
-                    ]
-                    stores["status"][eid] = Status(
-                        effect_ids=base_status.effect_ids | set(eff_ids)
+                    status = world.get(entity_id, Status) or Status(set())
+                    effect_ids = {
+                        _alloc_from_obj(effect, world, entity_ids)
+                        for effect in nested_lists["status_list"]
+                    }
+                    world.set_component(
+                        entity_id, Status, Status(status.effect_ids | effect_ids)
                     )
 
-    # Build State before wiring
-    state: State = _build_state(gridstate, stores)
+    for obj, entity_id in placed:
+        greedy_target = getattr(obj, "greedy_chase_target_ref", None)
+        if greedy_target is not None:
+            target_id = obj_to_eid.get(id(greedy_target))
+            if target_id is not None:
+                world.set_component(
+                    entity_id,
+                    GreedyChase,
+                    GreedyChase(target=target_id),
+                )
 
-    for obj, eid in placed:
-        tgt_obj = getattr(obj, "pathfind_target_ref", None)
-        if tgt_obj is None:
-            continue
-        tgt_eid = obj_to_eid.get(id(tgt_obj))
-        if tgt_eid is None:
-            continue
-        desired_type: PathfindingType = (
-            getattr(obj, "pathfinding_type", None) or PathfindingType.PATH
-        )
-        current = state.pathfinding.get(eid)
-        if current is None:
-            state.pathfinding[eid] = Pathfinding(target=tgt_eid, type=desired_type)
-        elif current.target is None:
-            state.pathfinding[eid] = Pathfinding(target=tgt_eid, type=current.type)
+        path_target = getattr(obj, "path_chase_target_ref", None)
+        if path_target is not None:
+            target_id = obj_to_eid.get(id(path_target))
+            if target_id is not None:
+                world.set_component(
+                    entity_id,
+                    PathChase,
+                    PathChase(target=target_id),
+                )
 
-    for obj, eid in placed:
+    for obj, entity_id in placed:
         mate_obj = getattr(obj, "portal_pair_ref", None)
         if mate_obj is None:
             continue
-        mate_eid = obj_to_eid.get(id(mate_obj))
-        if mate_eid is None:
+        mate_id = obj_to_eid.get(id(mate_obj))
+        if mate_id is None:
             continue
-        state.portal[eid] = Portal(pair_entity=mate_eid)
-        state.portal[mate_eid] = Portal(pair_entity=eid)
+        world.set_component(entity_id, Portal, Portal(pair_entity=mate_id))
+        world.set_component(mate_id, Portal, Portal(pair_entity=entity_id))
 
-    return state
+    _prepare_position_resources(world)
+    return world
 
 
-def _entity_object_from_state(state: State, eid: EntityID) -> Entity:
-    """Reconstruct a generic grid state Entity from a State entity id."""
+def _entity_object_from_world(world: World, entity_id: EntityID) -> Entity:
     kwargs: dict[str, Any] = {}
-    for store_name, _ in FIELD_TO_COMPONENT.items():
-        store = getattr(state, store_name, None)
-        if store is not None and eid in store:
-            kwargs[store_name] = store[eid]
+    for field_name, component_type in Entity.field_to_component().items():
+        component = world.get(entity_id, component_type)
+        if component is not None:
+            kwargs[field_name] = component
 
-    # Rebuild nested lists from Inventory/Status sets
-    if (
-        eid in state.inventory
-        and getattr(state.inventory[eid], "item_ids", None) is not None
-    ):
-        inventory_list: list[Entity] = [
-            _entity_object_from_state(state, item_eid)
-            for item_eid in state.inventory[eid].item_ids
+    inventory = world.get(entity_id, Inventory)
+    if inventory is not None:
+        kwargs["inventory_list"] = [
+            _entity_object_from_world(world, item_id) for item_id in inventory.item_ids
         ]
-        kwargs["inventory_list"] = inventory_list
         kwargs["inventory"] = Inventory(set())
     else:
         kwargs["inventory_list"] = []
 
-    if (
-        eid in state.status
-        and getattr(state.status[eid], "effect_ids", None) is not None
-    ):
-        status_list: list[Entity] = [
-            _entity_object_from_state(state, eff_eid)
-            for eff_eid in state.status[eid].effect_ids
+    status = world.get(entity_id, Status)
+    if status is not None:
+        kwargs["status_list"] = [
+            _entity_object_from_world(world, effect_id)
+            for effect_id in status.effect_ids
         ]
-        kwargs["status_list"] = status_list
         kwargs["status"] = Status(set())
     else:
         kwargs["status_list"] = []
 
-    entity = Entity(entity_id=eid, **kwargs)
-    return entity
+    return Entity(entity_id=entity_id, **kwargs)
 
 
 def _restore_entity_references(
-    state: State,
-    eid: EntityID,
+    world: World,
+    entity_id: EntityID,
     entity: Entity,
     placed_objs: dict[EntityID, Entity],
 ) -> None:
-    """Restore reference fields for a positioned `entity` in-place."""
-    pf = state.pathfinding.get(eid)
-    if pf is not None and pf.target is not None:
-        tgt_obj = placed_objs.get(pf.target)
-        if tgt_obj is not None:
-            entity.pathfind_target_ref = tgt_obj
-            entity.pathfinding_type = pf.type
-        entity.pathfinding = None
+    greedy_chase = world.get(entity_id, GreedyChase)
+    if greedy_chase is not None and greedy_chase.target is not None:
+        target = placed_objs.get(greedy_chase.target)
+        if target is not None:
+            entity.greedy_chase_target_ref = target
+        entity.greedy_chase = GreedyChase()
 
-    pr = state.portal.get(eid)
-    if pr is not None:
-        mate_obj = placed_objs.get(pr.pair_entity)
-        if mate_obj is not None:
-            entity.portal_pair_ref = mate_obj
-            if mate_obj.portal_pair_ref is None:
-                mate_obj.portal_pair_ref = entity
+    path_chase = world.get(entity_id, PathChase)
+    if path_chase is not None and path_chase.target is not None:
+        target = placed_objs.get(path_chase.target)
+        if target is not None:
+            entity.path_chase_target_ref = target
+        entity.path_chase = PathChase()
+
+    portal = world.get(entity_id, Portal)
+    if portal is not None:
+        mate = placed_objs.get(portal.pair_entity)
+        if mate is not None:
+            entity.portal_pair_ref = mate
+            if mate.portal_pair_ref is None:
+                mate.portal_pair_ref = entity
         entity.portal = Portal(pair_entity=-1)
 
 
-def from_state(state: State) -> GridState:
-    """Convert a State back into a GridState (grid of generic Entity objects)."""
+def from_world(world: World) -> GridState:
+    grid = world.resources.get(GridConfig)
+    movement = world.resources.get(ActiveMovementRule)
+    score = world.resources.get(Score)
+    step_cost = world.resources.get(StepCost)
+    clock = world.resources.get(Clock)
+    terminal = world.resources.get(TerminalState)
     gridstate = GridState(
-        width=state.width,
-        height=state.height,
-        movement=state.movement,
-        objective=state.objective,
-        seed=state.seed,
-        step_cost=state.step_cost,
-        turn=state.turn,
-        score=state.score,
-        turn_limit=state.turn_limit,
-        win=state.win,
-        lose=state.lose,
-        message=state.message,
+        width=grid.width,
+        height=grid.height,
+        movement=movement.name,
+        objective=objective_name(world),
+        seed=grid.seed,
+        step_cost=step_cost.amount,
+        turn=clock.turn,
+        score=score.value,
+        turn_limit=clock.turn_limit,
+        win=terminal.win,
+        lose=terminal.lose,
+        message=terminal.message,
     )
-
     placed_objs: dict[EntityID, Entity] = {}
-
-    for eid in sorted(state.position.keys()):
-        pos = state.position.get(eid)
-        if pos is None:
+    for entity_id, position in sorted(world.components(PositionComp).items()):
+        if not (0 <= position.x < grid.width and 0 <= position.y < grid.height):
             continue
-        x, y = pos.x, pos.y
-        if not (0 <= x < gridstate.width and 0 <= y < gridstate.height):
-            continue
-        obj = _entity_object_from_state(state, eid)
-        placed_objs[eid] = obj
-        gridstate.add((x, y), obj)
-
-    for eid, obj in placed_objs.items():
-        _restore_entity_references(state, eid, obj, placed_objs)
-
+        obj = _entity_object_from_world(world, entity_id)
+        placed_objs[entity_id] = obj
+        gridstate.add((position.x, position.y), obj)
+    for entity_id, obj in placed_objs.items():
+        _restore_entity_references(world, entity_id, obj, placed_objs)
     return gridstate
 
 
-def grid_state_to_initial_state_fn(gridstate: GridState) -> Callable[..., State]:
-    """Create the initial State for the given GridState."""
+def objective_name(world: World) -> ObjectiveName:
+    if (
+        world.resources.has(CollectExitObjectiveState)
+        and world.resources.get(CollectExitObjectiveState).enabled
+    ):
+        return "collect_exit"
+    if (
+        world.resources.has(CollectObjectiveState)
+        and world.resources.get(CollectObjectiveState).enabled
+    ):
+        return "collect"
+    if (
+        world.resources.has(UnlockObjectiveState)
+        and world.resources.get(UnlockObjectiveState).enabled
+    ):
+        return "unlock"
+    if (
+        world.resources.has(PushObjectiveState)
+        and world.resources.get(PushObjectiveState).enabled
+    ):
+        return "push"
+    return "exit"
 
-    def initial_state_fn(*args: Any, **kwargs: Any) -> State:
-        return to_state(gridstate)
 
-    return initial_state_fn
+def grid_state_to_initial_world_fn(gridstate: GridState) -> Callable[..., World]:
+    def initial_world_fn(*args: Any, **kwargs: Any) -> World:
+        del args, kwargs
+        return to_world(gridstate)
 
-
-def grid_state_fn_to_initial_state_fn(
-    grid_state_fn: Callable[..., GridState],
-) -> Callable[..., State]:
-    """Convert a grid-state-building function into an initial state function."""
-
-    def initial_state_fn(*args: Any, **kwargs: Any) -> State:
-        gridstate = grid_state_fn(*args, **kwargs)
-        return to_state(gridstate)
-
-    return initial_state_fn
+    return initial_world_fn

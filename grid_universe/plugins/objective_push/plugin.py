@@ -1,0 +1,30 @@
+from dataclasses import dataclass
+from typing import ClassVar
+
+from grid_universe.core.app import App
+from grid_universe.core.plugin import Plugin, PluginType
+from grid_universe.core.schedule import Schedule
+from grid_universe.plugins.objective_push.resources import PushObjectiveState
+from grid_universe.plugins.objective_push.systems import evaluate_push_objective_system
+from grid_universe.plugins.position.plugin import PositionPlugin
+from grid_universe.plugins.push.plugin import PushPlugin
+from grid_universe.plugins.terminal.plugin import TerminalPlugin
+
+
+@dataclass(frozen=True)
+class PushObjectivePlugin(Plugin):
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        PositionPlugin,
+        PushPlugin,
+        TerminalPlugin,
+    )
+
+    def build(self, app: App) -> None:
+        app.init_resource(PushObjectiveState)
+        app.add_system(
+            "grid.objective.push",
+            evaluate_push_objective_system,
+            Schedule.RESOLVE,
+            after={"grid.position.apply_reactions"},
+            before={"grid.terminal.apply_intents", "grid.position.snapshot"},
+        )

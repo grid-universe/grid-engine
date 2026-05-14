@@ -35,7 +35,7 @@ env = GridUniverseEnv(initial_state_fn=maze_generate, width=9, height=9, seed=12
 ```
 
 Customization hooks:
-    * ``initial_state_fn``: Provide a callable that returns a fully built ``State``.
+    * ``initial_state_fn``: Provide a callable that returns a fully built ``World``.
     * ``render_image_map`` / resolution let you swap assets or resolution.
 
 The environment is purposely *not* vectorized; wrap externally if needed.
@@ -52,12 +52,32 @@ from numpy.typing import NDArray
 
 from PIL.Image import Image as PILImage
 
-from grid_universe.state import State
-from grid_universe.grid.convert import from_state  # for GridState observation type
+from grid_universe.core.entity import EntityID
+from grid_universe.core.world import World
+from grid_universe.grid.convert import (
+    from_world,
+    objective_name,
+)
 from grid_universe.grid.gridstate import (
     GridState,
 )
 from grid_universe.actions import Action as Action
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.appearance.components import Appearance
+from grid_universe.plugins.clock.resources import Clock
+from grid_universe.plugins.damage.components import Health
+from grid_universe.plugins.doorkey.components import Key
+from grid_universe.plugins.effect_immunity.components import Immunity
+from grid_universe.plugins.effect_phasing.components import Phasing
+from grid_universe.plugins.effect_speed_boost.components import SpeedBoost
+from grid_universe.plugins.inventory.components import Inventory
+from grid_universe.plugins.movement.resources import ActiveMovementRule
+from grid_universe.plugins.objective_collect.components import Required
+from grid_universe.plugins.pickup.components import Collectible
+from grid_universe.plugins.position.resources import GridConfig
+from grid_universe.plugins.score.resources import Score
+from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
+from grid_universe.plugins.terminal.resources import TerminalState
 from grid_universe.renderer.image import (
     DEFAULT_ASSET_ROOT,
     DEFAULT_RESOLUTION,
@@ -66,7 +86,6 @@ from grid_universe.renderer.image import (
     ImageMap,
 )
 from grid_universe.step import step
-from grid_universe.types import EffectLimit, EffectType, EntityID
 
 
 class EffectEntry(TypedDict):
@@ -78,10 +97,10 @@ class EffectEntry(TypedDict):
     """
 
     id: int  # Unique effect entity id
-    type: str  # "" | "IMMUNITY" | "PHASING" | "SPEED"
+    type: str  # "" | "IMMUNITY" | "PHASING" | "SPEEDBOOST"
     limit_type: str  # "" | "TIME" | "USAGE"
     limit_amount: int  # -1 if no limit
-    multiplier: int  # Speed multiplier (or -1 if not SPEED)
+    move_budget: int  # SpeedBoost move budget (or -1 if not SPEEDBOOST)
 
 
 class InventoryItem(TypedDict):
@@ -96,8 +115,8 @@ class InventoryItem(TypedDict):
 class HealthInfo(TypedDict):
     """Health block; -1 indicates missing (agent has no health component)."""
 
-    current_health: int
-    max_health: int
+    current: int
+    max: int
 
 
 class AgentInfo(TypedDict):
@@ -150,58 +169,52 @@ class ImageObservation(TypedDict):
     info: InfoDict
 
 
-def _serialize_effect(state: State, effect_id: EntityID) -> dict[str, Any]:
+def _serialize_effect(world: World, effect_id: EntityID) -> dict[str, Any]:
     """Serialize an effect entity.
 
     Args:
-        state (State): Current state snapshot.
+        world (World): Current world snapshot.
         effect_id (EntityID): Entity id for the effect object.
 
     Returns:
         dict[str, Any]: JSON‑friendly payload with id, type, limit metadata and
-            speed multiplier if applicable.
+            speed move budget if applicable.
     """
     # Start with sentinel defaults to guarantee presence of every field
     effect_type: str = ""
     limit_type: str = ""  # TIME | USAGE | ""
     limit_amount: int = -1
-    multiplier: int = -1
+    move_budget: int = -1
 
-    if effect_id in state.immunity:
-        effect_type = EffectType.IMMUNITY.name
-    elif effect_id in state.phasing:
-        effect_type = EffectType.PHASING.name
-    elif effect_id in state.speed:
-        effect_type = EffectType.SPEED.name
-        try:
-            multiplier = int(state.speed[effect_id].multiplier)
-        except Exception:
-            multiplier = -1
+    if world.has(effect_id, Immunity):
+        effect_type = "IMMUNITY"
+    elif world.has(effect_id, Phasing):
+        effect_type = "PHASING"
+    speed = world.get(effect_id, SpeedBoost)
+    if speed is not None:
+        effect_type = "SPEEDBOOST"
+        move_budget = int(speed.move_budget)
 
     # Limits: usage takes precedence if both present
-    if effect_id in state.time_limit:
-        limit_type = EffectLimit.TIME.name
-        try:
-            limit_amount = int(state.time_limit[effect_id].amount)
-        except Exception:
-            limit_amount = -1
-    if effect_id in state.usage_limit:
-        limit_type = EffectLimit.USAGE.name
-        try:
-            limit_amount = int(state.usage_limit[effect_id].amount)
-        except Exception:
-            limit_amount = -1
+    time_limit = world.get(effect_id, TimeLimit)
+    if time_limit is not None:
+        limit_type = "TIME"
+        limit_amount = int(time_limit.amount)
+    usage_limit = world.get(effect_id, UsageLimit)
+    if usage_limit is not None:
+        limit_type = "USAGE"
+        limit_amount = int(usage_limit.amount)
 
     return {
         "id": int(effect_id),
         "type": effect_type,
         "limit_type": limit_type,
         "limit_amount": limit_amount,
-        "multiplier": multiplier,
+        "move_budget": move_budget,
     }
 
 
-def _serialize_inventory_item(state: State, item_id: EntityID) -> dict[str, Any]:
+def _serialize_inventory_item(world: World, item_id: EntityID) -> dict[str, Any]:
     """Serialize an inventory item (key / collectible / generic).
 
     Returns type categorization plus optional appearance hint.
@@ -213,28 +226,24 @@ def _serialize_inventory_item(state: State, item_id: EntityID) -> dict[str, Any]
         "appearance_name": "",  # sentinel empty string
     }
     # Key?
-    if item_id in state.key:
+    key = world.get(item_id, Key)
+    if key is not None:
         item["type"] = "key"
-        try:
-            item["key_id"] = str(state.key[item_id].key_id)
-        except Exception:
-            item["key_id"] = ""
+        item["key_id"] = str(key.key_id)
     # Collectibles (categorize core vs coin if we can)
-    elif item_id in state.collectible:
-        if item_id in state.requirable:
+    elif world.has(item_id, Collectible):
+        if world.has(item_id, Required):
             item["type"] = "core"
         else:
             item["type"] = "coin"
     # Appearance (optional extra metadata)
-    if item_id in state.appearance:
-        try:
-            item["appearance_name"] = state.appearance[item_id].name
-        except Exception:
-            item["appearance_name"] = ""
+    appearance = world.get(item_id, Appearance)
+    if appearance is not None:
+        item["appearance_name"] = appearance.name
     return item
 
 
-def agent_observation_dict(state: State, agent_id: EntityID) -> AgentInfo:
+def agent_observation_dict(world: World, agent_id: EntityID) -> AgentInfo:
     """Compose structured agent sub‑observation.
 
     Includes health, list of active effect entries, and inventory items.
@@ -243,25 +252,25 @@ def agent_observation_dict(state: State, agent_id: EntityID) -> AgentInfo:
     arrays (Gym leaves them as ints here).
     """
     # Health
-    hp = state.health.get(agent_id)
+    hp = world.get(agent_id, Health)
     health_dict: dict[str, Any] = {
-        "current_health": int(hp.current_health) if hp else -1,
-        "max_health": int(hp.max_health) if hp else -1,
+        "current": int(hp.current) if hp else -1,
+        "max": int(hp.max) if hp else -1,
     }
 
     # Active effects (status)
     effects: list[dict[str, Any]] = []
-    status = state.status.get(agent_id)
+    status = world.get(agent_id, Status)
     if status is not None:
         for eff_id in status.effect_ids:
-            effects.append(_serialize_effect(state, eff_id))
+            effects.append(_serialize_effect(world, eff_id))
 
     # Inventory items
     inv_items: list[dict[str, Any]] = []
-    inv = state.inventory.get(agent_id)
+    inv = world.get(agent_id, Inventory)
     if inv:
         for item_eid in inv.item_ids:
-            inv_items.append(_serialize_inventory_item(state, item_eid))
+            inv_items.append(_serialize_inventory_item(world, item_eid))
 
     return cast(
         AgentInfo,
@@ -273,35 +282,41 @@ def agent_observation_dict(state: State, agent_id: EntityID) -> AgentInfo:
     )
 
 
-def env_status_observation_dict(state: State) -> StatusInfo:
+def env_status_observation_dict(world: World) -> StatusInfo:
     """Status portion of observation (score, phase, turn)."""
     # Derive phase for clarity
+    terminal = world.resources.get(TerminalState)
     phase = "ongoing"
-    if state.win:
+    if terminal.win:
         phase = "win"
-    elif state.lose:
+    elif terminal.lose:
         phase = "lose"
+    score = world.resources.get(Score)
+    clock = world.resources.get(Clock)
     return cast(
         StatusInfo,
         {
-            "score": int(state.score),
+            "score": int(score.value),
             "phase": phase,
-            "turn": int(state.turn),
+            "turn": int(clock.turn),
         },
     )
 
 
-def env_config_observation_dict(state: State) -> ConfigInfo:
+def env_config_observation_dict(world: World) -> ConfigInfo:
     """Config portion of observation (function names, seed, dimensions)."""
+    movement = world.resources.get(ActiveMovementRule)
+    grid = world.resources.get(GridConfig)
+    clock = world.resources.get(Clock)
     return cast(
         ConfigInfo,
         {
-            "movement": state.movement.name,
-            "objective": state.objective.name,
-            "seed": state.seed if state.seed is not None else -1,
-            "width": state.width,
-            "height": state.height,
-            "turn_limit": state.turn_limit if state.turn_limit is not None else -1,
+            "movement": movement.name,
+            "objective": objective_name(world),
+            "seed": grid.seed if grid.seed is not None else -1,
+            "width": grid.width,
+            "height": grid.height,
+            "turn_limit": clock.turn_limit if clock.turn_limit is not None else -1,
         },
     )
 
@@ -313,7 +328,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
 
     def __init__(
         self,
-        initial_state_fn: Callable[..., State],
+        initial_state_fn: Callable[..., World],
         render_mode: str = "rgb_array",
         render_resolution: int = DEFAULT_RESOLUTION,
         render_image_map: ImageMap = DEFAULT_IMAGE_MAP,
@@ -327,7 +342,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
             render_mode (str): "rgb_array" to return PIL image frames, "human" to open a window.
             render_resolution (int): Width (pixels) of rendered image (height derived).
             render_image_map (ImageMap): Mapping of ``(appearance_name, properties)`` to asset paths.
-            initial_state_fn (Callable[..., State]): Callable returning an initial ``State``.
+            initial_state_fn (Callable[..., World]): Callable returning an initial ``World``.
             **kwargs: Forwarded to ``initial_state_fn`` (e.g., size, densities, seed).
         """
         # Observation type: "image" (default behavior) or "gridstate" (returns GridState dataclass)
@@ -347,7 +362,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
         self._initial_state_kwargs = kwargs
 
         # Runtime state
-        self.state: State | None = None
+        self.state: World | None = None
         self.agent_id: EntityID | None = None
 
         # Basic config
@@ -396,10 +411,10 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
         effect_space = spaces.Dict(
             {
                 "id": int_space(0, 1_000_000_000),
-                "type": text_space_short,  # "", "IMMUNITY", "PHASING", "SPEED"
+                "type": text_space_short,  # "", "IMMUNITY", "PHASING", "SPEEDBOOST"
                 "limit_type": text_space_short,  # "", "TIME", "USAGE"
                 "limit_amount": int_space(-1, 1_000_000_000),  # -1 if none
-                "multiplier": int_space(-1, 1_000_000),  # -1 if N/A (only SPEED)
+                "move_budget": int_space(-1, 1_000_000),  # -1 if N/A
             }
         )
 
@@ -416,8 +431,8 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
         # Health: -1 to indicate missing
         health_space = spaces.Dict(
             {
-                "current_health": int_space(-1, 1_000_000),
-                "max_health": int_space(-1, 1_000_000),
+                "current": int_space(-1, 1_000_000),
+                "max": int_space(-1, 1_000_000),
             }
         )
 
@@ -470,7 +485,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
         assert self.state is not None, (
             "Environment state is not initialized. Call reset() to initialize."
         )
-        return from_state(self.state)
+        return from_world(self.state)
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, object] | None = None
@@ -489,11 +504,12 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
         if seed is not None:
             state_kwargs = {**state_kwargs, "seed": seed}
         self.state = self._initial_state_fn(**state_kwargs)
-        self.width = self.state.width
-        self.height = self.state.height
+        grid = self.state.resources.get(GridConfig)
+        self.width = grid.width
+        self.height = grid.height
         self.observation_space = self._build_observation_space()
         try:
-            self.agent_id = next(iter(self.state.agent.keys()))
+            self.agent_id = next(iter(self.state.components(Agent)))
         except StopIteration:
             raise ValueError("Generated initial state has no agent defined.")
         if self._observation_type == "image":
@@ -535,12 +551,13 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
 
             step_action = list(Action)[action_index]
 
-        prev_score = self.state.score
+        prev_score = self.state.resources.get(Score).value
         self.state = step(self.state, step_action, agent_id=self.agent_id)
-        reward = float(self.state.score - prev_score)
+        terminal = self.state.resources.get(TerminalState)
+        reward = float(self.state.resources.get(Score).value - prev_score)
         obs = self._get_obs()
-        terminated = self.state.win
-        truncated = self.state.lose
+        terminated = terminal.win
+        truncated = terminal.lose
         info = self._get_info()
         return obs, reward, terminated, truncated, info
 
@@ -571,7 +588,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
             "agent": agent_observation_dict(self.state, self.agent_id),
             "status": env_status_observation_dict(self.state),
             "config": env_config_observation_dict(self.state),
-            "message": self.state.message or "",
+            "message": self.state.resources.get(TerminalState).message or "",
         }
         return info_dict
 
@@ -580,7 +597,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridState, np.integer]):
 
         observation_type="image": returns ImageObservation (dict with image + info)
         observation_type="gridstate": returns a ``GridState`` object produced
-            via grid.convert.from_state(state). This allows algorithms to
+            via grid.convert.from_world(world). This allows algorithms to
             reason over symbolic grid/entity structures directly.
         """
         assert self.state is not None and self.agent_id is not None

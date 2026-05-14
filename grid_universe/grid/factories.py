@@ -2,42 +2,34 @@
 
 Each helper returns a preconfigured `Entity` with a common pattern
 (agent, wall, coin, key, door, portal, hazards, effects, etc.). These
-are blueprints that can be converted into an ECS `grid_universe.state.State`
-via `grid_universe.grid.convert.to_state`.
+are blueprints that can be converted into an ECS `grid_universe.core.world.World`
+via `grid_universe.grid.convert.to_world`.
 """
 
 from __future__ import annotations
 
-from grid_universe.components.properties import (
-    Agent,
-    Appearance,
-    Blocking,
-    Collectible,
-    Collidable,
-    Damage,
-    Exit,
-    Health,
-    Inventory,
-    Key,
-    LethalDamage,
-    Locked,
-    Portal,
-    Pushable,
-    Requirable,
-    Rewardable,
-    PathfindingType,
-    Status,
-    Moving,
-    Direction,
-    CollisionBehavior,
-)
-from grid_universe.components.effects import (
-    Immunity,
-    Phasing,
-    Speed,
-    TimeLimit,
-    UsageLimit,
-)
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.ai_greedy_chase.components import GreedyChase
+from grid_universe.plugins.ai_patrol.components import Patrol
+from grid_universe.plugins.ai_path_chase.components import PathChase
+from grid_universe.plugins.appearance.components import Appearance
+from grid_universe.plugins.blocking.components import Blocking
+from grid_universe.plugins.damage.components import Damage, Health, LethalDamage
+from grid_universe.plugins.doorkey.components import Key, Locked
+from grid_universe.plugins.effect_immunity.components import GrantsImmunity
+from grid_universe.plugins.effect_phasing.components import GrantsPhasing
+from grid_universe.plugins.effect_speed_boost.components import GrantsSpeedBoost
+from grid_universe.plugins.inventory.components import Inventory
+from grid_universe.plugins.movement.actions import Direction
+from grid_universe.plugins.objective_collect.components import Required
+from grid_universe.plugins.objective_exit.components import Exit
+from grid_universe.plugins.objective_push.components import PushGoal
+from grid_universe.plugins.overlap.components import Body
+from grid_universe.plugins.pickup.components import Collectible
+from grid_universe.plugins.portal.components import Portal
+from grid_universe.plugins.push.components import Pushable
+from grid_universe.plugins.score.components import Reward
+from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
 from .entity import Entity
 
 
@@ -46,8 +38,8 @@ def create_agent(health: int = 5) -> Entity:
     return Entity(
         agent=Agent(),
         appearance=Appearance(name="human", priority=0),
-        health=Health(current_health=health, max_health=health),
-        collidable=Collidable(),
+        health=Health(current=health, max=health),
+        body=Body(),
         inventory=Inventory(set()),
         status=Status(set()),
     )
@@ -69,12 +61,20 @@ def create_exit() -> Entity:
     )
 
 
+def create_push_goal() -> Entity:
+    """Goal tile for push objectives."""
+    return Entity(
+        appearance=Appearance(name="exit", priority=9),
+        push_goal=PushGoal(),
+    )
+
+
 def create_coin(reward: int | None = None) -> Entity:
     """Collectible coin awarding optional score when picked up."""
     return Entity(
         appearance=Appearance(name="coin", icon=True, priority=4),
         collectible=Collectible(),
-        rewardable=None if reward is None else Rewardable(amount=reward),
+        reward=None if reward is None else Reward(amount=reward),
     )
 
 
@@ -83,8 +83,8 @@ def create_core(reward: int | None = None, required: bool = True) -> Entity:
     return Entity(
         appearance=Appearance(name="core", icon=True, priority=4),
         collectible=Collectible(),
-        rewardable=None if reward is None else Rewardable(amount=reward),
-        requirable=Requirable() if required else None,
+        reward=None if reward is None else Reward(amount=reward),
+        required=Required() if required else None,
     )
 
 
@@ -125,23 +125,18 @@ def create_portal(*, pair: Entity | None = None) -> Entity:
 
 def create_box(
     pushable: bool = True,
-    moving_direction: Direction | None = None,
-    moving_on_collision: CollisionBehavior = "bounce",
-    moving_speed: int = 1,
+    patrol_direction: Direction | None = None,
+    patrol_speed: int = 1,
 ) -> Entity:
     """Pushable / blocking box (optionally not pushable)."""
     return Entity(
         appearance=Appearance(name="box", priority=2),
         blocking=Blocking(),
-        collidable=Collidable(),
+        body=Body(),
         pushable=Pushable() if pushable else None,
-        moving=None
-        if moving_direction is None
-        else Moving(
-            direction=moving_direction,
-            on_collision=moving_on_collision,
-            speed=moving_speed,
-        ),
+        patrol=None
+        if patrol_direction is None
+        else Patrol(direction=patrol_direction, speed=patrol_speed),
     )
 
 
@@ -149,29 +144,27 @@ def create_monster(
     damage: int = 3,
     lethal: bool = False,
     *,
-    moving_direction: Direction | None = None,
-    moving_on_collision: CollisionBehavior = "bounce",
-    moving_speed: int = 1,
-    pathfind_target: Entity | None = None,
-    path_type: PathfindingType = PathfindingType.PATH,
+    patrol_direction: Direction | None = None,
+    patrol_speed: int = 1,
+    greedy_chase_target: Entity | None = None,
+    path_chase_target: Entity | None = None,
 ) -> Entity:
-    """Basic enemy with damage and optional lethal + pathfinding target."""
+    """Basic enemy with damage and optional autonomous AI behavior."""
     obj = Entity(
         appearance=Appearance(name="monster", priority=1),
-        collidable=Collidable(),
+        body=Body(),
         damage=Damage(amount=damage),
         lethal_damage=LethalDamage() if lethal else None,
-        moving=None
-        if moving_direction is None
-        else Moving(
-            direction=moving_direction,
-            on_collision=moving_on_collision,
-            speed=moving_speed,
-        ),
+        patrol=None
+        if patrol_direction is None
+        else Patrol(direction=patrol_direction, speed=patrol_speed),
+        greedy_chase=GreedyChase() if greedy_chase_target is not None else None,
+        path_chase=PathChase() if path_chase_target is not None else None,
     )
-    if pathfind_target is not None:
-        obj.pathfind_target_ref = pathfind_target
-        obj.pathfinding_type = path_type
+    if greedy_chase_target is not None:
+        obj.greedy_chase_target_ref = greedy_chase_target
+    if path_chase_target is not None:
+        obj.path_chase_target_ref = path_chase_target
     return obj
 
 
@@ -184,14 +177,14 @@ def create_hazard(
     """Static damaging (optionally lethal) tile-like hazard."""
     return Entity(
         appearance=Appearance(name=appearance, priority=priority),
-        collidable=Collidable(),
+        body=Body(),
         damage=Damage(amount=damage),
         lethal_damage=LethalDamage() if lethal else None,
     )
 
 
-def create_speed_effect(
-    multiplier: int,
+def create_speed_boost_effect(
+    move_budget: int,
     time: int | None = None,
     usage: int | None = None,
 ) -> Entity:
@@ -199,7 +192,7 @@ def create_speed_effect(
     return Entity(
         appearance=Appearance(name="boots", icon=True, priority=4),
         collectible=Collectible(),
-        speed=Speed(multiplier=multiplier),
+        grants_speed_boost=GrantsSpeedBoost(move_budget=move_budget),
         time_limit=TimeLimit(amount=time) if time is not None else None,
         usage_limit=UsageLimit(amount=usage) if usage is not None else None,
     )
@@ -213,7 +206,7 @@ def create_immunity_effect(
     return Entity(
         appearance=Appearance(name="shield", icon=True, priority=4),
         collectible=Collectible(),
-        immunity=Immunity(),
+        grants_immunity=GrantsImmunity(),
         time_limit=TimeLimit(amount=time) if time is not None else None,
         usage_limit=UsageLimit(amount=usage) if usage is not None else None,
     )
@@ -227,7 +220,7 @@ def create_phasing_effect(
     return Entity(
         appearance=Appearance(name="ghost", icon=True, priority=4),
         collectible=Collectible(),
-        phasing=Phasing(),
+        grants_phasing=GrantsPhasing(),
         time_limit=TimeLimit(amount=time) if time is not None else None,
         usage_limit=UsageLimit(amount=usage) if usage is not None else None,
     )

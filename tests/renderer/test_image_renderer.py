@@ -1,5 +1,6 @@
-from grid_universe.components import Blocking
 from grid_universe.examples.gameplay_levels import build_level_basic_movement
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.blocking.components import Blocking
 from grid_universe.renderer.image import ImageRenderer, get_eid_properties_map
 
 
@@ -13,11 +14,11 @@ def test_image_renderer_renders_state() -> None:
 
 
 def test_eid_properties_map_reflects_state_updates() -> None:
-    state = build_level_basic_movement()
-    agent_id = next(iter(state.agent))
+    world = build_level_basic_movement()
+    agent_id = next(iter(world.components(Agent)))
 
-    assert "blocking" not in get_eid_properties_map(state)[agent_id]
+    assert "blocking" not in get_eid_properties_map(world)[agent_id]
 
-    state.blocking[agent_id] = Blocking()
+    world.add_component(agent_id, Blocking())
 
-    assert "blocking" in get_eid_properties_map(state)[agent_id]
+    assert "blocking" in get_eid_properties_map(world)[agent_id]

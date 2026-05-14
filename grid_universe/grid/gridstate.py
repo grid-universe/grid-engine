@@ -5,11 +5,11 @@ grid-centric representation for building and editing game states. It provides
 a simple grid editing API (add/remove/move) and stores the configuration
 needed for simulation.
 
-GridState and `grid_universe.state.State` are complementary
+GridState and `grid_universe.core.world.World` are complementary
 representations optimized for different use cases:
 
 - **GridState**: Grid-centric, ideal for authoring and editing
-- **State**: ECS representation optimized for simulation and stepping
+- **World**: ECS representation optimized for simulation and stepping
 
 Use `grid_universe.grid.factories` to create `grid_universe.grid.entity.BaseEntity`
 objects conveniently, and `grid_universe.grid.convert` to convert between
@@ -20,13 +20,13 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Literal
 
-from grid_universe.movements import BaseMovement
-from grid_universe.objectives import BaseObjective
 from .entity import BaseEntity
 
 # Grid coordinate alias (x, y)
 Position = tuple[int, int]
+ObjectiveName = Literal["exit", "collect", "collect_exit", "unlock", "push"]
 
 
 @dataclass
@@ -41,15 +41,15 @@ class GridState:
     - ``grid[x][y]`` is a list of `grid_universe.grid.entity.BaseEntity` instances at that cell.
     - Stores configuration such as ``movement``, ``objective``, ``seed``, and metadata
         (turn/score/win/lose/etc.).
-    - Convert to/from the ECS `grid_universe.state.State` using
-        `grid_universe.grid.convert.to_state` / `grid_universe.grid.convert.from_state`
+    - Convert to/from the ECS `grid_universe.core.world.World` using
+        `grid_universe.grid.convert.to_world` / `grid_universe.grid.convert.from_world`
         when needed for simulation.
     """
 
     width: int
     height: int
-    movement: BaseMovement
-    objective: BaseObjective
+    movement: str
+    objective: ObjectiveName
     seed: int | None = None
 
     # 2D array of cells: each cell holds a list of EntityObject

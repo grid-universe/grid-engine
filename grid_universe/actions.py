@@ -1,18 +1,13 @@
 from enum import StrEnum, auto
 
+from grid_universe.plugins.agent.actions import WaitAction
+from grid_universe.plugins.doorkey.actions import UseKeyAction
+from grid_universe.plugins.movement.actions import MoveAction
+from grid_universe.plugins.pickup.actions import PickupAction
+
 
 class Action(StrEnum):
-    """String enum of player actions.
-
-    Enum Members:
-        UP: Move up.
-        DOWN: Move down.
-        LEFT: Move left.
-        RIGHT: Move right.
-        USE_KEY: Attempt to unlock adjacent locked entities with a matching key.
-        PICK_UP: Collect items (powerups / coins / cores / keys) at the current tile.
-        WAIT: Advance a turn without doing anything.
-    """
+    """Public action adapter used by envs and examples."""
 
     UP = auto()
     DOWN = auto()
@@ -23,4 +18,22 @@ class Action(StrEnum):
     WAIT = auto()
 
 
-MOVE_ACTIONS = [Action.UP, Action.DOWN, Action.LEFT, Action.RIGHT]
+def to_plugin_action(action: object) -> object:
+    if not isinstance(action, Action):
+        return action
+    match action:
+        case Action.UP:
+            return MoveAction("up")
+        case Action.DOWN:
+            return MoveAction("down")
+        case Action.LEFT:
+            return MoveAction("left")
+        case Action.RIGHT:
+            return MoveAction("right")
+        case Action.PICK_UP:
+            return PickupAction()
+        case Action.USE_KEY:
+            return UseKeyAction()
+        case Action.WAIT:
+            return WaitAction()
+    raise ValueError(f"Unsupported action: {action}")

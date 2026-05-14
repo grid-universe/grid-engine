@@ -4,38 +4,31 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, cast
 
-from grid_universe.entity import new_entity_id
-from grid_universe.types import EntityID
-from grid_universe.components.properties import (
-    Agent,
-    Appearance,
-    Blocking,
-    Collectible,
-    Collidable,
-    Cost,
-    Damage,
-    Exit,
-    Health,
-    Inventory,
-    Key,
-    LethalDamage,
-    Locked,
-    Moving,
-    Pathfinding,
-    PathfindingType,
-    Portal,
-    Pushable,
-    Requirable,
-    Rewardable,
-    Status,
+from grid_universe.core.entity import EntityID
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.ai_greedy_chase.components import GreedyChase
+from grid_universe.plugins.ai_patrol.components import Patrol
+from grid_universe.plugins.ai_path_chase.components import PathChase
+from grid_universe.plugins.appearance.components import Appearance
+from grid_universe.plugins.blocking.components import Blocking
+from grid_universe.plugins.damage.components import Damage, Health, LethalDamage
+from grid_universe.plugins.doorkey.components import Key, Locked
+from grid_universe.plugins.effect_immunity.components import GrantsImmunity, Immunity
+from grid_universe.plugins.effect_phasing.components import GrantsPhasing, Phasing
+from grid_universe.plugins.effect_speed_boost.components import (
+    GrantsSpeedBoost,
+    SpeedBoost,
 )
-from grid_universe.components.effects import (
-    Immunity,
-    Phasing,
-    Speed,
-    TimeLimit,
-    UsageLimit,
-)
+from grid_universe.plugins.inventory.components import Inventory
+from grid_universe.plugins.objective_collect.components import Required
+from grid_universe.plugins.objective_exit.components import Exit
+from grid_universe.plugins.objective_push.components import PushGoal
+from grid_universe.plugins.overlap.components import Body
+from grid_universe.plugins.pickup.components import Collectible
+from grid_universe.plugins.portal.components import Portal
+from grid_universe.plugins.push.components import Pushable
+from grid_universe.plugins.score.components import Cost, Reward
+from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
 
 # ---- Registries ----
 
@@ -48,7 +41,7 @@ FIELD_TO_COMPONENT: Final[Mapping[FieldName, ComponentType]] = {
     "appearance": Appearance,
     "blocking": Blocking,
     "collectible": Collectible,
-    "collidable": Collidable,
+    "body": Body,
     "cost": Cost,
     "damage": Damage,
     "exit": Exit,
@@ -57,24 +50,29 @@ FIELD_TO_COMPONENT: Final[Mapping[FieldName, ComponentType]] = {
     "key": Key,
     "lethal_damage": LethalDamage,
     "locked": Locked,
-    "moving": Moving,
-    "pathfinding": Pathfinding,
+    "greedy_chase": GreedyChase,
+    "patrol": Patrol,
+    "path_chase": PathChase,
     "portal": Portal,
     "pushable": Pushable,
-    "requirable": Requirable,
-    "rewardable": Rewardable,
+    "push_goal": PushGoal,
+    "required": Required,
+    "reward": Reward,
     "status": Status,
-    # Effects (these are separate entities but still components)
+    # Powerups are pickup entities; effects are active status entities.
+    "grants_immunity": GrantsImmunity,
+    "grants_phasing": GrantsPhasing,
+    "grants_speed_boost": GrantsSpeedBoost,
     "immunity": Immunity,
     "phasing": Phasing,
-    "speed": Speed,
+    "speed_boost": SpeedBoost,
     "time_limit": TimeLimit,
     "usage_limit": UsageLimit,
 }
 
 REFERENCE_FIELD_TO_COMPONENT: Final[Mapping[FieldName, ComponentType]] = {
-    "pathfind_target_ref": Pathfinding,
-    "pathfinding_type": PathfindingType,
+    "greedy_chase_target_ref": GreedyChase,
+    "path_chase_target_ref": PathChase,
     "portal_pair_ref": Portal,
 }
 
@@ -95,10 +93,9 @@ class BaseEntity:
     Minimal base for grid state entities.
     """
 
-    entity_id: EntityID = field(default_factory=new_entity_id)
+    entity_id: EntityID | None = None
 
     def __post_init__(self) -> None:
-        assert self.entity_id is not None, "Entity must have a valid entity_id"
         validate_entity(self)
 
     def iter_components(self) -> Iterator[tuple[FieldName, Any]]:
@@ -152,7 +149,7 @@ class Entity(BaseEntity):
     appearance: Appearance | None = None
     blocking: Blocking | None = None
     collectible: Collectible | None = None
-    collidable: Collidable | None = None
+    body: Body | None = None
     cost: Cost | None = None
     damage: Damage | None = None
     exit: Exit | None = None
@@ -161,18 +158,23 @@ class Entity(BaseEntity):
     key: Key | None = None
     lethal_damage: LethalDamage | None = None
     locked: Locked | None = None
-    moving: Moving | None = None
-    pathfinding: Pathfinding | None = None
+    greedy_chase: GreedyChase | None = None
+    patrol: Patrol | None = None
+    path_chase: PathChase | None = None
     portal: Portal | None = None
     pushable: Pushable | None = None
-    requirable: Requirable | None = None
-    rewardable: Rewardable | None = None
+    push_goal: PushGoal | None = None
+    required: Required | None = None
+    reward: Reward | None = None
     status: Status | None = None
 
-    # Effects (optional)
+    # Powerups and active effects (optional)
+    grants_immunity: GrantsImmunity | None = None
+    grants_phasing: GrantsPhasing | None = None
+    grants_speed_boost: GrantsSpeedBoost | None = None
     immunity: Immunity | None = None
     phasing: Phasing | None = None
-    speed: Speed | None = None
+    speed_boost: SpeedBoost | None = None
     time_limit: TimeLimit | None = None
     usage_limit: UsageLimit | None = None
 
@@ -181,9 +183,13 @@ class Entity(BaseEntity):
     status_list: list[BaseEntity] = field(default_factory=_empty_objs)
 
     # Grid representation reference fields (resolved during conversion)
-    pathfind_target_ref: BaseEntity | None = None
-    pathfinding_type: PathfindingType | None = None
+    greedy_chase_target_ref: BaseEntity | None = None
+    path_chase_target_ref: BaseEntity | None = None
     portal_pair_ref: BaseEntity | None = None
+
+    @staticmethod
+    def field_to_component() -> Mapping[FieldName, ComponentType]:
+        return FIELD_TO_COMPONENT
 
 
 # ---- Validation helper ----
@@ -193,6 +199,11 @@ def validate_entity(obj: BaseEntity) -> None:
     """
     Validate component, nested-list, and reference field types.
     """
+    if obj.entity_id is not None and not isinstance(obj.entity_id, int):
+        raise TypeError(
+            f"Invalid type for 'entity_id': expected int, got {type(obj.entity_id).__name__}"
+        )
+
     # Components/effects
     for name, comp_type in FIELD_TO_COMPONENT.items():
         if hasattr(obj, name):
@@ -216,14 +227,12 @@ def validate_entity(obj: BaseEntity) -> None:
                         f"Invalid nested item in '{list_name}': expected BaseEntity, got {type(item).__name__}"
                     )
 
-    # References: BaseEntity refs and PathfindingType enum
-    if hasattr(obj, "pathfinding_type"):
-        pft = getattr(obj, "pathfinding_type")
-        if pft is not None and not isinstance(pft, PathfindingType):
-            raise TypeError(
-                f"Invalid type for 'pathfinding_type': expected PathfindingType, got {type(pft).__name__}"
-            )
-    for ref_name in ("pathfind_target_ref", "portal_pair_ref"):
+    # References: BaseEntity refs
+    for ref_name in (
+        "greedy_chase_target_ref",
+        "path_chase_target_ref",
+        "portal_pair_ref",
+    ):
         if hasattr(obj, ref_name):
             ref = getattr(obj, ref_name)
             if ref is not None and not isinstance(ref, BaseEntity):

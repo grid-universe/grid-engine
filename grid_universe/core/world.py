@@ -1,0 +1,78 @@
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any, TypeVar, cast
+
+from grid_universe.core.entity import EntityAllocator, EntityID
+from grid_universe.core.events import EventBus
+from grid_universe.core.intents import IntentBus
+from grid_universe.core.resources import Resources
+
+T = TypeVar("T")
+
+
+class World:
+    def __init__(self) -> None:
+        self.entities: set[EntityID] = set()
+        self.allocator = EntityAllocator()
+        self.resources = Resources()
+        self.events = EventBus()
+        self.intents = IntentBus()
+        self._components: dict[type[Any], dict[EntityID, Any]] = {}
+
+    def clone(self) -> World:
+        cloned = World()
+        cloned.entities = set(self.entities)
+        cloned.allocator = deepcopy(self.allocator)
+        cloned.resources = deepcopy(self.resources)
+        cloned._components = deepcopy(self._components)
+        return cloned
+
+    def create_entity(self) -> EntityID:
+        entity_id = self.allocator.create()
+        self.entities.add(entity_id)
+        return entity_id
+
+    def reserve_entity(self, entity_id: EntityID) -> None:
+        self.entities.add(entity_id)
+        self.allocator.reserve(entity_id)
+
+    def add_component(self, entity_id: EntityID, component: object) -> None:
+        self.reserve_entity(entity_id)
+        self._components.setdefault(type(component), {})[entity_id] = component
+
+    def set_component(
+        self, entity_id: EntityID, component_type: type[T], component: T
+    ) -> None:
+        self.reserve_entity(entity_id)
+        self._components.setdefault(component_type, {})[entity_id] = component
+
+    def remove_component(
+        self, entity_id: EntityID, component_type: type[object]
+    ) -> None:
+        store = self._components.get(component_type)
+        if store is None:
+            return
+        store.pop(entity_id, None)
+
+    def get(self, entity_id: EntityID, component_type: type[T]) -> T | None:
+        store = self._components.get(component_type)
+        if store is None:
+            return None
+        value = store.get(entity_id)
+        return cast(T | None, value)
+
+    def has(self, entity_id: EntityID, component_type: type[object]) -> bool:
+        return entity_id in self.components(component_type)
+
+    def components(self, component_type: type[T]) -> dict[EntityID, T]:
+        store = self._components.setdefault(component_type, {})
+        return cast(dict[EntityID, T], store)
+
+    def remove_entity(self, entity_id: EntityID) -> None:
+        self.entities.discard(entity_id)
+        for store in self._components.values():
+            store.pop(entity_id, None)
+
+    def component_types(self) -> tuple[type[Any], ...]:
+        return tuple(self._components)

@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 from grid_universe.grid.gridstate import GridState
-from grid_universe.grid.convert import to_state
-from grid_universe.movements import CardinalMovement
-from grid_universe.objectives import CollectAndExitObjective, ExitObjective
-from grid_universe.state import State
+from grid_universe.grid.convert import to_world
+from grid_universe.core.world import World
 from grid_universe.grid.factories import (
     create_wall,
     create_agent,
@@ -17,7 +15,7 @@ from grid_universe.grid.factories import (
     create_box,
     create_monster,
     create_hazard,
-    create_speed_effect,  # Boots
+    create_speed_boost_effect,  # Boots
     create_immunity_effect,  # Shield
     create_phasing_effect,  # Ghost
 )
@@ -68,7 +66,7 @@ def _border(gridstate: GridState) -> None:
 # -------------------------
 
 
-def build_level_basic_movement(seed: int = 100) -> State:
+def build_level_basic_movement(seed: int = 100) -> World:
     """L0: Movement smoke test (Exit).
 
     Args:
@@ -81,8 +79,8 @@ def build_level_basic_movement(seed: int = 100) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -93,10 +91,10 @@ def build_level_basic_movement(seed: int = 100) -> State:
     for y in range(h):
         if y != h // 2:
             gridstate.add((w // 2, y), create_wall())
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_maze_turns(seed: int = 101) -> State:
+def build_level_maze_turns(seed: int = 101) -> World:
     """L1: Basic maze turns (Exit).
 
     Args:
@@ -109,8 +107,8 @@ def build_level_maze_turns(seed: int = 101) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -123,10 +121,10 @@ def build_level_maze_turns(seed: int = 101) -> State:
             gridstate.add((x, h - 3), create_wall())
     gridstate.add((1, 1), create_agent(health=5))
     gridstate.add((w - 2, h - 2), create_exit())
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_optional_coin(seed: int = 102) -> State:
+def build_level_optional_coin(seed: int = 102) -> World:
     """L2: Optional coin path (Exit).
 
     Coin reduce net cost along that route encouraging detour.
@@ -141,8 +139,8 @@ def build_level_optional_coin(seed: int = 102) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -159,10 +157,10 @@ def build_level_optional_coin(seed: int = 102) -> State:
     gridstate.add((w - 2, h - 2), create_exit())
     for x in range(1, w - 2, 1):
         gridstate.add((x, h - 2), create_coin(reward=COIN_REWARD))
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_required_one(seed: int = 103) -> State:
+def build_level_required_one(seed: int = 103) -> World:
     """L3: One required core (Collect-then-Exit).
 
     Args:
@@ -175,8 +173,8 @@ def build_level_required_one(seed: int = 103) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=CollectAndExitObjective(),
+        movement="cardinal",
+        objective="collect_exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -189,10 +187,10 @@ def build_level_required_one(seed: int = 103) -> State:
     gridstate.add((w - 2, h // 2), create_exit())
     core = create_core(reward=CORE_REWARD, required=True)  # reward=0
     gridstate.add((w // 2 - 1, h // 2 - 1), core)
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_required_two(seed: int = 104) -> State:
+def build_level_required_two(seed: int = 104) -> World:
     """L4: Two required cores and backtracking (Collect-then-Exit).
 
     Args:
@@ -205,8 +203,8 @@ def build_level_required_two(seed: int = 104) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=CollectAndExitObjective(),
+        movement="cardinal",
+        objective="collect_exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -223,10 +221,10 @@ def build_level_required_two(seed: int = 104) -> State:
     gridstate.add(
         (midx, h - 2), create_core(reward=CORE_REWARD, required=True)
     )  # reward=0
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_key_door(seed: int = 105) -> State:
+def build_level_key_door(seed: int = 105) -> World:
     """L5: Key–Door gating (Exit).
 
     Args:
@@ -239,8 +237,8 @@ def build_level_key_door(seed: int = 105) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -252,10 +250,10 @@ def build_level_key_door(seed: int = 105) -> State:
     gridstate.add((w - 2, h // 2), create_exit())
     gridstate.add((2, h // 2 - 1), create_key(key_id="alpha"))
     gridstate.add((w // 2, h // 2), create_door(key_id="alpha"))
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_hazard_detour(seed: int = 106) -> State:
+def build_level_hazard_detour(seed: int = 106) -> World:
     """L6: Hazard detour (damage=2) (Exit).
 
     Hazard imposes only base step cost but reduces health on contact.
@@ -270,8 +268,8 @@ def build_level_hazard_detour(seed: int = 106) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -286,10 +284,10 @@ def build_level_hazard_detour(seed: int = 106) -> State:
     for y in range(1, h - 1):
         if y != h // 2:
             gridstate.add((w // 2 - 1, y), create_wall())
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_portal_shortcut(seed: int = 107) -> State:
+def build_level_portal_shortcut(seed: int = 107) -> World:
     """L7: Portal pair shortcut (Exit).
 
     Args:
@@ -302,8 +300,8 @@ def build_level_portal_shortcut(seed: int = 107) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -316,10 +314,10 @@ def build_level_portal_shortcut(seed: int = 107) -> State:
     gridstate.add((w - 1, h // 2), p2)
     for x in range(3, w - 3):
         gridstate.add((x, h // 2 - 1), create_wall())
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_pushable_box(seed: int = 108) -> State:
+def build_level_pushable_box(seed: int = 108) -> World:
     """L8: Pushable box in narrow corridor (Exit).
 
     Args:
@@ -332,8 +330,8 @@ def build_level_pushable_box(seed: int = 108) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -344,10 +342,10 @@ def build_level_pushable_box(seed: int = 108) -> State:
     gridstate.add((1, h // 2), create_agent(health=5))
     gridstate.add((w - 2, h // 2), create_exit())
     gridstate.add((w // 2 - 1, h // 2), create_box(pushable=True))
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_enemy_patrol(seed: int = 109) -> State:
+def build_level_enemy_patrol(seed: int = 109) -> World:
     """L9: Enemy patrol (damage=1) with safe avoidance (Exit).
 
     Args:
@@ -360,8 +358,8 @@ def build_level_enemy_patrol(seed: int = 109) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -375,20 +373,18 @@ def build_level_enemy_patrol(seed: int = 109) -> State:
     enemy1 = create_monster(
         damage=ENEMY_DAMAGE,
         lethal=False,
-        moving_direction="down",
-        moving_on_collision="bounce",
-        moving_speed=1,
+        patrol_direction="down",
+        patrol_speed=1,
     )
     enemy2 = create_monster(
         damage=ENEMY_DAMAGE,
         lethal=False,
-        moving_direction="down",
-        moving_on_collision="bounce",
-        moving_speed=1,
+        patrol_direction="down",
+        patrol_speed=1,
     )
     gridstate.add((w // 2, h // 2), enemy1)
     gridstate.add((w // 2 + 1, h // 2), enemy2)
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
 # -------------------------
@@ -396,7 +392,7 @@ def build_level_enemy_patrol(seed: int = 109) -> State:
 # -------------------------
 
 
-def build_level_power_shield(seed: int = 110) -> State:
+def build_level_power_shield(seed: int = 110) -> World:
     """L10: Shield (Immunity 5 uses) — necessary at a choke.
 
     Unavoidable hazard (2 dmg) in a 1-wide corridor; agent has 2 HP. Without the
@@ -412,8 +408,8 @@ def build_level_power_shield(seed: int = 110) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -428,10 +424,10 @@ def build_level_power_shield(seed: int = 110) -> State:
         (w // 2, h // 2),
         create_hazard("spike", damage=HAZARD_DAMAGE, lethal=False),
     )
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_power_ghost(seed: int = 111) -> State:
+def build_level_power_ghost(seed: int = 111) -> World:
     """L11: Ghost (Phasing 5 turns) — necessary to pass a door; no key provided.
 
     Single corridor blocked by a locked door; phasing allows bypassing blocking.
@@ -446,8 +442,8 @@ def build_level_power_ghost(seed: int = 111) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -459,11 +455,11 @@ def build_level_power_ghost(seed: int = 111) -> State:
             gridstate.add((w // 2, y), create_wall())
     gridstate.add((2, h // 2 - 3), create_phasing_effect(time=5))  # Ghost
     gridstate.add((w // 2, h // 2), create_door(key_id="alpha"))  # no key anywhere
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
-def build_level_power_boots(seed: int = 112) -> State:
-    """L12: Boots (Speed ×2, 5 turns) — useful to cross a 2-tile patrol window safely.
+def build_level_power_boots(seed: int = 112) -> World:
+    """L12: Boots (SpeedBoost budget 2, 5 turns) - useful to cross a 2-tile patrol window safely.
 
     With 2× speed the agent traverses both tiles of a patrol gap in one action.
 
@@ -477,8 +473,8 @@ def build_level_power_boots(seed: int = 112) -> State:
     gridstate = GridState(
         w,
         h,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -491,33 +487,30 @@ def build_level_power_boots(seed: int = 112) -> State:
             gridstate.add((w // 2 + 1, y), create_wall())
             gridstate.add((w // 2 + 2, y), create_wall())
     gridstate.add(
-        (w // 2 - 1, h // 2 + 1), create_speed_effect(multiplier=2, time=5)
+        (w // 2 - 1, h // 2 + 1), create_speed_boost_effect(move_budget=2, time=5)
     )  # Boots
     enemy1 = create_monster(
         damage=ENEMY_DAMAGE,
         lethal=False,
-        moving_direction="down",
-        moving_on_collision="bounce",
-        moving_speed=1,
+        patrol_direction="down",
+        patrol_speed=1,
     )
     enemy2 = create_monster(
         damage=ENEMY_DAMAGE,
         lethal=False,
-        moving_direction="down",
-        moving_on_collision="bounce",
-        moving_speed=1,
+        patrol_direction="down",
+        patrol_speed=1,
     )
     enemy3 = create_monster(
         damage=ENEMY_DAMAGE,
         lethal=False,
-        moving_direction="down",
-        moving_on_collision="bounce",
-        moving_speed=1,
+        patrol_direction="down",
+        patrol_speed=1,
     )
     gridstate.add((w // 2, h // 2), enemy1)
     gridstate.add((w // 2 + 1, h // 2), enemy2)
     gridstate.add((w // 2 + 2, h // 2), enemy3)
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
 # -------------------------
@@ -525,12 +518,12 @@ def build_level_power_boots(seed: int = 112) -> State:
 # -------------------------
 
 
-def build_level_capstone(seed: int = 113) -> State:
+def build_level_capstone(seed: int = 113) -> World:
     gridstate = GridState(
         width=7,
         height=7,
-        movement=CardinalMovement(),
-        objective=ExitObjective(),
+        movement="cardinal",
+        objective="exit",
         seed=seed,
         turn_limit=TURN_LIMIT,
         step_cost=TILE_COST,
@@ -559,15 +552,14 @@ def build_level_capstone(seed: int = 113) -> State:
         (2, 6),
         create_monster(
             damage=ENEMY_DAMAGE,
-            moving_direction="up",
-            moving_on_collision="bounce",
-            moving_speed=1,
+            patrol_direction="up",
+            patrol_speed=1,
         ),
     )
     gridstate.add((3, 6), create_wall())
     gridstate.add((6, 6), create_exit())
 
-    return to_state(gridstate)
+    return to_world(gridstate)
 
 
 # -------------------------
@@ -579,7 +571,7 @@ def generate_task_suite(
     base_seed: int | None = None,
     *,
     seed_list: list[int] | None = None,
-) -> list[State]:
+) -> list[World]:
     """Return ordered suite of authored levels (L0..L13) with configurable seeds.
 
     Seeding strategy precedence:

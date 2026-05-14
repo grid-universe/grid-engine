@@ -1,0 +1,75 @@
+import pytest
+
+from grid_universe.core.app import App
+from grid_universe.core.schedule import Schedule, ScheduleError
+from grid_universe.core.world import World
+
+
+def test_scheduler_orders_system_dependencies() -> None:
+    app = App()
+    calls: list[str] = []
+
+    app.add_system("third", lambda world: calls.append("third"), Schedule.ACTION)
+    app.add_system(
+        "first",
+        lambda world: calls.append("first"),
+        Schedule.ACTION,
+        before={"second"},
+    )
+    app.add_system(
+        "second",
+        lambda world: calls.append("second"),
+        Schedule.ACTION,
+        after={"first"},
+        before={"third"},
+    )
+
+    app.run(Schedule.ACTION, World())
+
+    assert calls == ["first", "second", "third"]
+
+
+def test_scheduler_rejects_duplicate_system_ids_within_schedule() -> None:
+    app = App()
+    app.add_system("duplicate", lambda world: None, Schedule.ACTION)
+
+    with pytest.raises(ScheduleError, match="Duplicate"):
+        app.add_system("duplicate", lambda world: None, Schedule.ACTION)
+
+
+def test_scheduler_allows_same_system_id_in_different_schedules() -> None:
+    app = App()
+    calls: list[str] = []
+    app.add_system("shared", lambda world: calls.append("action"), Schedule.ACTION)
+    app.add_system("shared", lambda world: calls.append("cleanup"), Schedule.CLEANUP)
+
+    app.run(Schedule.ACTION, World())
+    app.run(Schedule.CLEANUP, World())
+
+    assert calls == ["action", "cleanup"]
+
+
+def test_scheduler_empty_schedule_is_noop() -> None:
+    App().run(Schedule.ACTION, World())
+
+
+def test_scheduler_rejects_missing_dependencies() -> None:
+    app = App()
+    app.add_system(
+        "lonely",
+        lambda world: None,
+        Schedule.ACTION,
+        after={"missing"},
+    )
+
+    with pytest.raises(ScheduleError, match="missing"):
+        app.run(Schedule.ACTION, World())
+
+
+def test_scheduler_rejects_cycles() -> None:
+    app = App()
+    app.add_system("a", lambda world: None, Schedule.ACTION, after={"b"})
+    app.add_system("b", lambda world: None, Schedule.ACTION, after={"a"})
+
+    with pytest.raises(ScheduleError, match="Cycle"):
+        app.run(Schedule.ACTION, World())
