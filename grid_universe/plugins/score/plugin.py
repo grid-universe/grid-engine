@@ -6,7 +6,6 @@ from grid_universe.core.plugin import Plugin, PluginType
 from grid_universe.core.schedule import Schedule
 from grid_universe.plugins.agent.plugin import AgentPlugin
 from grid_universe.plugins.clock.plugin import ClockPlugin
-from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
 from grid_universe.plugins.score.systems import (
@@ -23,7 +22,6 @@ class ScorePlugin(Plugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,
         ClockPlugin,
-        LifecyclePlugin,
         PickupPlugin,
         PositionPlugin,
         TerminalPlugin,

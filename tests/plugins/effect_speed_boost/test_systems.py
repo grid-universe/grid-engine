@@ -1,3 +1,4 @@
+from grid_universe.plugins.agent.actions import WaitAction
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.effect_speed_boost.components import (
@@ -38,6 +39,18 @@ def test_collect_speed_boost_powerups_system_spawns_active_effect() -> None:
     assert grant_intents == [GrantStatusEffectIntent(collector_id, effect_id)]
     assert world.get(effect_id, SpeedBoost) == SpeedBoost(move_budget=3)
     assert world.get(effect_id, UsageLimit) == UsageLimit(2)
+    assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(item_id)]
+
+
+def test_collect_speed_boost_powerups_system_removes_item_without_status() -> None:
+    world = make_world()
+    collector_id = add_entity(world)
+    item_id = add_entity(world, None, GrantsSpeedBoost(move_budget=3))
+    world.events.emit(ItemCollected(collector_id, item_id))
+
+    collect_speed_boost_powerups_system(world)
+
+    assert world.intents.get(GrantStatusEffectIntent) == []
     assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(item_id)]
 
 
@@ -88,3 +101,16 @@ def test_speed_boost_budget_system_does_nothing_without_status() -> None:
     speed_boost_budget_system(world)
 
     assert world.resources.get(MoveBudget).count == 1
+
+
+def test_speed_boost_budget_system_only_applies_to_movement_actions() -> None:
+    world = make_world()
+    agent_id = add_entity(world, Position(0, 0))
+    effect_id = add_entity(world, None, SpeedBoost(move_budget=3), UsageLimit(1))
+    world.add_component(agent_id, Status({effect_id}))
+    world.resources.add(AgentAction(WaitAction(), agent_id))
+
+    speed_boost_budget_system(world)
+
+    assert world.intents.get(OverrideMoveBudgetIntent) == []
+    assert world.intents.get(UseStatusEffectIntent) == []

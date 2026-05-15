@@ -68,3 +68,42 @@ def test_teleport_overlapping_entities_system_does_not_teleport_when_pair_positi
     teleport_overlapping_entities_system(world)
 
     assert world.get(entity_id, Position) == Position(1, 0)
+
+
+def test_teleport_overlapping_entities_system_ignores_missing_pair_position() -> None:
+    world = make_world(width=5, height=1)
+    entity_id = add_entity(world, Position(1, 0), Body())
+    portal_id = add_entity(world, Position(1, 0), Portal(pair_entity=999))
+    world.resources.get(PositionHistory).previous = {
+        entity_id: Position(0, 0),
+        portal_id: Position(1, 0),
+    }
+
+    detect_overlap_system(world)
+    teleport_overlapping_entities_system(world)
+
+    assert world.get(entity_id, Position) == Position(1, 0)
+
+
+def test_teleport_overlapping_entities_system_blocks_swapping_occupied_portals() -> (
+    None
+):
+    world = make_world(width=5, height=1)
+    first_entity = add_entity(world, Position(1, 0), Body(), Blocking())
+    second_entity = add_entity(world, Position(3, 0), Body(), Blocking())
+    first_portal = add_entity(world, Position(1, 0), Portal(pair_entity=4))
+    second_portal = add_entity(world, Position(3, 0), Portal(pair_entity=3))
+    world.set_component(first_portal, Portal, Portal(pair_entity=second_portal))
+    world.set_component(second_portal, Portal, Portal(pair_entity=first_portal))
+    world.resources.get(PositionHistory).previous = {
+        first_entity: Position(0, 0),
+        second_entity: Position(4, 0),
+        first_portal: Position(1, 0),
+        second_portal: Position(3, 0),
+    }
+
+    detect_overlap_system(world)
+    teleport_overlapping_entities_system(world)
+
+    assert world.get(first_entity, Position) == Position(1, 0)
+    assert world.get(second_entity, Position) == Position(3, 0)

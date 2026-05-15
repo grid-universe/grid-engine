@@ -9,12 +9,11 @@ from grid_universe.plugins.doorkey.events import EntityUnlocked
 from grid_universe.plugins.doorkey.intents import UnlockIntent
 from grid_universe.plugins.doorkey.systems import (
     collect_keys_system,
-    unlock_system,
     collect_unlock_intents_system,
+    unlock_system,
 )
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.inventory.intents import (
-    AddInventoryItemIntent,
     RemoveInventoryItemIntent,
 )
 from grid_universe.plugins.inventory.systems import remove_inventory_items_system
@@ -24,7 +23,7 @@ from grid_universe.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 
-def test_collect_keys_system_adds_collected_keys_to_inventory() -> None:
+def test_collect_keys_system_keeps_keys_for_inventory_item_collection() -> None:
     world = make_world()
     agent_id = add_entity(world, Position(1, 1), Inventory(set()))
     key_id = add_entity(world, None, Key("red"))
@@ -32,9 +31,6 @@ def test_collect_keys_system_adds_collected_keys_to_inventory() -> None:
 
     collect_keys_system(world)
 
-    assert world.intents.get(AddInventoryItemIntent) == [
-        AddInventoryItemIntent(agent_id, key_id)
-    ]
     assert world.intents.get(RemoveEntityIntent) == []
 
 
@@ -46,7 +42,6 @@ def test_collect_keys_system_removes_keys_when_collector_has_no_inventory() -> N
 
     collect_keys_system(world)
 
-    assert world.intents.get(AddInventoryItemIntent) == []
     assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(key_id)]
 
 

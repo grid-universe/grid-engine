@@ -5,6 +5,7 @@ from grid_universe.plugins.effect_speed_boost.components import (
     SpeedBoost,
 )
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.movement.intents import OverrideMoveBudgetIntent
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.status.components import Status
@@ -33,6 +34,8 @@ def collect_speed_boost_powerups_system(world: World) -> None:
 
 def speed_boost_budget_system(world: World) -> None:
     context = world.resources.get(AgentAction)
+    if not isinstance(context.action, MoveAction):
+        return
     status = world.get(context.agent_id, Status)
     if status is None:
         return

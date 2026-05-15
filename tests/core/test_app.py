@@ -60,6 +60,7 @@ def test_app_add_plugin_registers_dependencies_first() -> None:
     assert calls == ["dependency", "dependent"]
     assert app.has_plugin(DependencyPlugin)
     assert app.has_plugin(DependentPlugin)
+    assert app.plugins() == frozenset({DependencyPlugin, DependentPlugin})
 
 
 def test_app_rejects_plugin_registration_after_finalize() -> None:
@@ -223,3 +224,61 @@ def test_app_step_stops_when_system_emits_stop_step_intent() -> None:
 
     assert calls == ["guard"]
     assert not world.intents.has_any()
+
+
+def test_app_step_can_stop_from_action_resolve_and_after_step() -> None:
+    def app_with_stop(schedule: Schedule) -> tuple[App, list[str]]:
+        app = App()
+        calls: list[str] = []
+
+        for current in Schedule:
+
+            def system(world: World, current: Schedule = current) -> None:
+                calls.append(current.value)
+                if current == schedule:
+                    world.intents.emit(StopStepIntent())
+
+            app.add_system(current.value, system, current)
+        return app, calls
+
+    app, calls = app_with_stop(Schedule.ACTION)
+    app.step(World())
+    assert calls == ["step_begin", "action"]
+
+    app, calls = app_with_stop(Schedule.RESOLVE)
+    app.step(World())
+    assert calls == ["step_begin", "action", "resolve"]
+
+    app, calls = app_with_stop(Schedule.AFTER_STEP)
+    app.step(World())
+    assert calls == ["step_begin", "action", "resolve", "after_step"]
+
+
+def test_app_repeating_schedule_stops_when_repeated_system_stops() -> None:
+    app = App()
+    calls: list[str] = []
+
+    @dataclass(frozen=True)
+    class PendingResolve:
+        pass
+
+    def action(world: World) -> None:
+        calls.append("action")
+        world.intents.emit(PendingResolve())
+
+    def resolve(world: World) -> None:
+        calls.append("resolve")
+        world.intents.emit(StopStepIntent())
+
+    app.add_system("action", action, Schedule.ACTION)
+    app.add_system("resolve", resolve, Schedule.RESOLVE)
+    app.add_system("cleanup", lambda world: calls.append("cleanup"), Schedule.CLEANUP)
+    app.repeat_schedule_while(
+        Schedule.RESOLVE,
+        "pending_resolve",
+        lambda world: bool(world.intents.get(PendingResolve)),
+    )
+
+    app.step(World())
+
+    assert calls == ["action", "resolve"]

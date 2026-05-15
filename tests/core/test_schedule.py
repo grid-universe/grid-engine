@@ -1,7 +1,7 @@
 import pytest
 
 from grid_universe.core.app import App
-from grid_universe.core.schedule import Schedule, ScheduleError
+from grid_universe.core.schedule import Schedule, ScheduleError, Scheduler
 from grid_universe.core.world import World
 
 
@@ -73,3 +73,59 @@ def test_scheduler_rejects_cycles() -> None:
 
     with pytest.raises(ScheduleError, match="Cycle"):
         app.run(Schedule.ACTION, World())
+
+
+def test_scheduler_rejects_additions_after_finalize_and_finalize_is_idempotent() -> (
+    None
+):
+    scheduler = Scheduler()
+    scheduler.add_system("system", lambda world: None, Schedule.ACTION)
+
+    scheduler.finalize()
+    scheduler.finalize()
+
+    with pytest.raises(ScheduleError, match="after scheduler is finalized"):
+        scheduler.add_system("other", lambda world: None, Schedule.ACTION)
+
+
+def test_scheduler_handles_duplicate_dependency_edges_once() -> None:
+    app = App()
+    calls: list[str] = []
+
+    app.add_system("a", lambda world: calls.append("a"), Schedule.ACTION)
+    app.add_system(
+        "b",
+        lambda world: calls.append("b"),
+        Schedule.ACTION,
+        after={"a"},
+    )
+    app.add_system(
+        "c",
+        lambda world: calls.append("c"),
+        Schedule.ACTION,
+        after={"a"},
+        before={"b"},
+    )
+    app.add_system(
+        "d",
+        lambda world: calls.append("d"),
+        Schedule.ACTION,
+        after={"a", "c"},
+        before={"b"},
+    )
+
+    app.run(Schedule.ACTION, World())
+
+    assert calls == ["a", "c", "d", "b"]
+
+
+def test_scheduler_handles_duplicate_before_edge_created_by_after_dependency() -> None:
+    app = App()
+    calls: list[str] = []
+
+    app.add_system("b", lambda world: calls.append("b"), Schedule.ACTION, after={"a"})
+    app.add_system("a", lambda world: calls.append("a"), Schedule.ACTION, before={"b"})
+
+    app.run(Schedule.ACTION, World())
+
+    assert calls == ["a", "b"]

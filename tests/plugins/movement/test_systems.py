@@ -73,6 +73,17 @@ def test_resolve_move_intents_moves_entities_and_emits_events() -> None:
     ]
 
 
+def test_resolve_move_intents_ignores_entities_without_position() -> None:
+    world = make_world()
+    entity_id = add_entity(world, None)
+    world.intents.emit(MoveIntent(entity_id, Position(1, 0)))
+
+    resolve_move_intents_system(world)
+
+    assert world.events.get(MoveSucceeded) == []
+    assert world.events.get(MoveBlocked) == []
+
+
 def test_resolve_move_intents_blocks_out_of_bounds_moves() -> None:
     world = make_world(width=2, height=2)
     entity_id = add_entity(world, Position(0, 0))

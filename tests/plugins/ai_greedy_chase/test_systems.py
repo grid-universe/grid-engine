@@ -22,3 +22,12 @@ def test_greedy_chase_system_does_nothing_without_target_position() -> None:
     greedy_chase_system(world)
 
     assert world.intents.get(MoveIntent) == []
+
+
+def test_greedy_chase_system_does_nothing_without_target() -> None:
+    world = make_world(width=4, height=3)
+    add_entity(world, Position(1, 1), GreedyChase())
+
+    greedy_chase_system(world)
+
+    assert world.intents.get(MoveIntent) == []

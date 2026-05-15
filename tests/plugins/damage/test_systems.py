@@ -3,6 +3,7 @@ import pytest
 from grid_universe.core.world import World
 from grid_universe.plugins.damage.components import Damage, Dead, Health, LethalDamage
 from grid_universe.plugins.damage.events import EntityDied
+from grid_universe.plugins.damage.intents import DamageIntent
 from grid_universe.plugins.damage.resources import DamageHitPairs
 from grid_universe.plugins.damage.systems import (
     collect_damage_mitigation_intents_system,
@@ -60,6 +61,7 @@ def test_apply_damage_intents_system_marks_dead_when_health_reaches_zero() -> No
 
     _resolve_damage(world)
 
+    assert world.get(target_id, Health) == Health(0, 10)
     assert world.has(target_id, Dead)
     assert world.events.get(EntityDied) == [EntityDied(target_id)]
 
@@ -128,3 +130,14 @@ def test_apply_damage_intents_system_does_not_apply_same_hit_twice_in_same_turn(
 
     assert world.get(target_id, Health) == Health(6, 10)
     assert world.resources.get(DamageHitPairs).hit_pairs == {(target_id, damager_id)}
+
+
+def test_apply_damage_intents_system_ignores_missing_target_health() -> None:
+    world = make_world()
+    target_id = add_entity(world)
+    damager_id = add_entity(world, None, Damage(3))
+    world.intents.emit(DamageIntent(target_id, damager_id, amount=3))
+
+    apply_damage_intents_system(world)
+
+    assert not world.has(target_id, Dead)

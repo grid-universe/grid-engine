@@ -28,3 +28,10 @@ def test_first_effect_finds_matching_valid_effect() -> None:
     active_id = add_entity(world, None, Immunity(), TimeLimit(1))
 
     assert first_effect(world, [expired_id, active_id], Immunity) == active_id
+
+
+def test_first_effect_accepts_multiple_effect_types() -> None:
+    world = make_world()
+    active_id = add_entity(world, None, Immunity())
+
+    assert first_effect(world, [active_id], (TimeLimit, Immunity)) == active_id

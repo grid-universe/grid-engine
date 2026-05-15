@@ -31,3 +31,17 @@ def test_collect_objective_waits_for_remaining_required_items() -> None:
 
     assert not world.resources.get(CollectObjectiveState).completed
     assert world.intents.get(WinIntent) == []
+
+
+def test_collect_objective_ignores_non_required_collected_items() -> None:
+    world = make_world()
+    world.resources.set(CollectObjectiveState, CollectObjectiveState(enabled=True))
+    required_id = add_entity(world, None, Required())
+    optional_id = add_entity(world)
+    world.events.emit(ItemCollected(collector_id=1, item_id=optional_id))
+
+    evaluate_collect_objective_system(world)
+
+    assert world.resources.get(CollectObjectiveState).collected_ids == set()
+    assert required_id not in world.resources.get(CollectObjectiveState).collected_ids
+    assert world.intents.get(WinIntent) == []

@@ -1,6 +1,5 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.blocking.resources import OccupancyIndex
 from grid_universe.plugins.movement.actions import MoveAction, action_delta
 from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
@@ -17,7 +16,7 @@ from grid_universe.plugins.position.queries import in_bounds
 from grid_universe.plugins.position.resources import GridConfig
 
 
-def start_slippery_movement_system(world: World) -> None:
+def start_slippery_moves_system(world: World) -> None:
     state = world.resources.get(SlipperyMoveState)
     state.pending.clear()
 
@@ -38,10 +37,12 @@ def start_slippery_movement_system(world: World) -> None:
     world.intents.emit(MoveIntent(context.agent_id, target, require_agent=True))
 
 
-def continue_slippery_movement_system(world: World) -> None:
+def continue_slippery_moves_system(world: World) -> None:
     state = world.resources.get(SlipperyMoveState)
 
-    for event in world.events.read(MoveSucceeded, "grid.movement_slippery.continue"):
+    for event in world.events.read(
+        MoveSucceeded, "grid.movement_slippery.continue_moves"
+    ):
         move = state.pending.get(event.entity_id)
         if move is None:
             continue
@@ -52,7 +53,7 @@ def continue_slippery_movement_system(world: World) -> None:
         world.intents.emit(MoveIntent(event.entity_id, target, require_agent=True))
 
     for blocked_event in world.events.read(
-        MoveBlocked, "grid.movement_slippery.blocked"
+        MoveBlocked, "grid.movement_slippery.blocked_moves"
     ):
         state.pending.pop(blocked_event.entity_id, None)
 
@@ -64,10 +65,4 @@ def _next_slide_position(
     target = Position(position.x + dx, position.y + dy)
     if not in_bounds(world.resources.get(GridConfig), target):
         return None
-    if _is_blocked_at(world, target):
-        return None
     return target
-
-
-def _is_blocked_at(world: World, position: Position) -> bool:
-    return bool(world.resources.get(OccupancyIndex).blockers_by_position.get(position))

@@ -2,7 +2,6 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.position.components import Position
@@ -18,7 +17,6 @@ def collected_reward_system(world: World) -> None:
         reward = world.get(event.item_id, Reward)
         if reward is not None:
             world.resources.get(Score).value += reward.amount
-            world.intents.emit(RemoveEntityIntent(event.item_id))
 
 
 def tile_reward_system(world: World) -> None:
@@ -26,8 +24,6 @@ def tile_reward_system(world: World) -> None:
     if not _is_valid_agent(world, context.agent_id) or _is_terminal_world(world):
         return
     position = _agent_score_position(world, context.agent_id)
-    if position is None:
-        return
     reward_ids = [
         entity_id
         for entity_id in entities_with_components_at(world, position, Reward)
@@ -43,8 +39,6 @@ def tile_cost_system(world: World) -> None:
     if not _is_valid_agent(world, context.agent_id) or _is_terminal_world(world):
         return
     position = _agent_score_position(world, context.agent_id)
-    if position is None:
-        return
     cost_ids = [
         entity_id
         for entity_id in entities_with_components_at(world, position, Cost)
@@ -62,13 +56,15 @@ def _is_valid_agent(world: World, agent_id: int) -> bool:
     return world.has(agent_id, Agent) and world.get(agent_id, Position) is not None
 
 
-def _agent_score_position(world: World, agent_id: EntityID) -> Position | None:
+def _agent_score_position(world: World, agent_id: EntityID) -> Position:
     for event in reversed(
         world.events.read(PositionChanged, "grid.score.agent_position")
     ):
         if event.entity_id == agent_id:
             return event.to_position
-    return world.get(agent_id, Position)
+    position = world.get(agent_id, Position)
+    assert position is not None
+    return position
 
 
 def _is_terminal_world(world: World) -> bool:

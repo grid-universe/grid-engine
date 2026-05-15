@@ -19,7 +19,7 @@ from grid_universe.plugins.doorkey.components import Key, Locked
 from grid_universe.plugins.effect_immunity.components import GrantsImmunity
 from grid_universe.plugins.effect_phasing.components import GrantsPhasing
 from grid_universe.plugins.effect_speed_boost.components import GrantsSpeedBoost
-from grid_universe.plugins.inventory.components import Inventory
+from grid_universe.plugins.inventory.components import Inventory, InventoryItem
 from grid_universe.plugins.movement.actions import Direction
 from grid_universe.plugins.objective_collect.components import Required
 from grid_universe.plugins.objective_exit.components import Exit
@@ -74,6 +74,7 @@ def create_coin(reward: int | None = None) -> Entity:
     return Entity(
         appearance=Appearance(name="coin", icon=True, priority=4),
         collectible=Collectible(),
+        inventory_item=InventoryItem(),
         reward=None if reward is None else Reward(amount=reward),
     )
 
@@ -83,6 +84,7 @@ def create_core(reward: int | None = None, required: bool = True) -> Entity:
     return Entity(
         appearance=Appearance(name="core", icon=True, priority=4),
         collectible=Collectible(),
+        inventory_item=InventoryItem(),
         reward=None if reward is None else Reward(amount=reward),
         required=Required() if required else None,
     )
@@ -93,6 +95,7 @@ def create_key(key_id: str) -> Entity:
     return Entity(
         appearance=Appearance(name="key", icon=True, priority=4),
         collectible=Collectible(),
+        inventory_item=InventoryItem(),
         key=Key(key_id=key_id),
     )
 

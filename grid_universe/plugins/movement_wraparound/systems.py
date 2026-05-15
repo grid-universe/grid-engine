@@ -23,7 +23,7 @@ def _wraparound_target(
     return Position((position.x + dx) % grid.width, (position.y + dy) % grid.height)
 
 
-def start_wraparound_movement_system(world: World) -> None:
+def start_wraparound_moves_system(world: World) -> None:
     state = world.resources.get(WraparoundMoveState)
     state.pending.clear()
 
@@ -43,10 +43,12 @@ def start_wraparound_movement_system(world: World) -> None:
     world.intents.emit(MoveIntent(context.agent_id, target, require_agent=True))
 
 
-def continue_wraparound_movement_system(world: World) -> None:
+def continue_wraparound_moves_system(world: World) -> None:
     state = world.resources.get(WraparoundMoveState)
 
-    for event in world.events.read(MoveSucceeded, "grid.movement_wraparound.continue"):
+    for event in world.events.read(
+        MoveSucceeded, "grid.movement_wraparound.continue_moves"
+    ):
         move = state.pending.pop(event.entity_id, None)
         if move is None:
             continue
@@ -59,6 +61,6 @@ def continue_wraparound_movement_system(world: World) -> None:
         world.intents.emit(MoveIntent(event.entity_id, target, require_agent=True))
 
     for blocked_event in world.events.read(
-        MoveBlocked, "grid.movement_wraparound.blocked"
+        MoveBlocked, "grid.movement_wraparound.blocked_moves"
     ):
         state.pending.pop(blocked_event.entity_id, None)

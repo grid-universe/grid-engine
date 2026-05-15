@@ -27,7 +27,7 @@ def _mirror_target(action: MoveAction, position: Position) -> Position:
     return Position(position.x + dx, position.y + dy)
 
 
-def start_mirror_movement_system(world: World) -> None:
+def start_mirror_moves_system(world: World) -> None:
     state = world.resources.get(MirrorMoveState)
     state.pending.clear()
 
@@ -47,10 +47,12 @@ def start_mirror_movement_system(world: World) -> None:
     world.intents.emit(MoveIntent(context.agent_id, target, require_agent=True))
 
 
-def continue_mirror_movement_system(world: World) -> None:
+def continue_mirror_moves_system(world: World) -> None:
     state = world.resources.get(MirrorMoveState)
 
-    for event in world.events.read(MoveSucceeded, "grid.movement_mirror.continue"):
+    for event in world.events.read(
+        MoveSucceeded, "grid.movement_mirror.continue_moves"
+    ):
         move = state.pending.pop(event.entity_id, None)
         if move is None:
             continue
@@ -60,5 +62,7 @@ def continue_mirror_movement_system(world: World) -> None:
             state.pending[event.entity_id] = MirrorMove(move.action, remaining_steps)
         world.intents.emit(MoveIntent(event.entity_id, target, require_agent=True))
 
-    for blocked_event in world.events.read(MoveBlocked, "grid.movement_mirror.blocked"):
+    for blocked_event in world.events.read(
+        MoveBlocked, "grid.movement_mirror.blocked_moves"
+    ):
         state.pending.pop(blocked_event.entity_id, None)

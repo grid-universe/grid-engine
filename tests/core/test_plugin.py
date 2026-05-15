@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
+import pytest
+
 from grid_universe.core.app import App
 from grid_universe.core.plugin import Plugin, PluginType, plugin_dependencies
 from grid_universe.core.schedule import Schedule
@@ -33,3 +35,10 @@ def test_plugin_base_accepts_subclasses() -> None:
 
 def test_plugin_dependencies_defaults_to_empty_tuple() -> None:
     assert plugin_dependencies(ExamplePlugin([])) == ()
+
+
+def test_plugin_base_build_must_be_overridden() -> None:
+    plugin = Plugin()
+
+    with pytest.raises(NotImplementedError):
+        plugin.build(App())

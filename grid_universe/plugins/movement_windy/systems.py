@@ -17,7 +17,7 @@ from grid_universe.plugins.position.queries import in_bounds
 from grid_universe.plugins.position.resources import GridConfig
 
 
-def start_windy_movement_system(world: World) -> None:
+def start_windy_moves_system(world: World) -> None:
     state = world.resources.get(WindyMoveState)
     state.pending.clear()
 
@@ -33,10 +33,10 @@ def start_windy_movement_system(world: World) -> None:
     _emit_base_move(world, context.agent_id, context.action, current, budget)
 
 
-def continue_windy_movement_system(world: World) -> None:
+def continue_windy_moves_system(world: World) -> None:
     state = world.resources.get(WindyMoveState)
 
-    for event in world.events.read(MoveSucceeded, "grid.movement_windy.continue"):
+    for event in world.events.read(MoveSucceeded, "grid.movement_windy.continue_moves"):
         move = state.pending.get(event.entity_id)
         if move is None:
             continue
@@ -60,7 +60,9 @@ def continue_windy_movement_system(world: World) -> None:
             world, event.entity_id, move.action, event.to_position, remaining_steps
         )
 
-    for blocked_event in world.events.read(MoveBlocked, "grid.movement_windy.blocked"):
+    for blocked_event in world.events.read(
+        MoveBlocked, "grid.movement_windy.blocked_moves"
+    ):
         state.pending.pop(blocked_event.entity_id, None)
 
 

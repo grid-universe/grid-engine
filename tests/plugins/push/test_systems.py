@@ -65,3 +65,15 @@ def test_collect_push_intents_system_wraps_destination_for_wraparound_movement()
 
     assert world.get(pusher_id, Position) == Position(2, 0)
     assert world.get(pushable_id, Position) == Position(0, 0)
+
+
+def test_collect_push_intents_system_ignores_missing_pusher_position() -> None:
+    world = make_world(width=3, height=1)
+    pusher_id = add_entity(world, None)
+    pushable_id = add_entity(world, Position(1, 0), Pushable())
+    world.intents.emit(MoveIntent(pusher_id, Position(1, 0)))
+
+    collect_push_intents_system(world)
+
+    assert world.intents.get(MoveIntent) == [MoveIntent(pusher_id, Position(1, 0))]
+    assert world.get(pushable_id, Position) == Position(1, 0)

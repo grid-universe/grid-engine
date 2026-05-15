@@ -8,8 +8,8 @@ from grid_universe.plugins.clock.plugin import ClockPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.movement_windy.resources import WindyMoveState
 from grid_universe.plugins.movement_windy.systems import (
-    continue_windy_movement_system,
-    start_windy_movement_system,
+    continue_windy_moves_system,
+    start_windy_moves_system,
 )
 
 
@@ -23,14 +23,14 @@ class WindyMovementPlugin(Plugin):
     def build(self, app: App) -> None:
         app.init_resource(WindyMoveState)
         app.add_system(
-            "grid.movement_windy.start",
-            start_windy_movement_system,
+            "grid.movement_windy.start_moves",
+            start_windy_moves_system,
             Schedule.ACTION,
             after={"grid.movement.apply_budget_overrides"},
         )
         app.add_system(
-            "grid.movement_windy.continue",
-            continue_windy_movement_system,
+            "grid.movement_windy.continue_moves",
+            continue_windy_moves_system,
             Schedule.RESOLVE,
             after={"grid.position.snapshot"},
         )

@@ -80,6 +80,21 @@ def test_grant_status_effects_system_adds_valid_effect_to_status() -> None:
     assert world.get(holder_id, Status) == Status({effect_id})
 
 
+def test_grant_status_effects_system_ignores_missing_status_and_invalid_effects() -> (
+    None
+):
+    world = make_world()
+    missing_status_id = add_entity(world)
+    expired_effect_id = add_entity(world, None, Immunity(), TimeLimit(0))
+    holder_id = add_entity(world, None, Status(set()))
+    world.intents.emit(GrantStatusEffectIntent(missing_status_id, expired_effect_id))
+    world.intents.emit(GrantStatusEffectIntent(holder_id, expired_effect_id))
+
+    grant_status_effects_system(world)
+
+    assert world.get(holder_id, Status) == Status(set())
+
+
 def test_status_cleanup_system_removes_expired_and_orphaned_effects() -> None:
     world = make_world()
     expired_id = add_entity(world, None, Immunity(), TimeLimit(0))

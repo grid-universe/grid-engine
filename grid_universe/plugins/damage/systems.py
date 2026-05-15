@@ -66,7 +66,7 @@ def _apply_single_damage(world: World, intent: DamageIntent) -> None:
     if intent.lethal:
         next_health = Health(0, health.max)
     else:
-        next_health = Health(health.current - intent.amount, health.max)
+        next_health = Health(max(0, health.current - intent.amount), health.max)
     world.components(Health)[intent.target_id] = next_health
     hits.add(hit_key)
     if next_health.current <= 0:

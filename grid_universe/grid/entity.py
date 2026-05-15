@@ -19,7 +19,7 @@ from grid_universe.plugins.effect_speed_boost.components import (
     GrantsSpeedBoost,
     SpeedBoost,
 )
-from grid_universe.plugins.inventory.components import Inventory
+from grid_universe.plugins.inventory.components import Inventory, InventoryItem
 from grid_universe.plugins.objective_collect.components import Required
 from grid_universe.plugins.objective_exit.components import Exit
 from grid_universe.plugins.objective_push.components import PushGoal
@@ -47,6 +47,7 @@ FIELD_TO_COMPONENT: Final[Mapping[FieldName, ComponentType]] = {
     "exit": Exit,
     "health": Health,
     "inventory": Inventory,
+    "inventory_item": InventoryItem,
     "key": Key,
     "lethal_damage": LethalDamage,
     "locked": Locked,
@@ -155,6 +156,7 @@ class Entity(BaseEntity):
     exit: Exit | None = None
     health: Health | None = None
     inventory: Inventory | None = None
+    inventory_item: InventoryItem | None = None
     key: Key | None = None
     lethal_damage: LethalDamage | None = None
     locked: Locked | None = None

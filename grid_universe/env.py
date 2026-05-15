@@ -75,6 +75,7 @@ from grid_universe.plugins.movement.resources import ActiveMovementRule
 from grid_universe.plugins.objective_collect.components import Required
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.position.resources import GridConfig
+from grid_universe.plugins.score.components import Reward
 from grid_universe.plugins.score.resources import Score
 from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
 from grid_universe.plugins.terminal.resources import TerminalState
@@ -225,19 +226,21 @@ def _serialize_inventory_item(world: World, item_id: EntityID) -> dict[str, Any]
         "key_id": "",  # sentinel empty string
         "appearance_name": "",  # sentinel empty string
     }
-    # Key?
     key = world.get(item_id, Key)
     if key is not None:
         item["type"] = "key"
         item["key_id"] = str(key.key_id)
-    # Collectibles (categorize core vs coin if we can)
-    elif world.has(item_id, Collectible):
+
+    appearance = world.get(item_id, Appearance)
+    if key is None:
         if world.has(item_id, Required):
             item["type"] = "core"
-        else:
+        elif (
+            world.has(item_id, Collectible)
+            or world.has(item_id, Reward)
+            or (appearance is not None and appearance.name == "coin")
+        ):
             item["type"] = "coin"
-    # Appearance (optional extra metadata)
-    appearance = world.get(item_id, Appearance)
     if appearance is not None:
         item["appearance_name"] = appearance.name
     return item

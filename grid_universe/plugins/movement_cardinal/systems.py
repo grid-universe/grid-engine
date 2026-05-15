@@ -19,7 +19,7 @@ def _cardinal_target(action: MoveAction, position: Position) -> Position:
     return Position(position.x + dx, position.y + dy)
 
 
-def start_cardinal_movement_system(world: World) -> None:
+def start_cardinal_moves_system(world: World) -> None:
     state = world.resources.get(CardinalMoveState)
     state.pending.clear()
 
@@ -39,10 +39,12 @@ def start_cardinal_movement_system(world: World) -> None:
     world.intents.emit(MoveIntent(context.agent_id, target, require_agent=True))
 
 
-def continue_cardinal_movement_system(world: World) -> None:
+def continue_cardinal_moves_system(world: World) -> None:
     state = world.resources.get(CardinalMoveState)
 
-    for event in world.events.read(MoveSucceeded, "grid.movement_cardinal.continue"):
+    for event in world.events.read(
+        MoveSucceeded, "grid.movement_cardinal.continue_moves"
+    ):
         move = state.pending.pop(event.entity_id, None)
         if move is None:
             continue
@@ -53,6 +55,6 @@ def continue_cardinal_movement_system(world: World) -> None:
         world.intents.emit(MoveIntent(event.entity_id, target, require_agent=True))
 
     for blocked_event in world.events.read(
-        MoveBlocked, "grid.movement_cardinal.blocked"
+        MoveBlocked, "grid.movement_cardinal.blocked_moves"
     ):
         state.pending.pop(blocked_event.entity_id, None)

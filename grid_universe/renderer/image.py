@@ -417,9 +417,7 @@ def choose_corner_icons(
             if object_rendering.appearance.icon
         ]
     ) - set([main])
-    return sorted(items, key=lambda x: x.appearance.priority)[
-        :4
-    ]  # take the highest priority
+    return sorted(items, key=rendering_sort_key)[:4]  # take the highest priority
 
 
 def rendering_sort_key(rendering: ObjectRendering) -> tuple[Any, ...]:

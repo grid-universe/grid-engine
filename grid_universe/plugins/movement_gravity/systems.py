@@ -1,6 +1,7 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
 from grid_universe.plugins.movement.actions import MoveAction, action_delta
 from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
@@ -18,7 +19,7 @@ from grid_universe.plugins.position.queries import in_bounds
 from grid_universe.plugins.position.resources import GridConfig
 
 
-def start_gravity_movement_system(world: World) -> None:
+def start_gravity_moves_system(world: World) -> None:
     state = world.resources.get(GravityMoveState)
     state.pending.clear()
 
@@ -34,14 +35,16 @@ def start_gravity_movement_system(world: World) -> None:
     _emit_action_move(world, context.agent_id, context.action, current, budget)
 
 
-def continue_gravity_movement_system(world: World) -> None:
+def continue_gravity_moves_system(world: World) -> None:
     state = world.resources.get(GravityMoveState)
 
-    for event in world.events.read(MoveSucceeded, "grid.movement_gravity.continue"):
+    for event in world.events.read(
+        MoveSucceeded, "grid.movement_gravity.continue_moves"
+    ):
         move = state.pending.get(event.entity_id)
         if move is None:
             continue
-        fall_to = _fall_position(world, event.to_position)
+        fall_to = _fall_position(world, event.entity_id, event.to_position)
         if fall_to is not None:
             world.intents.emit(MoveIntent(event.entity_id, fall_to, require_agent=True))
             continue
@@ -54,7 +57,7 @@ def continue_gravity_movement_system(world: World) -> None:
         )
 
     for blocked_event in world.events.read(
-        MoveBlocked, "grid.movement_gravity.blocked"
+        MoveBlocked, "grid.movement_gravity.blocked_moves"
     ):
         state.pending.pop(blocked_event.entity_id, None)
 
@@ -67,7 +70,7 @@ def _emit_action_move(
     remaining_action_steps: int,
 ) -> None:
     target = _action_position(action, current)
-    if not _can_move_to(world, target, include_bodies=True):
+    if not _can_move_to(world, entity_id, target):
         world.resources.get(GravityMoveState).pending.pop(entity_id, None)
         return
     world.resources.get(GravityMoveState).pending[entity_id] = GravityMove(
@@ -81,29 +84,20 @@ def _action_position(action: MoveAction, position: Position) -> Position:
     return Position(position.x + dx, position.y + dy)
 
 
-def _fall_position(world: World, position: Position) -> Position | None:
+def _fall_position(
+    world: World, entity_id: EntityID, position: Position
+) -> Position | None:
     target = Position(position.x, position.y + 1)
-    return target if _can_move_to(world, target, include_bodies=True) else None
+    return target if _can_move_to(world, entity_id, target) else None
 
 
 def _can_move_to(
     world: World,
+    entity_id: EntityID,
     position: Position,
-    *,
-    include_bodies: bool,
 ) -> bool:
-    return in_bounds(world.resources.get(GridConfig), position) and not _is_blocked_at(
-        world, position, include_bodies=include_bodies
-    )
-
-
-def _is_blocked_at(
-    world: World,
-    position: Position,
-    *,
-    include_bodies: bool,
-) -> bool:
-    occupancy = world.resources.get(OccupancyIndex)
-    return bool(occupancy.blockers_by_position.get(position)) or (
-        include_bodies and bool(occupancy.bodies_by_position.get(position))
+    return in_bounds(world.resources.get(GridConfig), position) and (
+        not is_position_blocked_for_entity(
+            world.resources.get(OccupancyIndex), entity_id, position
+        )
     )

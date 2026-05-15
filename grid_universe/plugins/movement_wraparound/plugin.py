@@ -7,8 +7,8 @@ from grid_universe.core.schedule import Schedule
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.movement_wraparound.resources import WraparoundMoveState
 from grid_universe.plugins.movement_wraparound.systems import (
-    continue_wraparound_movement_system,
-    start_wraparound_movement_system,
+    continue_wraparound_moves_system,
+    start_wraparound_moves_system,
 )
 
 
@@ -19,14 +19,14 @@ class WraparoundMovementPlugin(Plugin):
     def build(self, app: App) -> None:
         app.init_resource(WraparoundMoveState)
         app.add_system(
-            "grid.movement_wraparound.start",
-            start_wraparound_movement_system,
+            "grid.movement_wraparound.start_moves",
+            start_wraparound_moves_system,
             Schedule.ACTION,
             after={"grid.movement.apply_budget_overrides"},
         )
         app.add_system(
-            "grid.movement_wraparound.continue",
-            continue_wraparound_movement_system,
+            "grid.movement_wraparound.continue_moves",
+            continue_wraparound_moves_system,
             Schedule.RESOLVE,
             after={"grid.position.snapshot"},
         )

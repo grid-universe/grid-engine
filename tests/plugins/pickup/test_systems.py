@@ -55,7 +55,7 @@ def test_collect_at_position_awards_reward_collectibles() -> None:
 
     assert world.resources.get(Score).value == 10
     assert world.get(agent_id, Inventory) == Inventory(set())
-    assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(item_id)]
+    assert world.get(item_id, Reward) == Reward(10)
 
 
 def test_collect_at_position_adds_effect_collectible_to_status() -> None:
@@ -108,3 +108,18 @@ def test_pickup_system_only_collects_on_pick_up_action() -> None:
     pickup_system(world)
 
     assert world.get(item_id, Collectible) is None
+
+
+def test_collect_at_position_ignores_entities_without_position_or_items() -> None:
+    world = make_world()
+    agent_id = add_entity(world, None)
+
+    collect_at_position(world, agent_id)
+
+    assert world.events.get(ItemCollected) == []
+
+    agent_id = add_entity(world, Position(1, 1))
+
+    collect_at_position(world, agent_id)
+
+    assert world.events.get(ItemCollected) == []

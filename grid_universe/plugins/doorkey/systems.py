@@ -8,7 +8,6 @@ from grid_universe.plugins.doorkey.events import EntityUnlocked
 from grid_universe.plugins.doorkey.intents import UnlockIntent
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.inventory.intents import (
-    AddInventoryItemIntent,
     RemoveInventoryItemIntent,
 )
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
@@ -39,8 +38,6 @@ def collect_keys_system(world: World) -> None:
             continue
         if world.get(event.collector_id, Inventory) is None:
             world.intents.emit(RemoveEntityIntent(event.item_id))
-            continue
-        world.intents.emit(AddInventoryItemIntent(event.collector_id, event.item_id))
 
 
 def collect_unlock_intents_system(world: World) -> None:

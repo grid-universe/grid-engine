@@ -15,6 +15,7 @@ from grid_universe.plugins.movement_mirror.resources import MirrorMoveState
 from grid_universe.plugins.movement_slippery.resources import SlipperyMoveState
 from grid_universe.plugins.movement_windy.resources import WindyMoveState
 from grid_universe.plugins.movement_wraparound.resources import WraparoundMoveState
+from grid_universe.plugins.ai_patrol.resources import PatrolMoveState
 from grid_universe.plugins.damage.resources import DamageHitPairs, DamageMitigationPairs
 from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
 from grid_universe.plugins.objective_collect_exit.resources import (
@@ -70,6 +71,7 @@ def make_world(
     world.resources.add(SlipperyMoveState())
     world.resources.add(GravityMoveState())
     world.resources.add(WindyMoveState())
+    world.resources.add(PatrolMoveState())
     world.resources.add(DamageHitPairs())
     world.resources.add(DamageMitigationPairs())
     world.resources.add(ExitObjectiveState())

@@ -8,8 +8,8 @@ from grid_universe.plugins.blocking.plugin import BlockingPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.movement_gravity.resources import GravityMoveState
 from grid_universe.plugins.movement_gravity.systems import (
-    continue_gravity_movement_system,
-    start_gravity_movement_system,
+    continue_gravity_moves_system,
+    start_gravity_moves_system,
 )
 
 
@@ -23,8 +23,8 @@ class GravityMovementPlugin(Plugin):
     def build(self, app: App) -> None:
         app.init_resource(GravityMoveState)
         app.add_system(
-            "grid.movement_gravity.start",
-            start_gravity_movement_system,
+            "grid.movement_gravity.start_moves",
+            start_gravity_moves_system,
             Schedule.ACTION,
             after={
                 "grid.blocking.occupancy_action",
@@ -32,8 +32,8 @@ class GravityMovementPlugin(Plugin):
             },
         )
         app.add_system(
-            "grid.movement_gravity.continue",
-            continue_gravity_movement_system,
+            "grid.movement_gravity.continue_moves",
+            continue_gravity_moves_system,
             Schedule.RESOLVE,
             after={"grid.position.snapshot"},
         )

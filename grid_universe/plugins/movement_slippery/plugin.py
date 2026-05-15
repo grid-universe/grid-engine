@@ -8,8 +8,8 @@ from grid_universe.plugins.blocking.plugin import BlockingPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.movement_slippery.resources import SlipperyMoveState
 from grid_universe.plugins.movement_slippery.systems import (
-    continue_slippery_movement_system,
-    start_slippery_movement_system,
+    continue_slippery_moves_system,
+    start_slippery_moves_system,
 )
 
 
@@ -23,8 +23,8 @@ class SlipperyMovementPlugin(Plugin):
     def build(self, app: App) -> None:
         app.init_resource(SlipperyMoveState)
         app.add_system(
-            "grid.movement_slippery.start",
-            start_slippery_movement_system,
+            "grid.movement_slippery.start_moves",
+            start_slippery_moves_system,
             Schedule.ACTION,
             after={
                 "grid.blocking.occupancy_action",
@@ -32,8 +32,8 @@ class SlipperyMovementPlugin(Plugin):
             },
         )
         app.add_system(
-            "grid.movement_slippery.continue",
-            continue_slippery_movement_system,
+            "grid.movement_slippery.continue_moves",
+            continue_slippery_moves_system,
             Schedule.RESOLVE,
             after={"grid.position.snapshot"},
         )

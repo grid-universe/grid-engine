@@ -27,3 +27,14 @@ def test_push_objective_waits_for_pushables_off_goals() -> None:
     evaluate_push_objective_system(world)
 
     assert world.intents.get(WinIntent) == []
+
+
+def test_push_objective_waits_for_pushables_without_position() -> None:
+    world = make_world()
+    world.resources.set(PushObjectiveState, PushObjectiveState(enabled=True))
+    add_entity(world, None, Pushable())
+    add_entity(world, Position(0, 0), PushGoal())
+
+    evaluate_push_objective_system(world)
+
+    assert world.intents.get(WinIntent) == []
