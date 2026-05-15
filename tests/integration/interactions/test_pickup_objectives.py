@@ -1,5 +1,9 @@
-from grid_universe.actions import Action
-from grid_universe.grid.factories import create_agent, create_core, create_exit
+from grid_universe.env import Action
+from grid_universe.gridstate.factories import (
+    create_agent,
+    create_core,
+    create_exit,
+)
 
 from tests.integration.helpers import (
     entity_id,

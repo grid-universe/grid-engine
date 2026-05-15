@@ -6,10 +6,12 @@ from grid_universe.core.plugin import Plugin, PluginType
 from grid_universe.core.schedule import Schedule
 from grid_universe.plugins.agent.plugin import AgentPlugin
 from grid_universe.plugins.clock.plugin import ClockPlugin
+from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
 from grid_universe.plugins.score.systems import (
     collected_reward_system,
+    publish_metadata_system,
     tile_cost_system,
     tile_reward_system,
 )
@@ -22,6 +24,7 @@ class ScorePlugin(Plugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,
         ClockPlugin,
+        MetadataPlugin,
         PickupPlugin,
         PositionPlugin,
         TerminalPlugin,
@@ -46,6 +49,13 @@ class ScorePlugin(Plugin):
         app.add_system(
             "grid.score.tile_cost",
             tile_cost_system,
-            Schedule.AFTER_STEP,
+            Schedule.STEP_END,
             before={"grid.clock.advance"},
+        )
+        app.add_system(
+            "grid.score.publish_metadata",
+            publish_metadata_system,
+            Schedule.FINALIZE,
+            after={"grid.metadata.prepare_published_state"},
+            before={"grid.metadata.ready"},
         )

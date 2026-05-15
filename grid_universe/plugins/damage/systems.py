@@ -4,6 +4,7 @@ from grid_universe.plugins.damage.components import Damage, Dead, Health, Lethal
 from grid_universe.plugins.damage.events import EntityDied
 from grid_universe.plugins.damage.intents import DamageIntent, MitigateDamageIntent
 from grid_universe.plugins.damage.resources import DamageHitPairs, DamageMitigationPairs
+from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
 from grid_universe.plugins.overlap.events import EntityContacted
 
 
@@ -72,3 +73,11 @@ def _apply_single_damage(world: World, intent: DamageIntent) -> None:
     if next_health.current <= 0:
         world.add_component(intent.target_id, Dead())
         world.events.emit(EntityDied(intent.target_id))
+
+
+def publish_metadata_system(world: World) -> None:
+    for entity_id, health in world.components(Health).items():
+        publish_entity_state(world, entity_id, "health_current", health.current)
+        publish_entity_state(world, entity_id, "health_max", health.max)
+    for entity_id in world.components(Dead):
+        add_tag(world, entity_id, "dead")

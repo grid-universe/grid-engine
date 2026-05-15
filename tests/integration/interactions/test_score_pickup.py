@@ -1,6 +1,6 @@
-from grid_universe.actions import Action
-from grid_universe.grid.entity import Entity
-from grid_universe.grid.factories import create_agent
+from grid_universe.env import Action
+from grid_universe.gridstate.entity import Entity
+from grid_universe.gridstate.factories import create_agent
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.score.components import Cost, Reward
 

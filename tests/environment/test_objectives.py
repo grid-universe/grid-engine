@@ -1,7 +1,7 @@
 import pytest
 
-from grid_universe.actions import Action
-from grid_universe.grid.factories import (
+from grid_universe.env import Action
+from grid_universe.gridstate.factories import (
     create_agent,
     create_box,
     create_core,
@@ -9,7 +9,7 @@ from grid_universe.grid.factories import (
     create_key,
     create_push_goal,
 )
-from grid_universe.grid.gridstate import GridState
+from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.doorkey.components import Locked
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.push.components import Pushable
@@ -18,11 +18,13 @@ from tests.environment.helpers import (
     assert_env_observation,
     env_agent_position,
     env_from_gridstate,
+    env_info_agent,
+    env_info_world,
     env_world,
 )
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_collect_objective_playthrough_wins_on_required_pickup(
     observation_type: str,
 ) -> None:
@@ -44,18 +46,22 @@ def test_env_collect_objective_playthrough_wins_on_required_pickup(
     assert reward == 6.0
     assert terminated
     assert not truncated
-    assert env.state_info()["status"] == {"score": 6, "phase": "win", "turn": 1}
-    assert env.state_info()["agent"]["inventory"] == (
+    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+        "score": 6,
+        "phase": "win",
+        "turn": 1,
+    }
+    assert env_info_agent(env)["inventory"] == (
         {
             "id": 2,
-            "type": "core",
-            "key_id": "",
+            "item_type": "core",
             "appearance_name": "core",
+            "reward": True,
         },
     )
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_unlock_objective_playthrough_wins_after_key_use(
     observation_type: str,
 ) -> None:
@@ -78,7 +84,7 @@ def test_env_unlock_objective_playthrough_wins_after_key_use(
     assert reward == 0.0
     assert not terminated
     assert not truncated
-    assert [item["type"] for item in env.state_info()["agent"]["inventory"]] == ["key"]
+    assert [item["item_type"] for item in env_info_agent(env)["inventory"]] == ["key"]
 
     obs, reward, terminated, truncated, _ = env.step(Action.USE_KEY)
 
@@ -87,11 +93,15 @@ def test_env_unlock_objective_playthrough_wins_after_key_use(
     assert terminated
     assert not truncated
     assert env_world(env).components(Locked) == {}
-    assert env.state_info()["agent"]["inventory"] == ()
-    assert env.state_info()["status"] == {"score": 0, "phase": "win", "turn": 2}
+    assert env_info_agent(env)["inventory"] == ()
+    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+        "score": 0,
+        "phase": "win",
+        "turn": 2,
+    }
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_push_objective_playthrough_wins_after_box_reaches_goal(
     observation_type: str,
 ) -> None:
@@ -117,4 +127,8 @@ def test_env_push_objective_playthrough_wins_after_box_reaches_goal(
     assert env_agent_position(env) == Position(1, 0)
     box_id = next(iter(env_world(env).components(Pushable)))
     assert env_world(env).get(box_id, Position) == Position(2, 0)
-    assert env.state_info()["status"] == {"score": 0, "phase": "win", "turn": 1}
+    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+        "score": 0,
+        "phase": "win",
+        "turn": 1,
+    }

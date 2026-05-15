@@ -21,6 +21,9 @@ from grid_universe.plugins.movement_mirror.plugin import MirrorMovementPlugin
 from grid_universe.plugins.movement_slippery.plugin import SlipperyMovementPlugin
 from grid_universe.plugins.movement_windy.plugin import WindyMovementPlugin
 from grid_universe.plugins.movement_wraparound.plugin import WraparoundMovementPlugin
+from grid_universe.plugins.observation_grid.plugin import ObservationGridPlugin
+from grid_universe.plugins.observation_image.plugin import ObservationImagePlugin
+from grid_universe.plugins.observation_info.plugin import ObservationInfoPlugin
 from grid_universe.plugins.objective_collect.plugin import CollectObjectivePlugin
 from grid_universe.plugins.objective_collect_exit.plugin import (
     CollectExitObjectivePlugin,
@@ -38,9 +41,7 @@ from grid_universe.plugins.status.plugin import StatusPlugin
 from grid_universe.plugins.terminal.plugin import TerminalPlugin
 
 
-@lru_cache(maxsize=1)
-def default_app() -> App:
-    app = App()
+def add_default_plugins(app: App) -> None:
     app.add_plugin(AgentPlugin())
     app.add_plugin(PositionPlugin())
     app.add_plugin(MovementPlugin())
@@ -74,5 +75,18 @@ def default_app() -> App:
     app.add_plugin(TerminalPlugin())
     app.add_plugin(ClockPlugin())
     app.add_plugin(LifecyclePlugin())
+
+
+def add_environment_plugins(app: App) -> None:
+    add_default_plugins(app)
+    app.add_plugin(ObservationInfoPlugin())
+    app.add_plugin(ObservationGridPlugin())
+    app.add_plugin(ObservationImagePlugin())
+
+
+@lru_cache(maxsize=1)
+def default_app() -> App:
+    app = App()
+    add_default_plugins(app)
     app.finalize()
     return app

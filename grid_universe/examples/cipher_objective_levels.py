@@ -1,13 +1,13 @@
 from __future__ import annotations
 from collections.abc import Iterable
-from dataclasses import replace
 import random
 from typing import cast
 
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv, ImageObservation
-from grid_universe.grid.convert import set_objective
-from grid_universe.grid.gridstate import GridState, ObjectiveName
+from grid_universe.gridstate.convert import set_objective
+from grid_universe.gridstate.gridstate import ObjectiveName
+from grid_universe.plugins.observation_grid.resources import GridObservation
 from grid_universe.plugins.terminal.resources import TerminalState
 from grid_universe.examples import maze
 
@@ -117,11 +117,13 @@ def generate(
     return to_cipher_level(base, cipher_objective_pairs, seed=seed)
 
 
-def redact_objective(obs: ImageObservation | GridState) -> ImageObservation | GridState:
-    if isinstance(obs, GridState):
-        obs = replace(obs, objective=cast(ObjectiveName, "redacted"))
+def redact_objective(
+    obs: ImageObservation | GridObservation,
+) -> ImageObservation | GridObservation:
+    if isinstance(obs, GridObservation):
+        obs.world["objective"] = "<REDACTED>"
     else:
-        obs["info"]["config"]["objective"] = "<REDACTED>"
+        obs["info"]["world"]["objective"] = "<REDACTED>"
     return obs
 
 

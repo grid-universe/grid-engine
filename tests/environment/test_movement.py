@@ -2,12 +2,16 @@ from collections.abc import Callable
 
 import pytest
 
-from grid_universe.actions import Action
+from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv
-from grid_universe.grid.convert import to_world
-from grid_universe.grid.factories import create_agent, create_exit, create_wall
-from grid_universe.grid.gridstate import GridState
+from grid_universe.gridstate.convert import to_world
+from grid_universe.gridstate.factories import (
+    create_agent,
+    create_exit,
+    create_wall,
+)
+from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.position.components import Position
 
 from tests.environment.helpers import assert_env_observation, env_agent_position
@@ -40,7 +44,7 @@ def _movement_level(
     return build
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 @pytest.mark.parametrize(
     ("movement", "start", "action", "expected", "width", "height", "walls"),
     [
@@ -82,7 +86,7 @@ def test_env_movement_variant_playthroughs(
     assert env_agent_position(env) == expected
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_windy_movement_playthrough_uses_deterministic_wind(
     observation_type: str,
     monkeypatch: pytest.MonkeyPatch,

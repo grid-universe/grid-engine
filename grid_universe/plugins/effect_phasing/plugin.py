@@ -10,8 +10,10 @@ from grid_universe.plugins.effect_phasing.systems import (
     collect_phasing_powerups_system,
     phase_damage_intents_system,
     phase_move_intents_system,
+    publish_metadata_system,
 )
 from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
+from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
 from grid_universe.plugins.status.plugin import StatusPlugin
@@ -23,6 +25,7 @@ class PhasingPlugin(Plugin):
         BlockingPlugin,
         DamagePlugin,
         LifecyclePlugin,
+        MetadataPlugin,
         MovementPlugin,
         PickupPlugin,
         StatusPlugin,
@@ -47,4 +50,11 @@ class PhasingPlugin(Plugin):
             Schedule.RESOLVE,
             after={"grid.damage.collect_intents"},
             before={"grid.damage.collect_mitigations"},
+        )
+        app.add_system(
+            "grid.effect.phasing.publish_metadata",
+            publish_metadata_system,
+            Schedule.FINALIZE,
+            after={"grid.metadata.prepare_published_state"},
+            before={"grid.metadata.ready"},
         )

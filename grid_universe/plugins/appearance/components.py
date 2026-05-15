@@ -9,3 +9,11 @@ class Appearance:
     priority: int = 0
     icon: bool = False
     background: bool = False
+
+
+@dataclass(frozen=True)
+class DirectionIndicator:
+    """Transient visual hint for an entity's latest movement direction."""
+
+    direction: tuple[int, int]
+    count: int = 1

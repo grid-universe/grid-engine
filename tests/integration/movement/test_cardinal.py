@@ -1,7 +1,7 @@
 import pytest
 
-from grid_universe.actions import Action
-from grid_universe.grid.factories import create_agent, create_wall
+from grid_universe.env import Action
+from grid_universe.gridstate.factories import create_agent, create_wall
 
 from tests.integration.helpers import grid, position_of, step_agent, world_from
 

@@ -24,9 +24,12 @@ class RecordingPlugin(Plugin):
 def test_app_add_plugin_builds_and_runs_registered_systems() -> None:
     app = App()
     calls: list[str] = []
+    world = World()
 
     app.add_plugin(RecordingPlugin(calls))
-    app.run(Schedule.ACTION, World())
+    app.finalize()
+    app.reset(world)
+    app.step(world)
 
     assert calls == ["ran"]
 
@@ -94,7 +97,7 @@ def test_app_add_plugin_rejects_dependency_cycles() -> None:
         App().add_plugin(FirstPlugin())
 
 
-def test_app_add_plugin_registers_resources_for_world_preparation() -> None:
+def test_app_reset_ensures_and_configures_resources() -> None:
     @dataclass
     class CounterResource:
         value: int = 0
@@ -114,7 +117,8 @@ def test_app_add_plugin_registers_resources_for_world_preparation() -> None:
     world = World()
 
     app.add_plugin(CounterPlugin())
-    app.prepare_world(world)
+    app.finalize()
+    app.reset(world)
 
     assert world.resources.get(CounterResource) == CounterResource(1)
 
@@ -143,21 +147,110 @@ def test_app_step_runs_schedules_in_step_order() -> None:
     calls: list[str] = []
     world = World()
 
-    app.add_system("begin", lambda world: calls.append("begin"), Schedule.STEP_BEGIN)
+    app.add_system("start", lambda world: calls.append("start"), Schedule.STEP_START)
     app.add_system("action", lambda world: calls.append("action"), Schedule.ACTION)
     app.add_system("resolve", lambda world: calls.append("resolve"), Schedule.RESOLVE)
-    app.add_system("after", lambda world: calls.append("after"), Schedule.AFTER_STEP)
+    app.add_system("end", lambda world: calls.append("end"), Schedule.STEP_END)
     app.add_system("cleanup", lambda world: calls.append("cleanup"), Schedule.CLEANUP)
+    app.add_system(
+        "finalize", lambda world: calls.append("finalize"), Schedule.FINALIZE
+    )
 
+    app.finalize()
+    app.reset(world)
+    calls.clear()
     app.step(world)
 
     assert calls == [
-        "begin",
+        "start",
         "action",
         "resolve",
-        "after",
+        "end",
         "cleanup",
+        "finalize",
     ]
+
+
+def test_app_reset_runs_init_and_finalize_schedules() -> None:
+    app = App()
+    calls: list[str] = []
+
+    app.add_system("init", lambda world: calls.append("init"), Schedule.INIT)
+    app.add_system(
+        "finalize", lambda world: calls.append("finalize"), Schedule.FINALIZE
+    )
+
+    app.finalize()
+    app.reset(World())
+
+    assert calls == ["init", "finalize"]
+
+
+def test_app_reset_preserves_existing_resources_and_configures_once() -> None:
+    @dataclass
+    class CounterResource:
+        value: int = 0
+
+    app = App()
+    world = World()
+    world.resources.add(CounterResource(100))
+
+    app.init_resource(CounterResource)
+    app.configure_resource(
+        CounterResource,
+        lambda resource: setattr(resource, "value", resource.value + 1),
+    )
+
+    app.finalize()
+    app.reset(world)
+
+    assert world.resources.get(CounterResource) == CounterResource(101)
+
+
+def test_app_reset_uses_existing_source_resources_during_init() -> None:
+    @dataclass
+    class SourceResource:
+        value: int | None = None
+
+    app = App()
+    world = World()
+    seen: list[int | None] = []
+
+    app.init_resource(SourceResource)
+    world.resources.add(SourceResource(7))
+    app.add_system(
+        "init",
+        lambda world: seen.append(world.resources.get(SourceResource).value),
+        Schedule.INIT,
+    )
+
+    app.finalize()
+    app.reset(world)
+
+    assert seen == [7]
+    assert world.resources.get(SourceResource) == SourceResource(7)
+
+
+def test_app_step_requires_reset() -> None:
+    app = App()
+    app.finalize()
+
+    with pytest.raises(AppError, match="reset before stepping"):
+        app.step(World())
+
+
+def test_app_reset_requires_finalize() -> None:
+    app = App()
+
+    with pytest.raises(AppError, match="before app is finalized"):
+        app.reset(World())
+
+
+def test_app_step_requires_finalize() -> None:
+    app = App()
+
+    with pytest.raises(AppError, match="before app is finalized"):
+        app.step(World())
 
 
 def test_app_step_repeats_resolve_while_requested() -> None:
@@ -187,6 +280,8 @@ def test_app_step_repeats_resolve_while_requested() -> None:
         lambda world: bool(world.intents.get(PendingResolve)),
     )
 
+    app.finalize()
+    app.reset(world)
     app.step(world)
 
     assert calls == ["action", "resolve", "resolve"]
@@ -217,16 +312,18 @@ def test_app_step_stops_when_system_emits_stop_step_intent() -> None:
         calls.append("guard")
         world.intents.emit(StopStepIntent())
 
-    app.add_system("guard", guard, Schedule.STEP_BEGIN)
+    app.add_system("guard", guard, Schedule.STEP_START)
     app.add_system("action", lambda world: calls.append("action"), Schedule.ACTION)
 
+    app.finalize()
+    app.reset(world)
     app.step(world)
 
     assert calls == ["guard"]
     assert not world.intents.has_any()
 
 
-def test_app_step_can_stop_from_action_resolve_and_after_step() -> None:
+def test_app_step_can_stop_from_action_resolve_and_step_end() -> None:
     def app_with_stop(schedule: Schedule) -> tuple[App, list[str]]:
         app = App()
         calls: list[str] = []
@@ -242,16 +339,28 @@ def test_app_step_can_stop_from_action_resolve_and_after_step() -> None:
         return app, calls
 
     app, calls = app_with_stop(Schedule.ACTION)
-    app.step(World())
-    assert calls == ["step_begin", "action"]
+    world = World()
+    app.finalize()
+    app.reset(world)
+    calls.clear()
+    app.step(world)
+    assert calls == ["step_start", "action", "finalize"]
 
     app, calls = app_with_stop(Schedule.RESOLVE)
-    app.step(World())
-    assert calls == ["step_begin", "action", "resolve"]
+    world = World()
+    app.finalize()
+    app.reset(world)
+    calls.clear()
+    app.step(world)
+    assert calls == ["step_start", "action", "resolve", "finalize"]
 
-    app, calls = app_with_stop(Schedule.AFTER_STEP)
-    app.step(World())
-    assert calls == ["step_begin", "action", "resolve", "after_step"]
+    app, calls = app_with_stop(Schedule.STEP_END)
+    world = World()
+    app.finalize()
+    app.reset(world)
+    calls.clear()
+    app.step(world)
+    assert calls == ["step_start", "action", "resolve", "step_end", "finalize"]
 
 
 def test_app_repeating_schedule_stops_when_repeated_system_stops() -> None:
@@ -279,6 +388,9 @@ def test_app_repeating_schedule_stops_when_repeated_system_stops() -> None:
         lambda world: bool(world.intents.get(PendingResolve)),
     )
 
-    app.step(World())
+    world = World()
+    app.finalize()
+    app.reset(world)
+    app.step(world)
 
     assert calls == ["action", "resolve"]

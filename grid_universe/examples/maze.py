@@ -48,10 +48,14 @@ import random
 
 from grid_universe.core.world import World
 from grid_universe.plugins.movement.actions import Direction
-from grid_universe.grid.gridstate import GridState, ObjectiveName, Position
-from grid_universe.grid.convert import to_world
-from grid_universe.grid.entity import Entity
-from grid_universe.grid.factories import (
+from grid_universe.gridstate.gridstate import (
+    GridState,
+    ObjectiveName,
+    Position,
+)
+from grid_universe.gridstate.convert import to_world
+from grid_universe.gridstate.entity import Entity
+from grid_universe.gridstate.factories import (
     create_agent,
     create_wall,
     create_exit,

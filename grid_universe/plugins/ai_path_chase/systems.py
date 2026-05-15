@@ -6,6 +6,7 @@ from grid_universe.core.world import World
 from grid_universe.plugins.ai_path_chase.components import PathChase
 from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
+from grid_universe.plugins.metadata.commands import add_tag
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.queries import in_bounds
@@ -17,6 +18,11 @@ def path_chase_system(world: World) -> None:
         target = _path_chase_next_position(world, entity_id)
         if target is not None:
             world.intents.emit(MoveIntent(entity_id, target))
+
+
+def publish_metadata_system(world: World) -> None:
+    for entity_id in world.components(PathChase):
+        add_tag(world, entity_id, "pathfinding")
 
 
 def _path_chase_next_position(world: World, entity_id: EntityID) -> Position | None:

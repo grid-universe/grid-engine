@@ -2,12 +2,16 @@ from collections.abc import Callable
 
 import pytest
 
-from grid_universe.actions import Action
+from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv
 from grid_universe.examples import gameplay_levels
 
-from tests.environment.helpers import assert_env_observation, env_agent_position
+from tests.environment.helpers import (
+    assert_env_observation,
+    env_agent_position,
+    env_info_world,
+)
 
 
 GAMEPLAY_LEVEL_BUILDERS = (
@@ -38,7 +42,7 @@ MIXED_PLAYTHROUGH_ACTIONS = (
 )
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 @pytest.mark.parametrize(
     ("level_index", "build_level"),
     tuple(enumerate(GAMEPLAY_LEVEL_BUILDERS)),
@@ -67,7 +71,7 @@ def test_env_gameplay_level_suite_accepts_mixed_action_playthroughs(
         obs, _, terminated, truncated, _ = env.step(action)
 
         assert_env_observation(env, obs, observation_type)
-        assert env.state_info()["status"]["phase"] in {"ongoing", "win", "lose"}
+        assert env_info_world(env)["phase"] in {"ongoing", "win", "lose"}
         assert env_agent_position(env) is not None
         if terminated or truncated:
             break

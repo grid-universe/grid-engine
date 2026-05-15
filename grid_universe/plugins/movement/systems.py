@@ -8,10 +8,12 @@ from grid_universe.plugins.movement.intents import (
     OverrideMoveBudgetIntent,
 )
 from grid_universe.plugins.movement.resources import (
+    ActiveMovementRule,
     MoveBlocks,
     MoveBudget,
     MoveBypasses,
 )
+from grid_universe.plugins.metadata.commands import publish_world_state
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.intents import SetPositionIntent
 from grid_universe.plugins.position.queries import in_bounds
@@ -51,6 +53,10 @@ def apply_move_block_intents_system(world: World) -> None:
 def resolve_move_intents_system(world: World) -> None:
     for intent in world.intents.drain(MoveIntent):
         _resolve_move(world, intent)
+
+
+def publish_state_system(world: World) -> None:
+    publish_world_state(world, "movement", world.resources.get(ActiveMovementRule).name)
 
 
 def _resolve_move(world: World, intent: MoveIntent) -> None:

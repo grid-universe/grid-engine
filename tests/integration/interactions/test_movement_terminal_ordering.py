@@ -1,7 +1,11 @@
 import pytest
 
-from grid_universe.actions import Action
-from grid_universe.grid.factories import create_agent, create_exit, create_hazard
+from grid_universe.env import Action
+from grid_universe.gridstate.factories import (
+    create_agent,
+    create_exit,
+    create_hazard,
+)
 
 from tests.integration.helpers import (
     grid,

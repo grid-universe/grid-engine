@@ -9,11 +9,13 @@ from grid_universe.core.world import World
 
 
 class Schedule(StrEnum):
-    STEP_BEGIN = auto()
+    INIT = auto()
+    STEP_START = auto()
     ACTION = auto()
     RESOLVE = auto()
-    AFTER_STEP = auto()
+    STEP_END = auto()
     CLEANUP = auto()
+    FINALIZE = auto()
 
 
 SystemFn = Callable[[World], None]

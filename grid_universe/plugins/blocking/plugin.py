@@ -28,7 +28,7 @@ class BlockingPlugin(Plugin):
         app.add_system(
             "grid.blocking.occupancy_begin",
             rebuild_occupancy_index_system,
-            Schedule.STEP_BEGIN,
+            Schedule.STEP_START,
             after={"grid.position.prepare"},
         )
         app.add_system(

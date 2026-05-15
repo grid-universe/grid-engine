@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import TypeVar
 
 from grid_universe.core.intents import StopStepIntent
@@ -17,6 +18,11 @@ T = TypeVar("T")
 ResourceFactory = Callable[[], object]
 ResourceConfigurator = Callable[[World], None]
 RepeatCondition = Callable[[World], bool]
+
+
+@dataclass(frozen=True)
+class _InitializedWorld:
+    app_id: int
 
 
 class AppError(ValueError):
@@ -81,13 +87,6 @@ class App:
 
         self._resource_configurators.append(configure_world)
 
-    def prepare_world(self, world: World) -> None:
-        for resource_type, factory in self._resource_factories.items():
-            if not world.resources.has(resource_type):
-                world.resources.set(resource_type, factory())
-        for configure in self._resource_configurators:
-            configure(world)
-
     def add_system(
         self,
         system_id: str,
@@ -124,26 +123,30 @@ class App:
         self.scheduler.finalize()
         self._finalized = True
 
-    def run(self, schedule: Schedule, world: World) -> None:
-        self.finalize()
-        self.prepare_world(world)
-        self.scheduler.run(schedule, world)
+    def reset(self, world: World) -> None:
+        self._ensure_finalized("reset world")
+        world.clear_transient_state()
+        self._ensure_resources(world)
+        self._run_step_schedule(Schedule.INIT, world)
+        self._configure_resources(world)
+        world.resources.set(_InitializedWorld, _InitializedWorld(id(self)))
+        self._run_step_schedule(Schedule.FINALIZE, world)
 
     def step(self, world: World) -> None:
-        self.finalize()
-        self.prepare_world(world)
-        world.events.clear()
-        world.intents.clear()
+        self._ensure_finalized("step world")
+        self._ensure_initialized(world)
+        world.clear_transient_state()
 
-        if not self._run_step_schedule(Schedule.STEP_BEGIN, world):
-            return
-        if not self._run_step_schedule(Schedule.ACTION, world):
-            return
-        if not self._run_repeating_schedule(Schedule.RESOLVE, world):
-            return
-        if not self._run_step_schedule(Schedule.AFTER_STEP, world):
-            return
-        self._run_step_schedule(Schedule.CLEANUP, world)
+        should_continue = self._run_step_schedule(Schedule.STEP_START, world)
+        if should_continue:
+            should_continue = self._run_step_schedule(Schedule.ACTION, world)
+        if should_continue:
+            should_continue = self._run_repeating_schedule(Schedule.RESOLVE, world)
+        if should_continue:
+            should_continue = self._run_step_schedule(Schedule.STEP_END, world)
+        if should_continue:
+            self._run_step_schedule(Schedule.CLEANUP, world)
+        self._run_step_schedule(Schedule.FINALIZE, world)
 
     def _run_step_schedule(self, schedule: Schedule, world: World) -> bool:
         for spec in self.scheduler.systems(schedule):
@@ -166,6 +169,26 @@ class App:
             for condition in self._repeat_conditions.get(schedule, {}).values()
         )
 
+    def _ensure_resources(self, world: World) -> None:
+        for resource_type, factory in self._resource_factories.items():
+            if not world.resources.has(resource_type):
+                world.resources.set(resource_type, factory())
+
+    def _configure_resources(self, world: World) -> None:
+        for configure in self._resource_configurators:
+            configure(world)
+
+    def _ensure_initialized(self, world: World) -> None:
+        if not world.resources.has(_InitializedWorld):
+            raise AppError("World must be reset before stepping")
+        initialized = world.resources.get(_InitializedWorld)
+        if initialized.app_id != id(self):
+            raise AppError("World was reset by a different app")
+
     def _ensure_not_finalized(self, operation: str) -> None:
         if self._finalized:
             raise AppError(f"Cannot {operation} after app is finalized")
+
+    def _ensure_finalized(self, operation: str) -> None:
+        if not self._finalized:
+            raise AppError(f"Cannot {operation} before app is finalized")

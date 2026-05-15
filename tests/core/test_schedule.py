@@ -5,6 +5,11 @@ from grid_universe.core.schedule import Schedule, ScheduleError, Scheduler
 from grid_universe.core.world import World
 
 
+def run_schedule(app: App, schedule: Schedule, world: World | None = None) -> None:
+    app.finalize()
+    app.scheduler.run(schedule, world or World())
+
+
 def test_scheduler_orders_system_dependencies() -> None:
     app = App()
     calls: list[str] = []
@@ -24,7 +29,7 @@ def test_scheduler_orders_system_dependencies() -> None:
         before={"third"},
     )
 
-    app.run(Schedule.ACTION, World())
+    run_schedule(app, Schedule.ACTION)
 
     assert calls == ["first", "second", "third"]
 
@@ -43,14 +48,14 @@ def test_scheduler_allows_same_system_id_in_different_schedules() -> None:
     app.add_system("shared", lambda world: calls.append("action"), Schedule.ACTION)
     app.add_system("shared", lambda world: calls.append("cleanup"), Schedule.CLEANUP)
 
-    app.run(Schedule.ACTION, World())
-    app.run(Schedule.CLEANUP, World())
+    run_schedule(app, Schedule.ACTION)
+    app.scheduler.run(Schedule.CLEANUP, World())
 
     assert calls == ["action", "cleanup"]
 
 
 def test_scheduler_empty_schedule_is_noop() -> None:
-    App().run(Schedule.ACTION, World())
+    run_schedule(App(), Schedule.ACTION)
 
 
 def test_scheduler_rejects_missing_dependencies() -> None:
@@ -63,7 +68,7 @@ def test_scheduler_rejects_missing_dependencies() -> None:
     )
 
     with pytest.raises(ScheduleError, match="missing"):
-        app.run(Schedule.ACTION, World())
+        run_schedule(app, Schedule.ACTION)
 
 
 def test_scheduler_rejects_cycles() -> None:
@@ -72,7 +77,7 @@ def test_scheduler_rejects_cycles() -> None:
     app.add_system("b", lambda world: None, Schedule.ACTION, after={"a"})
 
     with pytest.raises(ScheduleError, match="Cycle"):
-        app.run(Schedule.ACTION, World())
+        run_schedule(app, Schedule.ACTION)
 
 
 def test_scheduler_rejects_additions_after_finalize_and_finalize_is_idempotent() -> (
@@ -114,7 +119,7 @@ def test_scheduler_handles_duplicate_dependency_edges_once() -> None:
         before={"b"},
     )
 
-    app.run(Schedule.ACTION, World())
+    run_schedule(app, Schedule.ACTION)
 
     assert calls == ["a", "c", "d", "b"]
 
@@ -126,6 +131,6 @@ def test_scheduler_handles_duplicate_before_edge_created_by_after_dependency() -
     app.add_system("b", lambda world: calls.append("b"), Schedule.ACTION, after={"a"})
     app.add_system("a", lambda world: calls.append("a"), Schedule.ACTION, before={"b"})
 
-    app.run(Schedule.ACTION, World())
+    run_schedule(app, Schedule.ACTION)
 
     assert calls == ["a", "b"]

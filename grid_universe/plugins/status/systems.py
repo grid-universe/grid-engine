@@ -1,5 +1,7 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_universe.plugins.metadata.components import EntityRefs
+from grid_universe.plugins.metadata.commands import publish_entity_state
 from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
 from grid_universe.plugins.status.effects import valid_effect
 from grid_universe.plugins.status.intents import (
@@ -77,3 +79,16 @@ def status_cleanup_system(world: World) -> None:
         world.components(Status)[entity_id] = Status(effect_ids)
         for effect_id in removed:
             world.intents.emit(RemoveEntityIntent(effect_id))
+
+
+def publish_state_system(world: World) -> None:
+    for entity_id, status in world.components(Status).items():
+        publish_entity_state(
+            world, entity_id, "effects", EntityRefs(tuple(sorted(status.effect_ids)))
+        )
+    for entity_id, time_limit in world.components(TimeLimit).items():
+        publish_entity_state(world, entity_id, "limit_type", "TIME")
+        publish_entity_state(world, entity_id, "limit_amount", time_limit.amount)
+    for entity_id, usage_limit in world.components(UsageLimit).items():
+        publish_entity_state(world, entity_id, "limit_type", "USAGE")
+        publish_entity_state(world, entity_id, "limit_amount", usage_limit.amount)

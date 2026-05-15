@@ -1,5 +1,5 @@
-from grid_universe.actions import Action
-from grid_universe.grid.factories import (
+from grid_universe.env import Action
+from grid_universe.gridstate.factories import (
     create_agent,
     create_hazard,
     create_immunity_effect,

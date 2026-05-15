@@ -4,6 +4,8 @@ from grid_universe.plugins.inventory.intents import (
     AddInventoryItemIntent,
     RemoveInventoryItemIntent,
 )
+from grid_universe.plugins.metadata.components import EntityRefs
+from grid_universe.plugins.metadata.commands import publish_entity_state
 from grid_universe.plugins.pickup.events import ItemCollected
 
 
@@ -37,4 +39,11 @@ def remove_inventory_items_system(world: World) -> None:
             intent.entity_id,
             Inventory,
             Inventory(inventory.item_ids - {intent.item_id}),
+        )
+
+
+def publish_state_system(world: World) -> None:
+    for entity_id, inventory in world.components(Inventory).items():
+        publish_entity_state(
+            world, entity_id, "inventory", EntityRefs(tuple(sorted(inventory.item_ids)))
         )

@@ -1,6 +1,7 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_universe.plugins.metadata.commands import publish_world_state
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.events import PositionChanged
 from grid_universe.plugins.position.intents import (
@@ -9,6 +10,7 @@ from grid_universe.plugins.position.intents import (
 )
 from grid_universe.plugins.position.queries import build_position_index
 from grid_universe.plugins.position.resources import (
+    GridConfig,
     PositionHistory,
     PositionIndex,
 )
@@ -31,6 +33,15 @@ def snapshot_position_system(world: World) -> None:
     history = world.resources.get(PositionHistory)
     history.previous = dict(world.components(Position))
     history.traversed.clear()
+
+
+def publish_state_system(world: World) -> None:
+    if not world.resources.has(GridConfig):
+        return
+    grid = world.resources.get(GridConfig)
+    publish_world_state(world, "width", grid.width)
+    publish_world_state(world, "height", grid.height)
+    publish_world_state(world, "seed", grid.seed if grid.seed is not None else -1)
 
 
 def apply_position_intents_system(world: World) -> None:

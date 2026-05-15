@@ -1,9 +1,9 @@
 import pytest
 
-from grid_universe.actions import Action
-from grid_universe.grid.entity import Entity
-from grid_universe.grid.factories import create_agent, create_wall
-from grid_universe.grid.gridstate import GridState
+from grid_universe.env import Action
+from grid_universe.gridstate.entity import Entity
+from grid_universe.gridstate.factories import create_agent, create_wall
+from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.appearance.components import Appearance
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.score.components import Cost, Reward
@@ -12,10 +12,11 @@ from tests.environment.helpers import (
     assert_env_observation,
     env_agent_position,
     env_from_gridstate,
+    env_info_world,
 )
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_score_tile_playthrough_applies_current_tile_after_blocked_move(
     observation_type: str,
 ) -> None:
@@ -46,7 +47,11 @@ def test_env_score_tile_playthrough_applies_current_tile_after_blocked_move(
     assert not terminated
     assert not truncated
     assert env_agent_position(env) == Position(1, 0)
-    assert env.state_info()["status"] == {"score": 3, "phase": "ongoing", "turn": 1}
+    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+        "score": 3,
+        "phase": "ongoing",
+        "turn": 1,
+    }
 
     obs, reward, terminated, truncated, _ = env.step(Action.RIGHT)
 
@@ -55,4 +60,8 @@ def test_env_score_tile_playthrough_applies_current_tile_after_blocked_move(
     assert not terminated
     assert not truncated
     assert env_agent_position(env) == Position(1, 0)
-    assert env.state_info()["status"] == {"score": 6, "phase": "ongoing", "turn": 2}
+    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+        "score": 6,
+        "phase": "ongoing",
+        "turn": 2,
+    }

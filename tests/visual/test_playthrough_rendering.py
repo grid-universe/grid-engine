@@ -6,11 +6,11 @@ import numpy as np
 from numpy.typing import NDArray
 from PIL import Image
 
-from grid_universe.actions import Action
+from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv, ImageObservation
-from grid_universe.grid.convert import to_world
-from grid_universe.grid.factories import (
+from grid_universe.gridstate.convert import to_world
+from grid_universe.gridstate.factories import (
     create_agent,
     create_box,
     create_coin,
@@ -25,7 +25,7 @@ from grid_universe.grid.factories import (
     create_speed_boost_effect,
     create_wall,
 )
-from grid_universe.grid.gridstate import GridState
+from grid_universe.gridstate.gridstate import GridState
 
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures"

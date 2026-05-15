@@ -1,5 +1,6 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
 from grid_universe.plugins.pickup.actions import PickupAction
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.pickup.events import ItemCollected
@@ -26,3 +27,9 @@ def collect_at_position(world: World, entity_id: int) -> None:
         world.intents.emit(RemovePositionIntent(collectible_id))
         world.remove_component(collectible_id, Collectible)
         world.events.emit(ItemCollected(entity_id, collectible_id))
+
+
+def publish_metadata_system(world: World) -> None:
+    for entity_id in world.components(Collectible):
+        add_tag(world, entity_id, "collectible")
+        publish_entity_state(world, entity_id, "collectible", True)

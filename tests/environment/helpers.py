@@ -1,10 +1,12 @@
 import warnings
 
 from grid_universe.core.world import World
-from grid_universe.env import GridUniverseEnv, ImageObservation
-from grid_universe.grid.convert import to_world
-from grid_universe.grid.gridstate import GridState
+from grid_universe.env import GridUniverseEnv, ImageObservation, StateInfo
+from grid_universe.plugins.observation_info import InfoEntity, InfoWorld
+from grid_universe.gridstate.convert import to_world
+from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.damage.components import Health
+from grid_universe.plugins.observation_grid.resources import GridObservation
 from grid_universe.plugins.position.components import Position
 
 
@@ -38,6 +40,18 @@ def env_agent_health(env: GridUniverseEnv) -> Health:
     return health
 
 
+def env_info_world(env: GridUniverseEnv) -> InfoWorld:
+    return env.state_info()["world"]
+
+
+def env_info_agent(env: GridUniverseEnv) -> InfoEntity:
+    return env.state_info()["agent"]
+
+
+def info_world(info: StateInfo) -> InfoWorld:
+    return info["world"]
+
+
 def assert_image_observation(
     env: GridUniverseEnv,
     obs: object,
@@ -55,7 +69,7 @@ def assert_env_observation(
     obs: object,
     observation_type: str,
 ) -> None:
-    if observation_type == "gridstate":
-        assert isinstance(obs, GridState)
+    if observation_type == "grid":
+        assert isinstance(obs, GridObservation)
     else:
         assert_image_observation(env, obs)

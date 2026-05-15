@@ -1,8 +1,8 @@
 # Grid Universe
 
-Grid Universe is a turn-based, grid-based game engine and Gym-compatible environment. It uses an ECS `World` for simulation and a `GridState` adapter for authoring/editing. The engine is organized around small plugins for agent input, AI decisions, movement rules, push, portals, damage, status, rewards/costs, objectives, and interaction mechanics, with the renderer remaining as an adapter.
+Grid Universe is a turn-based, grid-based game engine and Gym-compatible environment. It uses an ECS `World` for simulation and keeps source/loading concerns outside the default runtime. The engine is organized around small plugins for agent input, AI decisions, movement rules, push, portals, damage, status, rewards/costs, objectives, interactions, and observations.
 
-`step()` returns an updated world. By default, it works on a clone of the input world. Use `step(..., in_place=True)` to update the input world directly for performance-sensitive loops.
+`App.step(world)` advances an ECS world in place. Higher-level consumers such as `GridUniverseEnv` own their action adapters and observation resources.
 
 It’s designed for:
 

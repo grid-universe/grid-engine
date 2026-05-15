@@ -2,7 +2,11 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
+from grid_universe.plugins.status.components import (
+    Status,
+    TimeLimit,
+    UsageLimit,
+)
 
 
 def test_status_components_store_effects_and_limits() -> None:

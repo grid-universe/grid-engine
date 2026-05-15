@@ -26,9 +26,12 @@ def test_plugin_base_accepts_subclasses() -> None:
     calls: list[str] = []
     plugin: Plugin = ExamplePlugin(calls)
     app = App()
+    world = World()
 
     app.add_plugin(plugin)
-    app.run(Schedule.CLEANUP, World())
+    app.finalize()
+    app.reset(world)
+    app.step(world)
 
     assert calls == ["ran"]
 

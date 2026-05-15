@@ -1,16 +1,18 @@
-from grid_universe.actions import Action
+from grid_universe.env import Action, to_plugin_action
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.grid.convert import to_world
-from grid_universe.grid.entity import BaseEntity
-from grid_universe.grid.gridstate import GridState
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.gridstate.convert import to_world
+from grid_universe.gridstate.entity import BaseEntity
+from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.damage.components import Health
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.score.resources import Score
 from grid_universe.plugins.status.components import Status
 from grid_universe.plugins.terminal.resources import TerminalState
-from grid_universe.step import step
+from grid_universe.presets.default import default_app
 
 
 def grid(
@@ -39,11 +41,33 @@ def entity_id(entity: BaseEntity) -> EntityID:
 
 
 def world_from(gridstate: GridState) -> World:
-    return to_world(gridstate)
+    world = to_world(gridstate)
+    default_app().reset(world)
+    return world
+
+
+def step_world(
+    world: World,
+    action: object,
+    agent_id: EntityID | None = None,
+    *,
+    in_place: bool = False,
+) -> World:
+    if not in_place:
+        world = world.clone()
+
+    if agent_id is None:
+        agent_id = next(iter(world.components(Agent)), None)
+    if agent_id is None:
+        raise ValueError("World contains no agent")
+
+    world.resources.set(AgentAction, AgentAction(to_plugin_action(action), agent_id))
+    default_app().step(world)
+    return world
 
 
 def step_agent(world: World, agent: BaseEntity, action: Action) -> World:
-    return step(world, action, agent_id=entity_id(agent))
+    return step_world(world, action, agent_id=entity_id(agent))
 
 
 def position_of(world: World, entity: BaseEntity) -> tuple[int, int] | None:

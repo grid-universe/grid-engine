@@ -9,10 +9,13 @@ import pstats
 import random
 from typing import Iterator
 
-from grid_universe.actions import Action
+from grid_universe.env import Action, to_plugin_action
 from grid_universe.examples.maze import generate
-from grid_universe.step import step
-from grid_universe.renderer.image import ImageRenderer
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.plugins.observation_image import ImageRenderer
+from grid_universe.plugins.terminal.resources import TerminalState
+from grid_universe.presets.default import default_app
 
 
 def _action_stream(rng: random.Random) -> Iterator[Action]:
@@ -32,18 +35,26 @@ def _run_episode(
     renderer: ImageRenderer | None,
 ) -> int:
     state = generate(width=width, height=height, seed=seed)
+    app = default_app()
+    app.reset(state)
+    agent_id = next(iter(state.components(Agent)))
     rng = random.Random(action_seed if action_seed is not None else (seed or 0))
     actions = _action_stream(rng)
 
     step_count = 0
     for _ in range(steps):
         action = next(actions)
-        state = step(state, action)
+        state.resources.set(
+            AgentAction,
+            AgentAction(to_plugin_action(action), agent_id),
+        )
+        app.step(state)
         step_count += 1
         if render_every > 0 and (step_count % render_every == 0):
             if renderer is not None:
                 _ = renderer.render(state)
-        if state.win or state.lose:
+        terminal = state.resources.get(TerminalState)
+        if terminal.win or terminal.lose:
             break
     return step_count
 
@@ -92,7 +103,7 @@ def perf_profile(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Profile Grid Universe step() to identify bottlenecks."
+        description="Profile Grid Universe App.step() to identify bottlenecks."
     )
     parser.add_argument("--width", type=int, default=15)
     parser.add_argument("--height", type=int, default=15)

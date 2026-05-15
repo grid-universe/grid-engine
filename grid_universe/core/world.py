@@ -28,6 +28,15 @@ class World:
         cloned._components = deepcopy(self._components)
         return cloned
 
+    def clear_content(self) -> None:
+        self.entities.clear()
+        self.allocator = EntityAllocator()
+        self._components.clear()
+
+    def clear_transient_state(self) -> None:
+        self.events.clear()
+        self.intents.clear()
+
     def create_entity(self) -> EntityID:
         entity_id = self.allocator.create()
         self.entities.add(entity_id)
@@ -73,6 +82,3 @@ class World:
         self.entities.discard(entity_id)
         for store in self._components.values():
             store.pop(entity_id, None)
-
-    def component_types(self) -> tuple[type[Any], ...]:
-        return tuple(self._components)

@@ -1,8 +1,12 @@
 import pytest
 
-from grid_universe.actions import Action
-from grid_universe.grid.factories import create_agent, create_exit, create_hazard
-from grid_universe.grid.gridstate import GridState
+from grid_universe.env import Action
+from grid_universe.gridstate.factories import (
+    create_agent,
+    create_exit,
+    create_hazard,
+)
+from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.position.components import Position
 
 from tests.environment.helpers import (
@@ -10,10 +14,11 @@ from tests.environment.helpers import (
     env_agent_health,
     env_agent_position,
     env_from_gridstate,
+    env_info_world,
 )
 
 
-@pytest.mark.parametrize("observation_type", ["gridstate", "image"])
+@pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_loss_playthrough_stays_terminal_after_later_actions(
     observation_type: str,
 ) -> None:
@@ -38,7 +43,11 @@ def test_env_loss_playthrough_stays_terminal_after_later_actions(
     assert truncated
     assert env_agent_position(env) == Position(1, 0)
     assert env_agent_health(env).current == 0
-    assert env.state_info()["status"] == {"score": 0, "phase": "lose", "turn": 1}
+    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+        "score": 0,
+        "phase": "lose",
+        "turn": 1,
+    }
 
     obs, reward, terminated, truncated, _ = env.step(Action.RIGHT)
 
@@ -47,4 +56,8 @@ def test_env_loss_playthrough_stays_terminal_after_later_actions(
     assert not terminated
     assert truncated
     assert env_agent_position(env) == Position(1, 0)
-    assert env.state_info()["status"] == {"score": 0, "phase": "lose", "turn": 1}
+    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+        "score": 0,
+        "phase": "lose",
+        "turn": 1,
+    }

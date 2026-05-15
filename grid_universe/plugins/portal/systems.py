@@ -2,6 +2,7 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
+from grid_universe.plugins.metadata.commands import set_group
 from grid_universe.plugins.overlap.components import Body
 from grid_universe.plugins.overlap.events import EntityOverlapped
 from grid_universe.plugins.portal.components import Portal
@@ -42,3 +43,13 @@ def _teleport_pair_system(
         return
     world.intents.emit(SetPositionIntent(entity_id, pair_position))
     teleported.add(entity_id)
+
+
+def publish_metadata_system(world: World) -> None:
+    for entity_id, portal in world.components(Portal).items():
+        first, second = (
+            (entity_id, portal.pair_entity)
+            if entity_id <= portal.pair_entity
+            else (portal.pair_entity, entity_id)
+        )
+        set_group(world, entity_id, "portal", f"{first}-{second}")

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from grid_universe.grid.gridstate import GridState
-from grid_universe.grid.convert import to_world
+from grid_universe.gridstate.gridstate import GridState
+from grid_universe.gridstate.convert import to_world
 from grid_universe.core.world import World
-from grid_universe.grid.factories import (
+from grid_universe.gridstate.factories import (
     create_wall,
     create_agent,
     create_exit,

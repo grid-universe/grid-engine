@@ -11,6 +11,13 @@ from grid_universe.plugins.inventory.intents import (
     RemoveInventoryItemIntent,
 )
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_universe.plugins.metadata.commands import (
+    add_tag,
+    publish_entity_state,
+    remove_group,
+    remove_tag,
+    set_group,
+)
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.queries import entities_with_components_at
@@ -64,7 +71,19 @@ def unlock_system(world: World) -> None:
     for intent in world.intents.drain(UnlockIntent):
         world.remove_component(intent.locked_id, Locked)
         world.remove_component(intent.key_id, Key)
+        remove_tag(world, intent.locked_id, "locked")
+        remove_group(world, intent.locked_id, "key")
         world.intents.emit(RemoveBlockingIntent(intent.locked_id))
         world.intents.emit(RemoveInventoryItemIntent(intent.agent_id, intent.key_id))
         world.intents.emit(RemoveEntityIntent(intent.key_id))
         world.events.emit(EntityUnlocked(intent.locked_id, intent.key_id))
+
+
+def publish_metadata_system(world: World) -> None:
+    for entity_id, key in world.components(Key).items():
+        set_group(world, entity_id, "key", key.key_id)
+        publish_entity_state(world, entity_id, "item_type", "key")
+        publish_entity_state(world, entity_id, "key_id", key.key_id)
+    for entity_id, locked in world.components(Locked).items():
+        add_tag(world, entity_id, "locked")
+        set_group(world, entity_id, "key", locked.key_id)

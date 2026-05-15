@@ -36,7 +36,6 @@ nav:
   
   - API Reference:
     - State: api/state.md
-    - Step: api/step.md
     - Actions: api/actions.md
     - Env: api/env.md
     - Types: api/types.md
@@ -54,17 +53,16 @@ nav:
       - status: api/systems/status.md
       - terminal: api/systems/terminal.md
       - tile: api/systems/tile.md
-    - Grid Representation:
-      - Grid State: api/grid/gridstate.md
-      - Entity: api/grid/entity.md
-      - Convert: api/grid/convert.md
-      - Factories: api/grid/factories.md
-      - Step: api/grid/step.md
+    - GridState Authoring:
+      - Grid State: api/gridstate/gridstate.md
+      - Entity: api/gridstate/entity.md
+      - Convert: api/gridstate/convert.md
+      - Factories: api/gridstate/factories.md
     - Examples:
       - Maze: api/examples/maze.md
       - Gameplay Levels: api/examples/gameplay_levels.md
       - Cipher Levels: api/examples/cipher_objective_levels.md
-    - Renderer: api/renderer/image.md
+    - Observation Image: api/plugins/observation_image/renderer.md
     - Movements & Objectives:
       - Movements: api/movements.md
       - Objectives: api/objectives.md

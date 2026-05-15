@@ -5,11 +5,13 @@ from grid_universe.core.app import App
 from grid_universe.core.plugin import Plugin, PluginType
 from grid_universe.core.schedule import Schedule
 from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
+from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
 from grid_universe.plugins.status.systems import (
     apply_status_effect_uses_system,
     grant_status_effects_system,
     prepare_status_effect_uses_system,
+    publish_state_system,
     snapshot_status_system,
     status_cleanup_system,
     status_tick_system,
@@ -22,7 +24,11 @@ from grid_universe.plugins.status.resources import (
 
 @dataclass(frozen=True)
 class StatusPlugin(Plugin):
-    dependencies: ClassVar[tuple[PluginType, ...]] = (LifecyclePlugin, PickupPlugin)
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        LifecyclePlugin,
+        MetadataPlugin,
+        PickupPlugin,
+    )
 
     def build(self, app: App) -> None:
         app.init_resource(PreviousStatuses)
@@ -30,10 +36,10 @@ class StatusPlugin(Plugin):
         app.add_system(
             "grid.status.prepare_uses",
             prepare_status_effect_uses_system,
-            Schedule.STEP_BEGIN,
+            Schedule.STEP_START,
         )
         app.add_system(
-            "grid.status.snapshot", snapshot_status_system, Schedule.STEP_BEGIN
+            "grid.status.snapshot", snapshot_status_system, Schedule.STEP_START
         )
         app.add_system(
             "grid.status.grant",
@@ -41,7 +47,7 @@ class StatusPlugin(Plugin):
             Schedule.ACTION,
             after={"grid.pickup.collect"},
         )
-        app.add_system("grid.status.tick", status_tick_system, Schedule.AFTER_STEP)
+        app.add_system("grid.status.tick", status_tick_system, Schedule.STEP_END)
         app.add_system(
             "grid.status.apply_uses",
             apply_status_effect_uses_system,
@@ -53,4 +59,11 @@ class StatusPlugin(Plugin):
             status_cleanup_system,
             Schedule.CLEANUP,
             before={"grid.lifecycle.remove"},
+        )
+        app.add_system(
+            "grid.status.publish_state",
+            publish_state_system,
+            Schedule.FINALIZE,
+            after={"grid.metadata.prepare_published_state"},
+            before={"grid.metadata.ready"},
         )

@@ -9,10 +9,12 @@ from grid_universe.plugins.blocking.plugin import BlockingPlugin
 from grid_universe.plugins.doorkey.systems import (
     collect_keys_system,
     collect_unlock_intents_system,
+    publish_metadata_system,
     unlock_system,
 )
 from grid_universe.plugins.inventory.plugin import InventoryPlugin
 from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
+from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
 
@@ -24,6 +26,7 @@ class DoorKeyPlugin(Plugin):
         BlockingPlugin,
         InventoryPlugin,
         LifecyclePlugin,
+        MetadataPlugin,
         PickupPlugin,
         PositionPlugin,
     )
@@ -45,4 +48,11 @@ class DoorKeyPlugin(Plugin):
             unlock_system,
             Schedule.ACTION,
             after={"grid.doorkey.collect_unlock_intents"},
+        )
+        app.add_system(
+            "grid.doorkey.publish_metadata",
+            publish_metadata_system,
+            Schedule.FINALIZE,
+            after={"grid.metadata.prepare_published_state"},
+            before={"grid.metadata.ready"},
         )

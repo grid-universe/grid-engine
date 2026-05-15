@@ -2,6 +2,12 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.plugins.metadata.commands import add_tag
+from grid_universe.plugins.metadata.commands import (
+    publish_entity_state,
+    publish_entity_state_default,
+    publish_world_state,
+)
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.position.components import Position
@@ -70,3 +76,11 @@ def _agent_score_position(world: World, agent_id: EntityID) -> Position:
 def _is_terminal_world(world: World) -> bool:
     terminal = world.resources.get(TerminalState)
     return terminal.win or terminal.lose
+
+
+def publish_metadata_system(world: World) -> None:
+    publish_world_state(world, "score", world.resources.get(Score).value)
+    for entity_id in world.components(Reward):
+        add_tag(world, entity_id, "reward")
+        publish_entity_state(world, entity_id, "reward", True)
+        publish_entity_state_default(world, entity_id, "item_type", "coin")

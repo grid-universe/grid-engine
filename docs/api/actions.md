@@ -1,3 +1,5 @@
-# Actions
+# Environment Actions
 
-::: grid_universe.actions
+::: grid_universe.env.Action
+
+::: grid_universe.env.to_plugin_action
