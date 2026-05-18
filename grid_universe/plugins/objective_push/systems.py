@@ -1,8 +1,6 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.plugins.metadata.commands import (
-    publish_world_state,
-)
+from grid_universe.plugins.objective.commands import publish_objective
 from grid_universe.plugins.objective_push.components import PushGoal
 from grid_universe.plugins.objective_push.resources import PushObjectiveState
 from grid_universe.plugins.position.components import Position
@@ -29,5 +27,4 @@ def _is_at_push_goal(world: World, entity_id: EntityID) -> bool:
 
 
 def publish_state_system(world: World) -> None:
-    if world.resources.get(PushObjectiveState).enabled:
-        publish_world_state(world, "objective", "push")
+    publish_objective(world, PushObjectiveState, "push")

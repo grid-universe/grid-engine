@@ -29,7 +29,7 @@ from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.portal.components import Portal
 from grid_universe.plugins.push.components import Pushable
 from grid_universe.plugins.score.components import Reward
-from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
+from grid_universe.plugins.effect.components import Status, TimeLimit, UsageLimit
 from .entity import Entity
 
 

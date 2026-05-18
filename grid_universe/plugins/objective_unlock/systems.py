@@ -1,9 +1,7 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.doorkey.components import Locked
 from grid_universe.plugins.doorkey.events import EntityUnlocked
-from grid_universe.plugins.metadata.commands import (
-    publish_world_state,
-)
+from grid_universe.plugins.objective.commands import publish_objective
 from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveState
 from grid_universe.plugins.terminal.intents import WinIntent
 
@@ -17,5 +15,4 @@ def evaluate_unlock_objective_system(world: World) -> None:
 
 
 def publish_state_system(world: World) -> None:
-    if world.resources.get(UnlockObjectiveState).enabled:
-        publish_world_state(world, "objective", "unlock")
+    publish_objective(world, UnlockObjectiveState, "unlock")

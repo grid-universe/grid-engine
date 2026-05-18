@@ -34,9 +34,9 @@ from grid_universe.plugins.position.resources import (
     PositionSnapshot,
 )
 from grid_universe.plugins.score.resources import Score, StepCost
-from grid_universe.plugins.status.resources import (
+from grid_universe.plugins.effect.resources import (
     PreviousStatuses,
-    StatusEffectUses,
+    EffectUses,
 )
 from grid_universe.plugins.terminal.resources import TerminalState
 
@@ -87,7 +87,7 @@ def make_world(
     world.resources.add(Score())
     world.resources.add(StepCost())
     world.resources.add(PreviousStatuses())
-    world.resources.add(StatusEffectUses())
+    world.resources.add(EffectUses())
     world.resources.add(TerminalState())
     world.resources.add(OccupancyIndex())
     prepare_position_resources(world)

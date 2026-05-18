@@ -8,7 +8,7 @@ from grid_universe.gridstate.factories import (
 )
 from grid_universe.plugins.effect_phasing.components import Phasing
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.status.components import Status
+from grid_universe.plugins.effect.components import Status
 
 from tests.integration.helpers import (
     entity_id,

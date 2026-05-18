@@ -12,7 +12,7 @@ from grid_universe.plugins.effect_immunity.systems import (
 from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
-from grid_universe.plugins.status.plugin import StatusPlugin
+from grid_universe.plugins.effect.plugin import EffectPlugin
 
 
 @dataclass(frozen=True)
@@ -22,7 +22,7 @@ class ImmunityPlugin(DeclarativePlugin):
         LifecyclePlugin,
         MetadataPlugin,
         PickupPlugin,
-        StatusPlugin,
+        EffectPlugin,
     )
 
     systems: ClassVar[tuple[SystemSpec, ...]] = (
@@ -31,6 +31,7 @@ class ImmunityPlugin(DeclarativePlugin):
             collect_immunity_powerups_system,
             Schedule.ACTION,
             after={"grid.pickup.collect"},
+            before={"grid.effect.grant"},
         ),
         SystemSpec(
             "grid.effect.immunity.mitigate_damage",

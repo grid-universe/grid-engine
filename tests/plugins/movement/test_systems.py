@@ -1,6 +1,5 @@
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.effect_phasing.components import Phasing
 from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.intents import OverrideMoveBudgetIntent
@@ -11,7 +10,6 @@ from grid_universe.plugins.movement.resources import (
 )
 from grid_universe.plugins.movement.systems import (
     apply_move_block_intents_system,
-    apply_move_bypass_intents_system,
     apply_move_budget_overrides_system,
     has_pending_moves,
     reset_move_resources_system,
@@ -20,8 +18,6 @@ from grid_universe.plugins.movement.systems import (
 from grid_universe.plugins.blocking.systems import block_move_intents_system
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.systems import apply_position_intents_system
-from grid_universe.plugins.status.components import Status
-from grid_universe.plugins.effect_phasing.systems import phase_move_intents_system
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -128,24 +124,3 @@ def test_resolve_move_intents_can_require_agent_component() -> None:
     apply_position_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(1, 0)
-
-
-def test_resolve_move_intents_uses_phasing_to_bypass_blocking() -> None:
-    world = make_world()
-    entity_id = add_entity(world, Position(0, 0))
-    effect_id = add_entity(world, None, Phasing())
-    world.add_component(entity_id, Status({effect_id}))
-    add_entity(world, Position(1, 0), Blocking())
-    world.intents.emit(MoveIntent(entity_id, Position(1, 0)))
-
-    phase_move_intents_system(world)
-    apply_move_bypass_intents_system(world)
-    block_move_intents_system(world)
-    apply_move_block_intents_system(world)
-    resolve_move_intents_system(world)
-    apply_position_intents_system(world)
-
-    assert world.get(entity_id, Position) == Position(1, 0)
-    assert world.events.get(MoveSucceeded) == [
-        MoveSucceeded(entity_id, Position(0, 0), Position(1, 0))
-    ]

@@ -8,7 +8,7 @@ from grid_universe.gridstate.factories import (
 )
 from grid_universe.plugins.effect_immunity.components import Immunity
 from grid_universe.plugins.effect_phasing.components import Phasing
-from grid_universe.plugins.status.components import TimeLimit, UsageLimit
+from grid_universe.plugins.effect.components import TimeLimit, UsageLimit
 
 from tests.integration.helpers import (
     entity_id,

@@ -15,13 +15,13 @@ from grid_universe.plugins.movement.resources import MoveBudget
 from grid_universe.plugins.movement.systems import apply_move_budget_overrides_system
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.status.components import Status, UsageLimit
-from grid_universe.plugins.status.intents import (
-    GrantStatusEffectIntent,
-    UseStatusEffectIntent,
+from grid_universe.plugins.effect.components import Status, UsageLimit
+from grid_universe.plugins.effect.intents import (
+    GrantEffectIntent,
+    UseEffectIntent,
 )
-from grid_universe.plugins.status.resources import StatusEffectUses
-from grid_universe.plugins.status.systems import apply_status_effect_uses_system
+from grid_universe.plugins.effect.resources import EffectUses
+from grid_universe.plugins.effect.systems import apply_effect_uses_system
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -33,10 +33,10 @@ def test_collect_speed_boost_powerups_system_spawns_active_effect() -> None:
 
     collect_speed_boost_powerups_system(world)
 
-    grant_intents = world.intents.get(GrantStatusEffectIntent)
+    grant_intents = world.intents.get(GrantEffectIntent)
     assert len(grant_intents) == 1
     effect_id = grant_intents[0].effect_id
-    assert grant_intents == [GrantStatusEffectIntent(collector_id, effect_id)]
+    assert grant_intents == [GrantEffectIntent(collector_id, effect_id)]
     assert world.get(effect_id, SpeedBoost) == SpeedBoost(move_budget=3)
     assert world.get(effect_id, UsageLimit) == UsageLimit(2)
     assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(item_id)]
@@ -50,7 +50,7 @@ def test_collect_speed_boost_powerups_system_removes_item_without_status() -> No
 
     collect_speed_boost_powerups_system(world)
 
-    assert world.intents.get(GrantStatusEffectIntent) == []
+    assert world.intents.get(GrantEffectIntent) == []
     assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(item_id)]
 
 
@@ -80,17 +80,15 @@ def test_speed_boost_budget_system_consumes_usage_limited_effect() -> None:
     assert world.intents.get(OverrideMoveBudgetIntent) == [
         OverrideMoveBudgetIntent(value=2)
     ]
-    assert world.intents.get(UseStatusEffectIntent) == [
-        UseStatusEffectIntent(effect_id)
-    ]
+    assert world.intents.get(UseEffectIntent) == [UseEffectIntent(effect_id)]
     apply_move_budget_overrides_system(world)
 
     assert world.resources.get(MoveBudget).count == 2
 
-    apply_status_effect_uses_system(world)
+    apply_effect_uses_system(world)
 
     assert world.get(effect_id, UsageLimit) == UsageLimit(1)
-    assert world.resources.get(StatusEffectUses).effect_ids == []
+    assert world.resources.get(EffectUses).effect_ids == []
 
 
 def test_speed_boost_budget_system_does_nothing_without_status() -> None:
@@ -113,4 +111,4 @@ def test_speed_boost_budget_system_only_applies_to_movement_actions() -> None:
     speed_boost_budget_system(world)
 
     assert world.intents.get(OverrideMoveBudgetIntent) == []
-    assert world.intents.get(UseStatusEffectIntent) == []
+    assert world.intents.get(UseEffectIntent) == []

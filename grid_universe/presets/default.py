@@ -39,7 +39,7 @@ from grid_universe.plugins.portal.plugin import PortalPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
 from grid_universe.plugins.push.plugin import PushPlugin
 from grid_universe.plugins.score.plugin import ScorePlugin
-from grid_universe.plugins.status.plugin import StatusPlugin
+from grid_universe.plugins.effect.plugin import EffectPlugin
 from grid_universe.plugins.terminal.plugin import TerminalPlugin
 from grid_universe.plugins.movement.resources import ActiveMovementRule
 
@@ -98,7 +98,7 @@ def add_default_plugins(
     app.add_plugin(DoorKeyPlugin())
     app.add_plugin(DamagePlugin())
     app.add_plugin(ScorePlugin())
-    app.add_plugin(StatusPlugin())
+    app.add_plugin(EffectPlugin())
     app.add_plugin(SpeedBoostPlugin())
     app.add_plugin(PhasingPlugin())
     app.add_plugin(ImmunityPlugin())

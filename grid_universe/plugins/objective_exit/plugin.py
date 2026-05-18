@@ -8,7 +8,7 @@ from grid_universe.core.plugin import (
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.agent.plugin import AgentPlugin
-from grid_universe.plugins.metadata.plugin import MetadataPlugin
+from grid_universe.plugins.objective.plugin import ObjectivePlugin
 from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
 from grid_universe.plugins.objective_exit.systems import (
     evaluate_exit_objective_system,
@@ -23,7 +23,7 @@ from grid_universe.plugins.terminal.plugin import TerminalPlugin
 class ExitObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,
-        MetadataPlugin,
+        ObjectivePlugin,
         OverlapPlugin,
         PositionPlugin,
         TerminalPlugin,

@@ -1,5 +1,5 @@
-from grid_universe.plugins.status.components import Status
-from grid_universe.plugins.status.resources import PreviousStatuses
+from grid_universe.plugins.effect.components import Status
+from grid_universe.plugins.effect.resources import PreviousStatuses
 
 
 def test_previous_statuses_defaults_to_independent_maps() -> None:

@@ -15,7 +15,7 @@ from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
-from grid_universe.plugins.status.plugin import StatusPlugin
+from grid_universe.plugins.effect.plugin import EffectPlugin
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class PhasingPlugin(DeclarativePlugin):
         MetadataPlugin,
         MovementPlugin,
         PickupPlugin,
-        StatusPlugin,
+        EffectPlugin,
     )
 
     systems: ClassVar[tuple[SystemSpec, ...]] = (
@@ -36,6 +36,7 @@ class PhasingPlugin(DeclarativePlugin):
             collect_phasing_powerups_system,
             Schedule.ACTION,
             after={"grid.pickup.collect"},
+            before={"grid.effect.grant"},
         ),
         SystemSpec(
             "grid.effect.phasing.bypass_moves",

@@ -25,8 +25,8 @@ from grid_universe.plugins.position.systems import apply_position_intents_system
 from grid_universe.plugins.score.components import Reward
 from grid_universe.plugins.score.resources import Score
 from grid_universe.plugins.score.systems import collected_reward_system
-from grid_universe.plugins.status.components import Status, UsageLimit
-from grid_universe.plugins.status.systems import grant_status_effects_system
+from grid_universe.plugins.effect.components import Status, UsageLimit
+from grid_universe.plugins.effect.systems import grant_effects_system
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -90,7 +90,7 @@ def test_collect_at_position_adds_effect_collectible_to_status() -> None:
     collect_at_position(world, agent_id)
     apply_position_intents_system(world)
     collect_speed_boost_powerups_system(world)
-    grant_status_effects_system(world)
+    grant_effects_system(world)
 
     status = world.get(agent_id, Status)
     assert status is not None

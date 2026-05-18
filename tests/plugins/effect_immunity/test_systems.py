@@ -6,8 +6,8 @@ from grid_universe.plugins.effect_immunity.systems import (
 )
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
 from grid_universe.plugins.pickup.events import ItemCollected
-from grid_universe.plugins.status.components import Status, TimeLimit
-from grid_universe.plugins.status.intents import GrantStatusEffectIntent
+from grid_universe.plugins.effect.components import Status, TimeLimit
+from grid_universe.plugins.effect.intents import GrantEffectIntent
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -19,10 +19,10 @@ def test_collect_immunity_powerups_system_spawns_active_effect() -> None:
 
     collect_immunity_powerups_system(world)
 
-    grant_intents = world.intents.get(GrantStatusEffectIntent)
+    grant_intents = world.intents.get(GrantEffectIntent)
     assert len(grant_intents) == 1
     effect_id = grant_intents[0].effect_id
-    assert grant_intents == [GrantStatusEffectIntent(collector_id, effect_id)]
+    assert grant_intents == [GrantEffectIntent(collector_id, effect_id)]
     assert world.get(effect_id, Immunity) == Immunity()
     assert world.get(effect_id, TimeLimit) == TimeLimit(2)
     assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(item_id)]

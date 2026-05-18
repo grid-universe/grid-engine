@@ -7,7 +7,7 @@ from grid_universe.core.plugin import (
     ResourceType,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
-from grid_universe.plugins.metadata.plugin import MetadataPlugin
+from grid_universe.plugins.objective.plugin import ObjectivePlugin
 from grid_universe.plugins.objective_push.resources import PushObjectiveState
 from grid_universe.plugins.objective_push.systems import (
     evaluate_push_objective_system,
@@ -21,7 +21,7 @@ from grid_universe.plugins.terminal.plugin import TerminalPlugin
 @dataclass(frozen=True)
 class PushObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
-        MetadataPlugin,
+        ObjectivePlugin,
         PositionPlugin,
         PushPlugin,
         TerminalPlugin,

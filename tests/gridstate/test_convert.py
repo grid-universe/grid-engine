@@ -19,7 +19,7 @@ from grid_universe.plugins.effect_phasing.components import Phasing
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.status.components import TimeLimit
+from grid_universe.plugins.effect.components import TimeLimit
 
 
 def test_to_world_allocates_missing_grid_entity_ids() -> None:

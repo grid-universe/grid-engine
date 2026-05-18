@@ -4,27 +4,27 @@ from grid_universe.plugins.metadata.components import EntityRefs
 from grid_universe.plugins.metadata.commands import (
     publish_entity_state,
 )
-from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
-from grid_universe.plugins.status.effects import valid_effect
-from grid_universe.plugins.status.intents import (
-    GrantStatusEffectIntent,
-    UseStatusEffectIntent,
+from grid_universe.plugins.effect.components import Status, TimeLimit, UsageLimit
+from grid_universe.plugins.effect.queries import valid_effect
+from grid_universe.plugins.effect.intents import (
+    GrantEffectIntent,
+    UseEffectIntent,
 )
-from grid_universe.plugins.status.resources import (
+from grid_universe.plugins.effect.resources import (
     PreviousStatuses,
-    StatusEffectUses,
+    EffectUses,
 )
 
 
-def prepare_status_effect_uses_system(world: World) -> None:
-    world.resources.get(StatusEffectUses).effect_ids.clear()
+def prepare_effect_uses_system(world: World) -> None:
+    world.resources.get(EffectUses).effect_ids.clear()
 
 
 def snapshot_status_system(world: World) -> None:
     world.resources.get(PreviousStatuses).values = dict(world.components(Status))
 
 
-def status_tick_system(world: World) -> None:
+def effect_tick_system(world: World) -> None:
     time_limits = world.components(TimeLimit)
     for status in world.resources.get(PreviousStatuses).values.values():
         for effect_id in status.effect_ids:
@@ -32,9 +32,9 @@ def status_tick_system(world: World) -> None:
                 time_limits[effect_id] = TimeLimit(time_limits[effect_id].amount - 1)
 
 
-def apply_status_effect_uses_system(world: World) -> None:
-    uses = world.resources.get(StatusEffectUses).effect_ids
-    for intent in world.intents.drain(UseStatusEffectIntent):
+def apply_effect_uses_system(world: World) -> None:
+    uses = world.resources.get(EffectUses).effect_ids
+    for intent in world.intents.drain(UseEffectIntent):
         uses.append(intent.effect_id)
 
     usage_limits = world.components(UsageLimit)
@@ -47,8 +47,8 @@ def apply_status_effect_uses_system(world: World) -> None:
     uses.clear()
 
 
-def grant_status_effects_system(world: World) -> None:
-    for intent in world.intents.drain(GrantStatusEffectIntent):
+def grant_effects_system(world: World) -> None:
+    for intent in world.intents.drain(GrantEffectIntent):
         status = world.get(intent.entity_id, Status)
         if status is None:
             continue
@@ -61,7 +61,7 @@ def grant_status_effects_system(world: World) -> None:
         )
 
 
-def status_cleanup_system(world: World) -> None:
+def effect_cleanup_system(world: World) -> None:
     time_limits = world.components(TimeLimit)
     usage_limits = world.components(UsageLimit)
     for entity_id, status in list(world.components(Status).items()):

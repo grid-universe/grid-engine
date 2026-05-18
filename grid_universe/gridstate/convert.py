@@ -32,7 +32,7 @@ from grid_universe.plugins.position.resources import (
     PositionSnapshot,
 )
 from grid_universe.plugins.score.resources import Score, StepCost
-from grid_universe.plugins.status.components import Status
+from grid_universe.plugins.effect.components import Status
 from grid_universe.plugins.terminal.resources import TerminalState
 
 

@@ -2,9 +2,9 @@ from collections.abc import Iterable
 
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.plugins.status.components import TimeLimit, UsageLimit
-from grid_universe.plugins.status.intents import UseStatusEffectIntent
-from grid_universe.plugins.status.resources import StatusEffectUses
+from grid_universe.plugins.effect.components import TimeLimit, UsageLimit
+from grid_universe.plugins.effect.intents import UseEffectIntent
+from grid_universe.plugins.effect.resources import EffectUses
 
 
 def valid_effect(world: World, entity_id: EntityID) -> bool:
@@ -34,7 +34,7 @@ def first_effect(
 def _pending_uses(world: World, entity_id: EntityID) -> int:
     return sum(
         1
-        for intent in world.intents.get(UseStatusEffectIntent)
+        for intent in world.intents.get(UseEffectIntent)
         if intent.effect_id == entity_id
     )
 
@@ -43,5 +43,5 @@ def _remaining_uses(world: World, entity_id: EntityID) -> int | None:
     usage_limit = world.get(entity_id, UsageLimit)
     if usage_limit is None:
         return None
-    used = world.resources.get(StatusEffectUses).effect_ids.count(entity_id)
+    used = world.resources.get(EffectUses).effect_ids.count(entity_id)
     return usage_limit.amount - used - _pending_uses(world, entity_id)

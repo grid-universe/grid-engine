@@ -7,7 +7,7 @@ from grid_universe.core.plugin import (
     ResourceType,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
-from grid_universe.plugins.metadata.plugin import MetadataPlugin
+from grid_universe.plugins.objective.plugin import ObjectivePlugin
 from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
 from grid_universe.plugins.objective_collect.systems import (
     evaluate_collect_objective_system,
@@ -20,7 +20,7 @@ from grid_universe.plugins.terminal.plugin import TerminalPlugin
 @dataclass(frozen=True)
 class CollectObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
-        MetadataPlugin,
+        ObjectivePlugin,
         PickupPlugin,
         TerminalPlugin,
     )

@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
 from grid_universe.core.entity import EntityID
-from grid_universe.plugins.status.components import Status
+from grid_universe.plugins.effect.components import Status
 
 
 @dataclass
@@ -10,5 +10,5 @@ class PreviousStatuses:
 
 
 @dataclass
-class StatusEffectUses:
+class EffectUses:
     effect_ids: list[EntityID] = field(default_factory=list)

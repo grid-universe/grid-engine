@@ -15,7 +15,7 @@ from grid_universe.plugins.effect_immunity.components import Immunity
 from grid_universe.plugins.effect_immunity.systems import mitigate_immune_damage_system
 from grid_universe.plugins.overlap.systems import detect_overlap_system
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.status.components import Status
+from grid_universe.plugins.effect.components import Status
 from tests.plugins.helpers import add_entity, make_world, record_position_delta
 
 

@@ -4,11 +4,11 @@ from grid_universe.core.entity import EntityID
 
 
 @dataclass(frozen=True)
-class GrantStatusEffectIntent:
+class GrantEffectIntent:
     entity_id: EntityID
     effect_id: EntityID
 
 
 @dataclass(frozen=True)
-class UseStatusEffectIntent:
+class UseEffectIntent:
     effect_id: EntityID

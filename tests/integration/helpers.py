@@ -10,7 +10,7 @@ from grid_universe.plugins.damage.components import Health
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.score.resources import Score
-from grid_universe.plugins.status.components import Status
+from grid_universe.plugins.effect.components import Status
 from grid_universe.plugins.terminal.resources import TerminalState
 from grid_universe.presets.default import default_app_for_world
 
