@@ -17,7 +17,7 @@ def test_group_names_a_grouping_category_and_value() -> None:
 
 
 def test_entity_published_state_defaults_to_empty_values() -> None:
-    assert EntityPublishedState().values == ()
+    assert EntityPublishedState().values == {}
 
 
 def test_entity_refs_name_explicit_references() -> None:

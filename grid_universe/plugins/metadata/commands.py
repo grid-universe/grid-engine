@@ -36,36 +36,29 @@ def publish_entity_state(
     world: World, entity_id: EntityID, key: str, value: object
 ) -> None:
     current = world.get(entity_id, EntityPublishedState)
-    values = dict(current.values) if current is not None else {}
-    values[key] = value
-    world.set_component(
-        entity_id,
-        EntityPublishedState,
-        EntityPublishedState(tuple(sorted(values.items()))),
-    )
+    if current is None:
+        world.set_component(
+            entity_id, EntityPublishedState, EntityPublishedState({key: value})
+        )
+        return
+    current.values[key] = value
 
 
 def publish_entity_state_default(
     world: World, entity_id: EntityID, key: str, value: object
 ) -> None:
     current = world.get(entity_id, EntityPublishedState)
-    if current is not None and key in dict(current.values):
+    if current is not None and key in current.values:
         return
     publish_entity_state(world, entity_id, key, value)
 
 
 def remove_entity_state(world: World, entity_id: EntityID, key: str) -> None:
     current = world.get(entity_id, EntityPublishedState)
-    if current is None or key not in dict(current.values):
+    if current is None or key not in current.values:
         return
-    values = {name: value for name, value in current.values if name != key}
-    if values:
-        world.set_component(
-            entity_id,
-            EntityPublishedState,
-            EntityPublishedState(tuple(sorted(values.items()))),
-        )
-    else:
+    del current.values[key]
+    if not current.values:
         world.remove_component(entity_id, EntityPublishedState)
 
 

@@ -24,6 +24,6 @@ class EntityRefs:
     ids: tuple[EntityID, ...] = ()
 
 
-@dataclass(frozen=True)
+@dataclass
 class EntityPublishedState:
-    values: tuple[tuple[str, object], ...] = ()
+    values: dict[str, object] = field(default_factory=dict)

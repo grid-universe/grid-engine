@@ -58,7 +58,7 @@ def test_collect_at_position_removes_collectible_metadata() -> None:
 
     assert world.get(item_id, Tags) is None
     assert world.get(item_id, EntityPublishedState) == EntityPublishedState(
-        (("item_type", "coin"),)
+        {"item_type": "coin"}
     )
 
 

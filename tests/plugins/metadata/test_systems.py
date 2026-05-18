@@ -23,7 +23,7 @@ def test_prepare_published_state_clears_only_published_state() -> None:
     world = World()
     entity_id = world.create_entity()
     world.resources.add(WorldPublishedState({"score": 5}))
-    world.add_component(entity_id, EntityPublishedState((("agent", True),)))
+    world.add_component(entity_id, EntityPublishedState({"agent": True}))
     world.add_component(entity_id, Tags(frozenset({"locked"})))
 
     prepare_published_state_system(world)

@@ -73,7 +73,7 @@ def test_publish_entity_state_merges_fields() -> None:
     publish_entity_state(world, entity_id, "health_current", 2)
 
     assert world.get(entity_id, EntityPublishedState) == EntityPublishedState(
-        (("agent", True), ("health_current", 2))
+        {"agent": True, "health_current": 2}
     )
 
 
@@ -107,5 +107,5 @@ def test_remove_entity_state_removes_only_requested_field() -> None:
     remove_entity_state(world, entity_id, "collectible")
 
     assert world.get(entity_id, EntityPublishedState) == EntityPublishedState(
-        (("item_type", "coin"),)
+        {"item_type": "coin"}
     )
