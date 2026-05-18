@@ -39,6 +39,7 @@ from gymnasium import spaces
 
 import numpy as np
 from collections.abc import Callable
+from copy import deepcopy
 from enum import StrEnum, auto
 from typing import Any, Literal, TypedDict, cast
 from numpy.typing import NDArray
@@ -262,7 +263,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         assert self.state is not None, (
             "Environment state is not initialized. Call reset() to initialize."
         )
-        return self.state.resources.get(GridObservation)
+        return deepcopy(self.state.resources.get(GridObservation))
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, object] | None = None
@@ -313,7 +314,6 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         """
         assert self.state is not None and self.agent_id is not None
         prev_score = self.state.resources.get(Score).value
-        self.state = self.state.clone()
         self.state.resources.set(
             AgentAction,
             AgentAction(to_plugin_action(self._coerce_action(action)), self.agent_id),

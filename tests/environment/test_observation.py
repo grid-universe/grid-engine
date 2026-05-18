@@ -29,6 +29,14 @@ def _layout_signature(observation: GridObservation) -> tuple[tuple[int, int, str
     )
 
 
+def _agent_position(observation: GridObservation) -> tuple[int, int]:
+    for x in range(observation.width):
+        for y in range(observation.height):
+            if any(entity.get("agent") is True for entity in observation.grid[x][y]):
+                return x, y
+    raise AssertionError("agent not found in grid observation")
+
+
 def _assert_observation_matches_space(env: GridUniverseEnv, obs: object) -> None:
     with warnings.catch_warnings(record=True) as records:
         warnings.simplefilter("always")
@@ -128,6 +136,37 @@ def test_grid_observation_can_snapshot_loaded_world() -> None:
     assert obs.height == 1
     assert any(entity.get("agent") is True for entity in obs.grid[0][0])
     assert any(entity.get("appearance_name") == "exit" for entity in obs.grid[2][0])
+
+
+def test_env_steps_world_in_place() -> None:
+    env = GridUniverseEnv(
+        initial_state_fn=build_level_basic_movement,
+        observation_type="grid",
+    )
+    world = env.state
+
+    env.step(Action.RIGHT)
+
+    assert env.state is world
+
+
+def test_grid_step_observations_are_snapshots() -> None:
+    gridstate = GridState(3, 1, movement="cardinal", objective="exit")
+    gridstate.add((0, 0), create_agent())
+    gridstate.add((2, 0), create_exit())
+    env = GridUniverseEnv(
+        initial_state_fn=lambda seed=0: to_world(gridstate),
+        observation_type="grid",
+    )
+    first, _ = env.reset()
+    assert isinstance(first, GridObservation)
+
+    second, _, _, _, _ = env.step(Action.RIGHT)
+    assert isinstance(second, GridObservation)
+
+    assert first is not second
+    assert _agent_position(first) == (0, 0)
+    assert _agent_position(second) == (1, 0)
 
 
 def test_grid_env_does_not_expose_observation_info() -> None:
