@@ -33,7 +33,6 @@ class PathChaseAIPlugin(Plugin):
         app.add_system(
             "grid.ai_path_chase.publish_metadata",
             publish_metadata_system,
-            Schedule.FINALIZE,
+            Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
-            before={"grid.metadata.ready"},
         )

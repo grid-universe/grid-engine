@@ -12,6 +12,8 @@ from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.inventory.intents import AddInventoryItemIntent
 from grid_universe.plugins.inventory.systems import add_inventory_items_system
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
+from grid_universe.plugins.metadata.components import EntityPublishedState, Tags
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.pickup.systems import (
@@ -42,6 +44,22 @@ def test_collect_at_position_emits_collection_and_removes_collectible_position()
     assert world.get(item_id, Collectible) is None
     assert world.get(item_id, Position) is None
     assert world.events.get(ItemCollected) == [ItemCollected(agent_id, item_id)]
+
+
+def test_collect_at_position_removes_collectible_metadata() -> None:
+    world = make_world()
+    agent_id = add_entity(world, Position(0, 0), Inventory(set()))
+    item_id = add_entity(world, Position(0, 0), Collectible())
+    add_tag(world, item_id, "collectible")
+    publish_entity_state(world, item_id, "collectible", True)
+    publish_entity_state(world, item_id, "item_type", "coin")
+
+    collect_at_position(world, agent_id)
+
+    assert world.get(item_id, Tags) is None
+    assert world.get(item_id, EntityPublishedState) == EntityPublishedState(
+        (("item_type", "coin"),)
+    )
 
 
 def test_collect_at_position_awards_reward_collectibles() -> None:

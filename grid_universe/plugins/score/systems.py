@@ -78,9 +78,17 @@ def _is_terminal_world(world: World) -> bool:
     return terminal.win or terminal.lose
 
 
-def publish_metadata_system(world: World) -> None:
+def publish_state_system(world: World) -> None:
     publish_world_state(world, "score", world.resources.get(Score).value)
+
+
+def publish_reward_metadata_system(world: World) -> None:
     for entity_id in world.components(Reward):
         add_tag(world, entity_id, "reward")
         publish_entity_state(world, entity_id, "reward", True)
         publish_entity_state_default(world, entity_id, "item_type", "coin")
+
+
+def publish_metadata_system(world: World) -> None:
+    publish_state_system(world)
+    publish_reward_metadata_system(world)

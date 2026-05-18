@@ -17,12 +17,10 @@ class MetadataPlugin(Plugin):
         app.add_system(
             "grid.metadata.prepare_published_state",
             prepare_published_state_system,
-            Schedule.FINALIZE,
-            before={"grid.metadata.ready"},
+            Schedule.INIT,
         )
         app.add_system(
             "grid.metadata.ready",
             metadata_ready_system,
             Schedule.FINALIZE,
-            after={"grid.metadata.prepare_published_state"},
         )

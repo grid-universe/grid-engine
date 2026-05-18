@@ -44,6 +44,5 @@ class ImmunityPlugin(Plugin):
             "grid.effect.immunity.publish_metadata",
             publish_metadata_system,
             Schedule.FINALIZE,
-            after={"grid.metadata.prepare_published_state"},
             before={"grid.metadata.ready"},
         )

@@ -54,5 +54,20 @@ def publish_entity_state_default(
     publish_entity_state(world, entity_id, key, value)
 
 
+def remove_entity_state(world: World, entity_id: EntityID, key: str) -> None:
+    current = world.get(entity_id, EntityPublishedState)
+    if current is None or key not in dict(current.values):
+        return
+    values = {name: value for name, value in current.values if name != key}
+    if values:
+        world.set_component(
+            entity_id,
+            EntityPublishedState,
+            EntityPublishedState(tuple(sorted(values.items()))),
+        )
+    else:
+        world.remove_component(entity_id, EntityPublishedState)
+
+
 def publish_world_state(world: World, key: str, value: object) -> None:
     world.resources.get(WorldPublishedState).values[key] = value

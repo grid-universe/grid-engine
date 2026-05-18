@@ -11,7 +11,8 @@ from grid_universe.plugins.pickup.plugin import PickupPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
 from grid_universe.plugins.score.systems import (
     collected_reward_system,
-    publish_metadata_system,
+    publish_reward_metadata_system,
+    publish_state_system,
     tile_cost_system,
     tile_reward_system,
 )
@@ -53,9 +54,14 @@ class ScorePlugin(Plugin):
             before={"grid.clock.advance"},
         )
         app.add_system(
-            "grid.score.publish_metadata",
-            publish_metadata_system,
-            Schedule.FINALIZE,
+            "grid.score.publish_reward_metadata",
+            publish_reward_metadata_system,
+            Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
+        )
+        app.add_system(
+            "grid.score.publish_state",
+            publish_state_system,
+            Schedule.FINALIZE,
             before={"grid.metadata.ready"},
         )

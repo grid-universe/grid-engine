@@ -3,6 +3,8 @@ from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.metadata.commands import (
     add_tag,
     publish_entity_state,
+    remove_entity_state,
+    remove_tag,
 )
 from grid_universe.plugins.pickup.actions import PickupAction
 from grid_universe.plugins.pickup.components import Collectible
@@ -29,6 +31,8 @@ def collect_at_position(world: World, entity_id: int) -> None:
     for collectible_id in collectible_ids:
         world.intents.emit(RemovePositionIntent(collectible_id))
         world.remove_component(collectible_id, Collectible)
+        remove_tag(world, collectible_id, "collectible")
+        remove_entity_state(world, collectible_id, "collectible")
         world.events.emit(ItemCollected(entity_id, collectible_id))
 
 

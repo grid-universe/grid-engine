@@ -63,7 +63,6 @@ class PositionPlugin(Plugin):
         app.add_system(
             "grid.position.publish_state",
             publish_state_system,
-            Schedule.FINALIZE,
+            Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
-            before={"grid.metadata.ready"},
         )

@@ -28,7 +28,6 @@ class PickupPlugin(Plugin):
         app.add_system(
             "grid.pickup.publish_metadata",
             publish_metadata_system,
-            Schedule.FINALIZE,
+            Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
-            before={"grid.metadata.ready"},
         )

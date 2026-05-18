@@ -64,6 +64,5 @@ class TerminalPlugin(Plugin):
             "grid.terminal.publish_state",
             publish_state_system,
             Schedule.FINALIZE,
-            after={"grid.metadata.prepare_published_state"},
             before={"grid.metadata.ready"},
         )

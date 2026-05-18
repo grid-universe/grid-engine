@@ -4,6 +4,7 @@ from grid_universe.plugins.metadata.commands import (
     publish_entity_state,
     publish_entity_state_default,
     publish_world_state,
+    remove_entity_state,
     remove_group,
     remove_tag,
     set_group,
@@ -95,3 +96,16 @@ def test_publish_entity_state_default_does_not_overwrite_existing_field() -> Non
     state = world.get(entity_id, EntityPublishedState)
     assert state is not None
     assert dict(state.values)["item_type"] == "core"
+
+
+def test_remove_entity_state_removes_only_requested_field() -> None:
+    world = World()
+    entity_id = world.create_entity()
+    publish_entity_state(world, entity_id, "collectible", True)
+    publish_entity_state(world, entity_id, "item_type", "coin")
+
+    remove_entity_state(world, entity_id, "collectible")
+
+    assert world.get(entity_id, EntityPublishedState) == EntityPublishedState(
+        (("item_type", "coin"),)
+    )
