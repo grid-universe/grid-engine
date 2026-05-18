@@ -1,5 +1,5 @@
 from itertools import count
-from queue import PriorityQueue
+from heapq import heappop, heappush
 
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
@@ -47,23 +47,24 @@ def _astar_next_position(
     if start == goal:
         return start
 
+    grid = world.resources.get(GridConfig)
     occupancy = world.resources.get(OccupancyIndex)
-    frontier: PriorityQueue[tuple[int, int, Position]] = PriorityQueue()
+    frontier: list[tuple[int, int, Position]] = []
     prev: dict[Position, Position] = {}
     cost: dict[Position, int] = {start: 0}
     tiebreaker = count()
-    frontier.put((0, next(tiebreaker), start))
+    heappush(frontier, (0, next(tiebreaker), start))
     neighbors = [(0, 1), (0, -1), (1, 0), (-1, 0)]
 
-    while not frontier.empty():
-        _, __, current = frontier.get()
+    while frontier:
+        _, __, current = heappop(frontier)
         if current == goal:
             break
         for dx, dy in neighbors:
             candidate = Position(current.x + dx, current.y + dy)
-            if not in_bounds(
-                world.resources.get(GridConfig), candidate
-            ) or is_position_blocked_for_entity(occupancy, entity_id, candidate):
+            if not in_bounds(grid, candidate) or is_position_blocked_for_entity(
+                occupancy, entity_id, candidate
+            ):
                 continue
             new_cost = cost[current] + 1
             if candidate not in cost or new_cost < cost[candidate]:
@@ -71,7 +72,7 @@ def _astar_next_position(
                 priority = (
                     new_cost + abs(candidate.x - goal.x) + abs(candidate.y - goal.y)
                 )
-                frontier.put((priority, next(tiebreaker), candidate))
+                heappush(frontier, (priority, next(tiebreaker), candidate))
                 prev[candidate] = current
 
     if goal not in prev:
