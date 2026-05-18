@@ -14,7 +14,6 @@ from grid_universe.plugins.objective_collect.systems import (
     publish_metadata_system,
 )
 from grid_universe.plugins.pickup.plugin import PickupPlugin
-from grid_universe.plugins.terminal.plugin import TerminalPlugin
 
 
 @dataclass(frozen=True)
@@ -22,7 +21,6 @@ class CollectObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         ObjectivePlugin,
         PickupPlugin,
-        TerminalPlugin,
     )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (CollectObjectiveState,)
@@ -32,12 +30,13 @@ class CollectObjectivePlugin(DeclarativePlugin):
             "grid.objective.collect",
             evaluate_collect_objective_system,
             Schedule.RESOLVE,
-            before={"grid.terminal.apply_intents", "grid.position.snapshot"},
+            before={"grid.objective.evaluate", "grid.position.snapshot"},
         ),
         SystemSpec(
             "grid.objective_collect.publish_metadata",
             publish_metadata_system,
             Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
+            before={"grid.objective.publish_state"},
         ),
     )

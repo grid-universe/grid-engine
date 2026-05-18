@@ -18,7 +18,7 @@ from tests.integration.helpers import (
 
 
 def test_pickup_required_item_updates_collect_objective() -> None:
-    gridstate = grid(3, 3, objective="collect")
+    gridstate = grid(3, 3, objectives=("collect",))
     agent = create_agent()
     core = create_core(reward=50, required=True)
     gridstate.add((1, 1), agent)
@@ -32,8 +32,8 @@ def test_pickup_required_item_updates_collect_objective() -> None:
     assert terminal_state(world).win
 
 
-def test_collect_exit_objective_requires_collection_before_exit() -> None:
-    gridstate = grid(4, 1, objective="collect_exit")
+def test_collect_and_exit_objectives_require_collection_before_exit() -> None:
+    gridstate = grid(4, 1, objectives=("collect", "exit"))
     agent = create_agent()
     core = create_core(required=True)
     exit_tile = create_exit()

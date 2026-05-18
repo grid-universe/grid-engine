@@ -10,6 +10,7 @@ from grid_universe.plugins.portal.systems import (
     publish_metadata_system,
     teleport_overlapping_entities_system,
 )
+from grid_universe.plugins.position.plugin import PositionPlugin
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,7 @@ class PortalPlugin(DeclarativePlugin):
         BlockingPlugin,
         MetadataPlugin,
         OverlapPlugin,
+        PositionPlugin,
     )
 
     systems: ClassVar[tuple[SystemSpec, ...]] = (

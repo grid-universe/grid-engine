@@ -4,7 +4,6 @@ from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
 from grid_universe.plugins.objective_exit.systems import evaluate_exit_objective_system
 from grid_universe.plugins.overlap.systems import detect_overlap_system
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.terminal.intents import WinIntent
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -17,7 +16,7 @@ def test_exit_objective_emits_win_when_agent_reaches_exit() -> None:
 
     evaluate_exit_objective_system(world)
 
-    assert world.intents.get(WinIntent) == [WinIntent()]
+    assert world.resources.get(ExitObjectiveState).satisfied
 
 
 def test_exit_objective_ignores_events_when_disabled() -> None:
@@ -28,4 +27,4 @@ def test_exit_objective_ignores_events_when_disabled() -> None:
 
     evaluate_exit_objective_system(world)
 
-    assert world.intents.get(WinIntent) == []
+    assert not world.resources.get(ExitObjectiveState).satisfied

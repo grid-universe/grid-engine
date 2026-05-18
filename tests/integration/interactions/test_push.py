@@ -71,7 +71,7 @@ def test_push_moves_boxes_in_all_cardinal_directions(
 
 
 def test_push_allows_box_onto_non_blocking_entities_without_completing_exit() -> None:
-    gridstate = grid(4, 1, objective="exit")
+    gridstate = grid(4, 1, objectives=("exit",))
     agent = create_agent()
     box = create_box()
     coin = create_coin()

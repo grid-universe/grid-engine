@@ -36,7 +36,7 @@ EXPECTED_INFO_WORLD_KEYS = {
     "height",
     "message",
     "movement",
-    "objective",
+    "objectives",
     "phase",
     "score",
     "seed",
@@ -60,7 +60,7 @@ def _combined_plugin_level(seed: int = 1) -> World:
         8,
         3,
         movement="cardinal",
-        objective="collect_exit",
+        objectives=("collect", "exit"),
         seed=seed,
         turn_limit=20,
         step_cost=0,
@@ -108,7 +108,7 @@ def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> N
     env = GridUniverseEnv(
         initial_state_fn=_combined_plugin_level,
         observation_type=observation_type,
-        objective="collect_exit",
+        objectives=("collect", "exit"),
         render_resolution=80,
     )
 
@@ -116,7 +116,7 @@ def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> N
     assert_env_observation(env, obs, observation_type)
     _assert_observation_info_contract(env, obs, observation_type)
     if isinstance(obs, GridObservation):
-        assert obs.world["objective"] == "collect_exit"
+        assert obs.world["objectives"] == ("collect", "exit")
         assert any(entity.get("agent") is True for entity in obs.grid[0][1])
 
     obs, reward, terminated, truncated, _ = env.step(Action.PICK_UP)

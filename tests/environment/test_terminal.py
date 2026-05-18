@@ -26,7 +26,7 @@ def test_env_loss_playthrough_stays_terminal_after_later_actions(
         3,
         1,
         movement="cardinal",
-        objective="exit",
+        objectives=("exit",),
         turn_limit=10,
         step_cost=0,
     )

@@ -8,11 +8,15 @@ from grid_universe.plugins.agent.systems import (
     validate_action_agent_system,
 )
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
+from grid_universe.plugins.position.plugin import PositionPlugin
 
 
 @dataclass(frozen=True)
 class AgentPlugin(DeclarativePlugin):
-    dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin,)
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        MetadataPlugin,
+        PositionPlugin,
+    )
 
     systems: ClassVar[tuple[SystemSpec, ...]] = (
         SystemSpec(

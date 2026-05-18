@@ -37,7 +37,7 @@ def test_slippery_slides_until_blocked_or_edge() -> None:
 
 
 def test_slippery_terminal_behavior_uses_final_slide_position() -> None:
-    gridstate = grid(5, 3, movement="slippery", objective="exit")
+    gridstate = grid(5, 3, movement="slippery", objectives=("exit",))
     agent = create_agent()
     exit_tile = create_exit()
     gridstate.add((1, 1), agent)
@@ -63,7 +63,7 @@ def test_slippery_pushes_box_then_continues_sliding() -> None:
 
 
 def test_slippery_lethal_hazard_uses_final_slide_position() -> None:
-    gridstate = grid(5, 3, movement="slippery", objective="collect_exit")
+    gridstate = grid(5, 3, movement="slippery", objectives=("collect", "exit"))
     agent = create_agent(health=1)
     hazard = create_hazard("lava", damage=0, lethal=True)
     gridstate.add((1, 1), agent)

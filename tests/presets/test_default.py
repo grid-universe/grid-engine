@@ -45,7 +45,7 @@ def test_default_plugins_can_select_image_observation_with_info() -> None:
 def test_default_plugins_select_one_movement_and_objective() -> None:
     app = App()
 
-    add_default_plugins(app, movement="wraparound", objective="push")
+    add_default_plugins(app, movement="wraparound", objectives=("push",))
 
     assert app.has_plugin(WraparoundMovementPlugin)
     assert app.has_plugin(PushObjectivePlugin)

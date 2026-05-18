@@ -2,4 +2,7 @@ from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveStat
 
 
 def test_unlock_objective_state_defaults_to_disabled() -> None:
-    assert not UnlockObjectiveState().enabled
+    state = UnlockObjectiveState()
+
+    assert not state.enabled
+    assert not state.satisfied

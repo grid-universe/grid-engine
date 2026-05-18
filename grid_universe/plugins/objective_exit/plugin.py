@@ -16,7 +16,6 @@ from grid_universe.plugins.objective_exit.systems import (
 )
 from grid_universe.plugins.overlap.plugin import OverlapPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
-from grid_universe.plugins.terminal.plugin import TerminalPlugin
 
 
 @dataclass(frozen=True)
@@ -26,7 +25,6 @@ class ExitObjectivePlugin(DeclarativePlugin):
         ObjectivePlugin,
         OverlapPlugin,
         PositionPlugin,
-        TerminalPlugin,
     )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (ExitObjectiveState,)
@@ -37,12 +35,13 @@ class ExitObjectivePlugin(DeclarativePlugin):
             evaluate_exit_objective_system,
             Schedule.RESOLVE,
             after={"grid.overlap.detect", "grid.position.apply_reactions"},
-            before={"grid.terminal.apply_intents", "grid.position.snapshot"},
+            before={"grid.objective.evaluate", "grid.position.snapshot"},
         ),
         SystemSpec(
             "grid.objective_exit.publish_state",
             publish_state_system,
             Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
+            before={"grid.objective.publish_state"},
         ),
     )

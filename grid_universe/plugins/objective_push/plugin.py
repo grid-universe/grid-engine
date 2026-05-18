@@ -15,7 +15,6 @@ from grid_universe.plugins.objective_push.systems import (
 )
 from grid_universe.plugins.position.plugin import PositionPlugin
 from grid_universe.plugins.push.plugin import PushPlugin
-from grid_universe.plugins.terminal.plugin import TerminalPlugin
 
 
 @dataclass(frozen=True)
@@ -24,7 +23,6 @@ class PushObjectivePlugin(DeclarativePlugin):
         ObjectivePlugin,
         PositionPlugin,
         PushPlugin,
-        TerminalPlugin,
     )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (PushObjectiveState,)
@@ -35,12 +33,13 @@ class PushObjectivePlugin(DeclarativePlugin):
             evaluate_push_objective_system,
             Schedule.RESOLVE,
             after={"grid.position.apply_reactions"},
-            before={"grid.terminal.apply_intents", "grid.position.snapshot"},
+            before={"grid.objective.evaluate", "grid.position.snapshot"},
         ),
         SystemSpec(
             "grid.objective_push.publish_state",
             publish_state_system,
             Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
+            before={"grid.objective.publish_state"},
         ),
     )

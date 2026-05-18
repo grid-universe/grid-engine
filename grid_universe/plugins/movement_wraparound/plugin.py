@@ -13,11 +13,15 @@ from grid_universe.plugins.movement_wraparound.systems import (
     continue_wraparound_moves_system,
     start_wraparound_moves_system,
 )
+from grid_universe.plugins.position.plugin import PositionPlugin
 
 
 @dataclass(frozen=True)
 class WraparoundMovementPlugin(DeclarativePlugin):
-    dependencies: ClassVar[tuple[PluginType, ...]] = (MovementPlugin,)
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        MovementPlugin,
+        PositionPlugin,
+    )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (WraparoundMoveState,)
 

@@ -7,12 +7,14 @@ from grid_universe.core.plugin import (
     ResourceType,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
+from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.position.systems import (
     apply_position_intents_system,
     initialize_position_system,
     prepare_position_system,
     publish_state_system,
+    remove_positions_for_removed_entities_system,
     snapshot_position_system,
 )
 from grid_universe.plugins.position.resources import (
@@ -24,7 +26,10 @@ from grid_universe.plugins.position.resources import (
 
 @dataclass(frozen=True)
 class PositionPlugin(DeclarativePlugin):
-    dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin,)
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        LifecyclePlugin,
+        MetadataPlugin,
+    )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (
         PositionIndex,
@@ -63,5 +68,11 @@ class PositionPlugin(DeclarativePlugin):
             publish_state_system,
             Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
+        ),
+        SystemSpec(
+            "grid.position.remove_entities",
+            remove_positions_for_removed_entities_system,
+            Schedule.CLEANUP,
+            before={"grid.lifecycle.remove"},
         ),
     )

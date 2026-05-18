@@ -9,7 +9,7 @@ from tests.integration.helpers import grid, step_agent, terminal_state, world_fr
 
 
 def test_lethal_damage_overrides_exit_win_on_same_step() -> None:
-    gridstate = grid(3, 1, objective="exit")
+    gridstate = grid(3, 1, objectives=("exit",))
     agent = create_agent(health=1)
     exit_tile = create_exit()
     hazard = create_hazard("lava", damage=0, lethal=True)

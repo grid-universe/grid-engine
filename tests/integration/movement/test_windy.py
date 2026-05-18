@@ -53,7 +53,7 @@ def test_windy_terminal_behavior_uses_drift_position(
     import random
 
     monkeypatch.setattr(random, "Random", lambda *_args, **_kwargs: DummyWindRng())
-    gridstate = grid(4, 4, movement="windy", objective="exit")
+    gridstate = grid(4, 4, movement="windy", objectives=("exit",))
     agent = create_agent()
     exit_tile = create_exit()
     gridstate.add((1, 1), agent)

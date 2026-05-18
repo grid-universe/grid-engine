@@ -26,7 +26,8 @@ from .entity import BaseEntity
 
 # Grid coordinate alias (x, y)
 Position = tuple[int, int]
-ObjectiveName = Literal["exit", "collect", "collect_exit", "unlock", "push"]
+ObjectiveName = Literal["exit", "collect", "unlock", "push"]
+ObjectiveNames = tuple[ObjectiveName, ...]
 
 
 @dataclass
@@ -39,7 +40,7 @@ class GridState:
     structure alongside game configuration and metadata.
 
     - ``grid[x][y]`` is a list of `grid_universe.gridstate.entity.BaseEntity` instances at that cell.
-    - Stores configuration such as ``movement``, ``objective``, ``seed``, and metadata
+    - Stores configuration such as ``movement``, ``objectives``, ``seed``, and metadata
         (turn/score/win/lose/etc.).
     - Convert to/from the ECS `grid_universe.core.world.World` using
         `grid_universe.gridstate.convert.to_world` / `grid_universe.gridstate.convert.from_world`
@@ -49,7 +50,7 @@ class GridState:
     width: int
     height: int
     movement: str
-    objective: ObjectiveName
+    objectives: ObjectiveNames
     seed: int | None = None
 
     # 2D array of cells: each cell holds a list of EntityObject
@@ -65,6 +66,8 @@ class GridState:
     turn_limit: int | None = None
 
     def __post_init__(self) -> None:
+        if not self.objectives:
+            raise ValueError("GridState requires at least one objective")
         # Initialize empty grid
         self.grid = [[[] for _ in range(self.height)] for _ in range(self.width)]
 

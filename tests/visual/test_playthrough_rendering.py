@@ -25,7 +25,7 @@ from grid_universe.gridstate.factories import (
     create_speed_boost_effect,
     create_wall,
 )
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.gridstate.gridstate import GridState, ObjectiveNames
 
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures"
@@ -36,7 +36,7 @@ def _combined_plugin_level(seed: int = 1) -> World:
         8,
         3,
         movement="cardinal",
-        objective="collect_exit",
+        objectives=("collect", "exit"),
         seed=seed,
         turn_limit=20,
         step_cost=0,
@@ -63,7 +63,7 @@ def _phasing_level(seed: int = 2) -> World:
         3,
         1,
         movement="cardinal",
-        objective="exit",
+        objectives=("exit",),
         seed=seed,
         turn_limit=10,
         step_cost=0,
@@ -80,7 +80,7 @@ def _slippery_level(seed: int = 3) -> World:
         5,
         3,
         movement="slippery",
-        objective="exit",
+        objectives=("exit",),
         seed=seed,
         turn_limit=10,
         step_cost=0,
@@ -97,13 +97,13 @@ def _capture_frames(
     *,
     render_resolution: int,
     movement: str = "cardinal",
-    objective: str = "exit",
+    objectives: ObjectiveNames = ("exit",),
 ) -> list[NDArray[np.uint8]]:
     env = GridUniverseEnv(
         initial_state_fn=build_level,
         observation_type="image",
         movement=movement,
-        objective=objective,
+        objectives=objectives,
         render_resolution=render_resolution,
     )
     obs, _ = env.reset()
@@ -169,7 +169,7 @@ def test_combined_plugin_playthrough_visual_regression(tmp_path: Path) -> None:
             Action.RIGHT,
         ],
         render_resolution=80,
-        objective="collect_exit",
+        objectives=("collect", "exit"),
     )
 
     _assert_frames_match("combined_plugin_playthrough", frames, tmp_path)

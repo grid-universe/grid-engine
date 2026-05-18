@@ -48,11 +48,7 @@ import random
 
 from grid_universe.core.world import World
 from grid_universe.plugins.movement.actions import Direction
-from grid_universe.gridstate.gridstate import (
-    GridState,
-    ObjectiveName,
-    Position,
-)
+from grid_universe.gridstate.gridstate import GridState, ObjectiveNames, Position
 from grid_universe.gridstate.convert import to_world
 from grid_universe.gridstate.entity import Entity
 from grid_universe.gridstate.factories import (
@@ -179,7 +175,7 @@ def generate(
     enemies: list[EnemySpec] = DEFAULT_ENEMIES,
     wall_percentage: float = 0.8,
     movement: str = "cardinal",
-    objective: ObjectiveName = "collect_exit",
+    objectives: ObjectiveNames = ("collect", "exit"),
     seed: int | None = None,
     turn_limit: int | None = None,
 ) -> World:
@@ -205,7 +201,7 @@ def generate(
         enemies (List[EnemySpec]): Enemy specifications ``(damage, lethal, movement type, speed)``.
         wall_percentage (float): Fraction of original maze walls to retain (``0.0`` => open field, ``1.0`` => perfect maze).
         movement (str): Movement plugin rule name for the level.
-        objective (str): Win condition configuration for the level.
+        objectives: Win condition configuration for the level.
         seed (int | None): RNG seed for deterministic generation.
 
     Returns:
@@ -222,7 +218,7 @@ def generate(
         width=width,
         height=height,
         movement=movement,
-        objective=objective,
+        objectives=objectives,
         seed=seed,
         turn_limit=turn_limit,
         step_cost=movement_cost,

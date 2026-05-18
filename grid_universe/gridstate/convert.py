@@ -8,6 +8,7 @@ from grid_universe.gridstate.entity import BaseEntity, Entity
 from grid_universe.gridstate.gridstate import (
     GridState,
     ObjectiveName,
+    ObjectiveNames,
     Position,
 )
 from grid_universe.plugins.ai_greedy_chase.components import GreedyChase
@@ -16,9 +17,6 @@ from grid_universe.plugins.clock.resources import Clock
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.movement.resources import ActiveMovementRule
 from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
-from grid_universe.plugins.objective_collect_exit.resources import (
-    CollectExitObjectiveState,
-)
 from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
 from grid_universe.plugins.objective_push.resources import PushObjectiveState
 from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveState
@@ -65,22 +63,60 @@ def _add_resources(gridstate: GridState, world: World) -> None:
 
 
 def _add_objective_resources(gridstate: GridState, world: World) -> None:
-    set_objective(world, gridstate.objective)
+    set_objectives(world, gridstate.objectives)
 
 
-def set_objective(world: World, objective: ObjectiveName) -> None:
-    world.resources.set(ExitObjectiveState, ExitObjectiveState(objective == "exit"))
-    world.resources.set(
-        CollectObjectiveState, CollectObjectiveState(objective == "collect")
+def set_objectives(world: World, objectives: ObjectiveNames) -> None:
+    objective_set = set(objectives)
+    _set_collect_objective(world, "collect" in objective_set)
+    _set_exit_objective(world, "exit" in objective_set)
+    _set_unlock_objective(world, "unlock" in objective_set)
+    _set_push_objective(world, "push" in objective_set)
+
+
+def _set_collect_objective(world: World, enabled: bool) -> None:
+    state = (
+        world.resources.get(CollectObjectiveState)
+        if world.resources.has(CollectObjectiveState)
+        else CollectObjectiveState()
     )
-    world.resources.set(
-        CollectExitObjectiveState,
-        CollectExitObjectiveState(objective == "collect_exit"),
+    state.enabled = enabled
+    state.satisfied = False
+    state.collected_ids.clear()
+    world.resources.set(CollectObjectiveState, state)
+
+
+def _set_exit_objective(world: World, enabled: bool) -> None:
+    state = (
+        world.resources.get(ExitObjectiveState)
+        if world.resources.has(ExitObjectiveState)
+        else ExitObjectiveState()
     )
-    world.resources.set(
-        UnlockObjectiveState, UnlockObjectiveState(objective == "unlock")
+    state.enabled = enabled
+    state.satisfied = False
+    world.resources.set(ExitObjectiveState, state)
+
+
+def _set_unlock_objective(world: World, enabled: bool) -> None:
+    state = (
+        world.resources.get(UnlockObjectiveState)
+        if world.resources.has(UnlockObjectiveState)
+        else UnlockObjectiveState()
     )
-    world.resources.set(PushObjectiveState, PushObjectiveState(objective == "push"))
+    state.enabled = enabled
+    state.satisfied = False
+    world.resources.set(UnlockObjectiveState, state)
+
+
+def _set_push_objective(world: World, enabled: bool) -> None:
+    state = (
+        world.resources.get(PushObjectiveState)
+        if world.resources.has(PushObjectiveState)
+        else PushObjectiveState()
+    )
+    state.enabled = enabled
+    state.satisfied = False
+    world.resources.set(PushObjectiveState, state)
 
 
 def _prepare_position_resources(world: World) -> None:
@@ -292,7 +328,7 @@ def from_world(world: World) -> GridState:
         width=grid.width,
         height=grid.height,
         movement=movement.name,
-        objective=objective_name(world),
+        objectives=objective_names(world),
         seed=grid.seed,
         step_cost=step_cost.amount,
         turn=clock.turn,
@@ -314,25 +350,26 @@ def from_world(world: World) -> GridState:
     return gridstate
 
 
-def objective_name(world: World) -> ObjectiveName:
-    if (
-        world.resources.has(CollectExitObjectiveState)
-        and world.resources.get(CollectExitObjectiveState).enabled
-    ):
-        return "collect_exit"
+def objective_names(world: World) -> ObjectiveNames:
+    objectives: list[ObjectiveName] = []
     if (
         world.resources.has(CollectObjectiveState)
         and world.resources.get(CollectObjectiveState).enabled
     ):
-        return "collect"
+        objectives.append("collect")
+    if (
+        world.resources.has(ExitObjectiveState)
+        and world.resources.get(ExitObjectiveState).enabled
+    ):
+        objectives.append("exit")
     if (
         world.resources.has(UnlockObjectiveState)
         and world.resources.get(UnlockObjectiveState).enabled
     ):
-        return "unlock"
+        objectives.append("unlock")
     if (
         world.resources.has(PushObjectiveState)
         and world.resources.get(PushObjectiveState).enabled
     ):
-        return "push"
-    return "exit"
+        objectives.append("push")
+    return tuple(objectives) or ("exit",)

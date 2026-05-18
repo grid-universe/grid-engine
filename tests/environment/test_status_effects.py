@@ -28,7 +28,7 @@ def _phasing_image_level(seed: int = 2) -> World:
         3,
         1,
         movement="cardinal",
-        objective="exit",
+        objectives=("exit",),
         seed=seed,
         turn_limit=10,
         step_cost=0,

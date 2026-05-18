@@ -28,7 +28,7 @@ def test_gravity_moves_then_falls_until_blocked() -> None:
 
 
 def test_gravity_terminal_behavior_uses_fall_position() -> None:
-    gridstate = grid(5, 5, movement="gravity", objective="exit")
+    gridstate = grid(5, 5, movement="gravity", objectives=("exit",))
     agent = create_agent()
     exit_tile = create_exit()
     gridstate.add((1, 1), agent)
@@ -49,7 +49,7 @@ def test_gravity_stops_at_bottom_and_loses_on_fall_hazard() -> None:
 
     assert position_of(world, agent) == (1, 4)
 
-    gridstate = grid(5, 5, movement="gravity", objective="collect_exit")
+    gridstate = grid(5, 5, movement="gravity", objectives=("collect", "exit"))
     agent = create_agent(health=1)
     hazard = create_hazard("lava", damage=0, lethal=True)
     gridstate.add((1, 1), agent)

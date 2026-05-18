@@ -25,7 +25,7 @@ def env_from_gridstate(
         initial_state_fn=lambda seed=0: to_world(gridstate),
         observation_type=cast(EnvObservationName, observation_type),
         movement=cast(MovementName, gridstate.movement),
-        objective=gridstate.objective,
+        objectives=gridstate.objectives,
         render_resolution=48,
     )
 

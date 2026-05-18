@@ -111,7 +111,7 @@ gridstate = GridState(
   width=5,
   height=5,
   movement="cardinal",
-  objective="exit",
+  objectives=("exit",),
   seed=123,
   step_cost=1,
 )
@@ -154,7 +154,7 @@ Entities are integer IDs, components live in typed stores, and plugins communica
 
 **Movements**: `cardinal`, `wraparound`, `slippery`, `windy`, `gravity`, `mirror`
 
-**Objectives**: `exit`, `collect`, `collect_exit`, `unlock`, `push`
+**Objectives**: `exit`, `collect`, `unlock`, `push`. Pass multiple objectives, for example `("collect", "exit")`, to require all of them.
 
 **Gym Env**: `Discrete(7)` actions, `(H,W,4)` RGBA image obs + info dict (agent health/effects/inventory, score, turn). Reward = delta score.
 
@@ -163,7 +163,7 @@ Entities are integer IDs, components live in typed stores, and plugins communica
 ## Extending
 
 - **Movement**: Add a focused movement plugin that emits or resolves movement intents.
-- **Objective**: Add a focused objective plugin that listens to domain events and updates terminal state.
+- **Objective**: Add a focused objective plugin that maintains its own objective state; the base objective plugin aggregates enabled objectives into terminal win state.
 - **Component**: Keep plugin-owned component dataclasses in that plugin.
 - **System**: Register systems in the relevant schedule with explicit ordering.
 - **Observation**: Add or extend observation plugins that write resources during `FINALIZE`.

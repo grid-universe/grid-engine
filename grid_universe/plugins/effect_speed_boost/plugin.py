@@ -3,6 +3,7 @@ from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType
 from grid_universe.core.schedule import Schedule, SystemSpec
+from grid_universe.plugins.agent.plugin import AgentPlugin
 from grid_universe.plugins.effect_speed_boost.systems import (
     collect_speed_boost_powerups_system,
     publish_metadata_system,
@@ -18,6 +19,7 @@ from grid_universe.plugins.effect.plugin import EffectPlugin
 @dataclass(frozen=True)
 class SpeedBoostPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
+        AgentPlugin,
         MovementPlugin,
         LifecyclePlugin,
         MetadataPlugin,

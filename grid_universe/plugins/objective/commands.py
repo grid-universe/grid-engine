@@ -1,22 +1,17 @@
-from typing import Protocol
-
 from grid_universe.core.world import World
 from grid_universe.plugins.metadata.commands import (
     add_tag,
     publish_entity_state,
-    publish_world_state,
 )
+from grid_universe.plugins.objective.resources import ObjectiveState, Objectives
 
 
-class ObjectiveState(Protocol):
-    enabled: bool
-
-
-def publish_objective(
-    world: World, state_type: type[ObjectiveState], name: str
+def register_objective_state(
+    world: World,
+    name: str,
+    state_type: type[ObjectiveState],
 ) -> None:
-    if world.resources.get(state_type).enabled:
-        publish_world_state(world, "objective", name)
+    world.resources.get(Objectives).states[name] = world.resources.get(state_type)
 
 
 def publish_marked_item_metadata(

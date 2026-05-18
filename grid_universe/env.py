@@ -74,7 +74,7 @@ from grid_universe.plugins.observation_image import (
 )
 from grid_universe.presets.default import (
     MovementName,
-    ObjectiveName,
+    ObjectiveNames,
     add_default_plugins,
 )
 
@@ -185,7 +185,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         render_asset_root: str = DEFAULT_ASSET_ROOT,
         observation_type: EnvObservationName = "image",
         movement: MovementName = "cardinal",
-        objective: ObjectiveName = "exit",
+        objectives: ObjectiveNames = ("exit",),
         **kwargs: Any,
     ):
         """Create a new environment instance.
@@ -223,7 +223,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         self._render_image_map = render_image_map
         self._render_asset_root = render_asset_root
         self._render_mode = render_mode
-        self._app = self._build_app(movement, objective)
+        self._app = self._build_app(movement, objectives)
 
         self.observation_space = self._build_observation_space()
 
@@ -398,12 +398,12 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         config.image_map = self._render_image_map
         config.asset_root = self._render_asset_root
 
-    def _build_app(self, movement: MovementName, objective: ObjectiveName) -> App:
+    def _build_app(self, movement: MovementName, objectives: ObjectiveNames) -> App:
         app = App()
         add_default_plugins(
             app,
             movement=movement,
-            objective=objective,
+            objectives=objectives,
             observation=self._observation_type,
         )
         if self._observation_type == "image":

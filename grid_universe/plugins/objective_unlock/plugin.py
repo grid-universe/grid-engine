@@ -14,7 +14,6 @@ from grid_universe.plugins.objective_unlock.systems import (
     evaluate_unlock_objective_system,
     publish_state_system,
 )
-from grid_universe.plugins.terminal.plugin import TerminalPlugin
 
 
 @dataclass(frozen=True)
@@ -22,7 +21,6 @@ class UnlockObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         DoorKeyPlugin,
         ObjectivePlugin,
-        TerminalPlugin,
     )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (UnlockObjectiveState,)
@@ -32,12 +30,13 @@ class UnlockObjectivePlugin(DeclarativePlugin):
             "grid.objective.unlock",
             evaluate_unlock_objective_system,
             Schedule.RESOLVE,
-            before={"grid.terminal.apply_intents", "grid.position.snapshot"},
+            before={"grid.objective.evaluate", "grid.position.snapshot"},
         ),
         SystemSpec(
             "grid.objective_unlock.publish_state",
             publish_state_system,
             Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
+            before={"grid.objective.publish_state"},
         ),
     )

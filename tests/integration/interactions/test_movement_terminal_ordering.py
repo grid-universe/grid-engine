@@ -17,7 +17,7 @@ from tests.integration.helpers import (
 
 
 def test_exit_win_and_lethal_hazard_loss_still_resolve_after_movement() -> None:
-    gridstate = grid(3, 2, objective="exit")
+    gridstate = grid(3, 2, objectives=("exit",))
     winner = create_agent()
     exit_tile = create_exit()
     gridstate.add((0, 0), winner)
@@ -27,7 +27,7 @@ def test_exit_win_and_lethal_hazard_loss_still_resolve_after_movement() -> None:
 
     assert terminal_state(world).win
 
-    gridstate = grid(3, 2, objective="collect_exit")
+    gridstate = grid(3, 2, objectives=("collect", "exit"))
     doomed = create_agent(health=1)
     hazard = create_hazard("lava", damage=0, lethal=True)
     gridstate.add((0, 0), doomed)
@@ -51,7 +51,7 @@ def test_lethal_hazard_on_windy_drift_uses_final_position(
     import random
 
     monkeypatch.setattr(random, "Random", lambda *_args, **_kwargs: DummyRng())
-    gridstate = grid(3, 3, movement="windy", objective="collect_exit")
+    gridstate = grid(3, 3, movement="windy", objectives=("collect", "exit"))
     agent = create_agent(health=1)
     hazard = create_hazard("lava", damage=0, lethal=True)
     gridstate.add((1, 1), agent)

@@ -13,11 +13,15 @@ from grid_universe.plugins.movement_mirror.systems import (
     continue_mirror_moves_system,
     start_mirror_moves_system,
 )
+from grid_universe.plugins.position.plugin import PositionPlugin
 
 
 @dataclass(frozen=True)
 class MirrorMovementPlugin(DeclarativePlugin):
-    dependencies: ClassVar[tuple[PluginType, ...]] = (MovementPlugin,)
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        MovementPlugin,
+        PositionPlugin,
+    )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (MirrorMoveState,)
 

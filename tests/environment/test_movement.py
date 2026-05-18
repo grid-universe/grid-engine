@@ -32,7 +32,7 @@ def _movement_level(
             width,
             height,
             movement=movement,
-            objective="exit",
+            objectives=("exit",),
             seed=seed,
             turn_limit=10,
             step_cost=0,

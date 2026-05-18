@@ -32,7 +32,7 @@ def test_env_collect_objective_playthrough_wins_on_required_pickup(
         2,
         1,
         movement="cardinal",
-        objective="collect",
+        objectives=("collect",),
         turn_limit=10,
         step_cost=0,
     )
@@ -71,7 +71,7 @@ def test_env_unlock_objective_playthrough_wins_after_key_use(
         2,
         1,
         movement="cardinal",
-        objective="unlock",
+        objectives=("unlock",),
         turn_limit=10,
         step_cost=0,
     )
@@ -115,7 +115,7 @@ def test_env_push_objective_playthrough_wins_after_box_reaches_goal(
         4,
         1,
         movement="cardinal",
-        objective="push",
+        objectives=("push",),
         turn_limit=10,
         step_cost=0,
     )

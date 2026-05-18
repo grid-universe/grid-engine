@@ -11,7 +11,7 @@ from grid_universe.gridstate.factories import (
     create_speed_boost_effect,
 )
 from grid_universe.gridstate.entity import BaseEntity
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.gridstate.gridstate import GridState, ObjectiveNames
 from grid_universe.plugins.movement import resources as movement_resources
 from grid_universe.plugins.blocking.components import Blocking
 from grid_universe.plugins.doorkey.components import Locked
@@ -27,13 +27,13 @@ def _world_with_agent(
     movement: str = "cardinal",
     width: int = 5,
     height: int = 3,
-    objective: str = "exit",
+    objectives: ObjectiveNames = ("exit",),
 ) -> tuple[GridState, BaseEntity]:
     gridstate = GridState(
         width,
         height,
         movement=movement,
-        objective=objective,
+        objectives=objectives,
     )
     agent = create_agent()
     gridstate.add((1, 1), agent)
@@ -79,7 +79,7 @@ def test_wraparound_movement_plugin_wraps_at_grid_edge() -> None:
 
 
 def test_collect_and_exit_objective_uses_pickup_and_objective_plugins() -> None:
-    gridstate, agent = _world_with_agent(objective="collect_exit")
+    gridstate, agent = _world_with_agent(objectives=("collect", "exit"))
     gridstate.add((2, 1), create_core(required=True))
     gridstate.add((3, 1), create_exit())
 
@@ -154,11 +154,11 @@ def test_ai_plugin_pathfinds_toward_target() -> None:
 
 
 def test_gridstate_roundtrip_preserves_core_runtime_resources() -> None:
-    gridstate, _ = _world_with_agent(movement="mirror", objective="collect_exit")
+    gridstate, _ = _world_with_agent(movement="mirror", objectives=("collect", "exit"))
     gridstate.score = 7
 
     roundtripped = from_world(to_world(gridstate))
 
     assert roundtripped.movement == "mirror"
-    assert roundtripped.objective == "collect_exit"
+    assert roundtripped.objectives == ("collect", "exit")
     assert roundtripped.score == 7

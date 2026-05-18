@@ -1,18 +1,18 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.doorkey.components import Locked
-from grid_universe.plugins.doorkey.events import EntityUnlocked
-from grid_universe.plugins.objective.commands import publish_objective
+from grid_universe.plugins.objective.commands import (
+    register_objective_state,
+)
 from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveState
-from grid_universe.plugins.terminal.intents import WinIntent
 
 
 def evaluate_unlock_objective_system(world: World) -> None:
-    if not world.resources.get(UnlockObjectiveState).enabled:
+    state = world.resources.get(UnlockObjectiveState)
+    if not state.enabled:
+        state.satisfied = False
         return
-    unlocked = world.events.read(EntityUnlocked, "grid.objective_unlock.evaluate")
-    if (unlocked or not world.components(Locked)) and not world.components(Locked):
-        world.intents.emit(WinIntent())
+    state.satisfied = not world.components(Locked)
 
 
 def publish_state_system(world: World) -> None:
-    publish_objective(world, UnlockObjectiveState, "unlock")
+    register_objective_state(world, "unlock", UnlockObjectiveState)

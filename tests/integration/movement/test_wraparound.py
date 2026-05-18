@@ -65,7 +65,7 @@ def test_wraparound_respects_blocked_destination_and_pushes_from_edge() -> None:
 
 
 def test_wraparound_exit_and_hazard_terminal_behavior() -> None:
-    gridstate = grid(3, 3, movement="wraparound", objective="exit")
+    gridstate = grid(3, 3, movement="wraparound", objectives=("exit",))
     agent = create_agent()
     exit_tile = create_exit()
     gridstate.add((0, 1), agent)
@@ -75,7 +75,7 @@ def test_wraparound_exit_and_hazard_terminal_behavior() -> None:
 
     assert terminal_state(world).win
 
-    gridstate = grid(3, 3, movement="wraparound", objective="collect_exit")
+    gridstate = grid(3, 3, movement="wraparound", objectives=("collect", "exit"))
     agent = create_agent(health=1)
     hazard = create_hazard("lava", damage=0, lethal=True)
     gridstate.add((0, 1), agent)

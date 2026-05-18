@@ -14,7 +14,7 @@ from tests.integration.helpers import (
 
 
 def test_terminal_worlds_ignore_later_actions() -> None:
-    gridstate = grid(3, 1, objective="exit")
+    gridstate = grid(3, 1, objectives=("exit",))
     agent = create_agent()
     exit_tile = create_exit()
     gridstate.add((0, 0), agent)

@@ -24,7 +24,7 @@ def test_env_score_tile_playthrough_applies_current_tile_after_blocked_move(
         4,
         1,
         movement="cardinal",
-        objective="exit",
+        objectives=("exit",),
         turn_limit=10,
         step_cost=2,
     )

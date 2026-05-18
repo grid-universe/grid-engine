@@ -13,11 +13,15 @@ from grid_universe.plugins.movement_cardinal.systems import (
     continue_cardinal_moves_system,
     start_cardinal_moves_system,
 )
+from grid_universe.plugins.position.plugin import PositionPlugin
 
 
 @dataclass(frozen=True)
 class CardinalMovementPlugin(DeclarativePlugin):
-    dependencies: ClassVar[tuple[PluginType, ...]] = (MovementPlugin,)
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        MovementPlugin,
+        PositionPlugin,
+    )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (CardinalMoveState,)
 

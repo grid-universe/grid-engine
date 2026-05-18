@@ -17,10 +17,8 @@ from grid_universe.plugins.movement_windy.resources import WindyMoveState
 from grid_universe.plugins.movement_wraparound.resources import WraparoundMoveState
 from grid_universe.plugins.ai_patrol.resources import PatrolMoveState
 from grid_universe.plugins.damage.resources import DamageHitPairs, DamageMitigationPairs
+from grid_universe.plugins.objective.resources import Objectives
 from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
-from grid_universe.plugins.objective_collect_exit.resources import (
-    CollectExitObjectiveState,
-)
 from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
 from grid_universe.plugins.objective_push.resources import PushObjectiveState
 from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveState
@@ -78,9 +76,9 @@ def make_world(
     world.resources.add(PatrolMoveState())
     world.resources.add(DamageHitPairs())
     world.resources.add(DamageMitigationPairs())
+    world.resources.add(Objectives())
     world.resources.add(ExitObjectiveState())
     world.resources.add(CollectObjectiveState())
-    world.resources.add(CollectExitObjectiveState())
     world.resources.add(UnlockObjectiveState())
     world.resources.add(PushObjectiveState())
     world.resources.add(Clock())

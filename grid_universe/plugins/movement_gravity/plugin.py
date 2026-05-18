@@ -7,6 +7,7 @@ from grid_universe.core.plugin import (
     ResourceType,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
+from grid_universe.plugins.agent.plugin import AgentPlugin
 from grid_universe.plugins.blocking.plugin import BlockingPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.movement_gravity.resources import GravityMoveState
@@ -14,13 +15,16 @@ from grid_universe.plugins.movement_gravity.systems import (
     continue_gravity_moves_system,
     start_gravity_moves_system,
 )
+from grid_universe.plugins.position.plugin import PositionPlugin
 
 
 @dataclass(frozen=True)
 class GravityMovementPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
+        AgentPlugin,
         BlockingPlugin,
         MovementPlugin,
+        PositionPlugin,
     )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (GravityMoveState,)

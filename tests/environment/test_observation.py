@@ -51,7 +51,7 @@ def test_image_env_reset_and_step_observations_match_space() -> None:
         width=9,
         height=9,
         seed=7,
-        objective="collect_exit",
+        objectives=("collect", "exit"),
         render_resolution=72,
     )
 
@@ -81,7 +81,7 @@ def test_grid_env_reset_seed_overrides_initial_state_seed() -> None:
         width=9,
         height=9,
         observation_type="grid",
-        objective="collect_exit",
+        objectives=("collect", "exit"),
     )
 
     first, _ = env.reset(seed=1)
@@ -101,7 +101,7 @@ def test_env_uses_one_app_across_resets() -> None:
             3,
             1,
             movement="cardinal",
-            objective="exit",
+            objectives=("exit",),
             seed=seed,
         )
         gridstate.add((0, 0), create_agent())
@@ -121,7 +121,7 @@ def test_env_uses_one_app_across_resets() -> None:
 
 
 def test_grid_observation_can_snapshot_loaded_world() -> None:
-    gridstate = GridState(3, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(3, 1, movement="cardinal", objectives=("exit",))
     gridstate.add((0, 0), create_agent())
     gridstate.add((2, 0), create_exit())
     env = GridUniverseEnv(
@@ -151,7 +151,7 @@ def test_env_steps_world_in_place() -> None:
 
 
 def test_grid_step_observations_are_snapshots() -> None:
-    gridstate = GridState(3, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(3, 1, movement="cardinal", objectives=("exit",))
     gridstate.add((0, 0), create_agent())
     gridstate.add((2, 0), create_exit())
     env = GridUniverseEnv(
@@ -180,7 +180,7 @@ def test_grid_env_does_not_expose_observation_info() -> None:
 
 
 def test_env_initial_state_fn_must_return_world() -> None:
-    gridstate = GridState(3, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(3, 1, movement="cardinal", objectives=("exit",))
 
     with pytest.raises(TypeError, match="must return World"):
         GridUniverseEnv(initial_state_fn=lambda seed=0: gridstate)

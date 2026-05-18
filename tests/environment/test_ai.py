@@ -23,7 +23,7 @@ def _ai_level(seed: int = 3) -> World:
         7,
         5,
         movement="cardinal",
-        objective="exit",
+        objectives=("exit",),
         seed=seed,
         turn_limit=10,
         step_cost=0,

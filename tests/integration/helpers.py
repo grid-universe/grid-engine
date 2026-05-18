@@ -5,7 +5,7 @@ from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.gridstate.convert import to_world
 from grid_universe.gridstate.entity import BaseEntity
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.gridstate.gridstate import GridState, ObjectiveNames
 from grid_universe.plugins.damage.components import Health
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.position.components import Position
@@ -20,7 +20,7 @@ def grid(
     height: int = 5,
     *,
     movement: str = "cardinal",
-    objective: str = "exit",
+    objectives: ObjectiveNames = ("exit",),
     step_cost: int = 0,
     turn_limit: int | None = None,
 ) -> GridState:
@@ -28,7 +28,7 @@ def grid(
         width,
         height,
         movement=movement,
-        objective=objective,
+        objectives=objectives,
         step_cost=step_cost,
         turn_limit=turn_limit,
     )

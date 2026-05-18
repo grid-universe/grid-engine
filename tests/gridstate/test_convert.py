@@ -23,7 +23,7 @@ from grid_universe.plugins.effect.components import TimeLimit
 
 
 def test_to_world_allocates_missing_grid_entity_ids() -> None:
-    gridstate = GridState(2, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(2, 1, movement="cardinal", objectives=("exit",))
     agent = Entity(agent=Agent())
     gridstate.add((0, 0), agent)
 
@@ -35,7 +35,7 @@ def test_to_world_allocates_missing_grid_entity_ids() -> None:
 
 
 def test_to_world_preserves_explicit_grid_entity_ids() -> None:
-    gridstate = GridState(2, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(2, 1, movement="cardinal", objectives=("exit",))
     explicit = Entity(entity_id=7, agent=Agent())
     automatic = Entity()
     gridstate.add((0, 0), explicit)
@@ -50,7 +50,7 @@ def test_to_world_preserves_explicit_grid_entity_ids() -> None:
 
 
 def test_to_world_rejects_duplicate_explicit_grid_entity_ids() -> None:
-    gridstate = GridState(2, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(2, 1, movement="cardinal", objectives=("exit",))
     gridstate.add((0, 0), Entity(entity_id=3))
     gridstate.add((1, 0), Entity(entity_id=3))
 
@@ -59,7 +59,7 @@ def test_to_world_rejects_duplicate_explicit_grid_entity_ids() -> None:
 
 
 def test_to_world_rejects_same_grid_entity_placed_twice() -> None:
-    gridstate = GridState(2, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(2, 1, movement="cardinal", objectives=("exit",))
     entity = Entity()
     gridstate.add((0, 0), entity)
     gridstate.add((1, 0), entity)
@@ -69,7 +69,7 @@ def test_to_world_rejects_same_grid_entity_placed_twice() -> None:
 
 
 def test_to_world_allocates_nested_inventory_entities() -> None:
-    gridstate = GridState(1, 1, movement="cardinal", objective="exit")
+    gridstate = GridState(1, 1, movement="cardinal", objectives=("exit",))
     item = Entity(collectible=Collectible())
     holder = Entity(inventory=Inventory(set()), inventory_list=[item])
     gridstate.add((0, 0), holder)
@@ -87,7 +87,7 @@ def test_world_roundtrip_preserves_nested_entities_and_references() -> None:
         7,
         5,
         movement="cardinal",
-        objective="collect_exit",
+        objectives=("collect", "exit"),
         seed=123,
         step_cost=7,
         turn_limit=20,
@@ -117,7 +117,7 @@ def test_world_roundtrip_preserves_nested_entities_and_references() -> None:
     assert roundtripped.width == gridstate.width
     assert roundtripped.height == gridstate.height
     assert roundtripped.movement == gridstate.movement
-    assert roundtripped.objective == gridstate.objective
+    assert roundtripped.objectives == gridstate.objectives
     assert roundtripped.seed == gridstate.seed
     assert roundtripped.step_cost == gridstate.step_cost
     assert roundtripped.turn_limit == gridstate.turn_limit

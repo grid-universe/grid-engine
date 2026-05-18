@@ -20,7 +20,7 @@ from tests.integration.helpers import (
 
 
 def test_pickup_collects_generic_item_into_inventory() -> None:
-    gridstate = grid(3, 3, objective="collect_exit")
+    gridstate = grid(3, 3, objectives=("collect", "exit"))
     agent = create_agent()
     item = Entity(collectible=Collectible(), inventory_item=InventoryItem())
     gridstate.add((1, 1), agent)
@@ -33,7 +33,7 @@ def test_pickup_collects_generic_item_into_inventory() -> None:
 
 
 def test_pickup_rewardable_item_adds_score_and_inventory() -> None:
-    gridstate = grid(3, 3, objective="collect_exit")
+    gridstate = grid(3, 3, objectives=("collect", "exit"))
     agent = create_agent()
     coin = create_coin(reward=10)
     gridstate.add((1, 1), agent)
@@ -47,7 +47,7 @@ def test_pickup_rewardable_item_adds_score_and_inventory() -> None:
 
 
 def test_pickup_collects_multiple_inventory_items_once() -> None:
-    gridstate = grid(3, 3, objective="collect_exit")
+    gridstate = grid(3, 3, objectives=("collect", "exit"))
     agent = create_agent()
     item = Entity(collectible=Collectible(), inventory_item=InventoryItem())
     coin = create_coin(reward=10)

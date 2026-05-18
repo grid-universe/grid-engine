@@ -1,35 +1,32 @@
 from __future__ import annotations
 from collections.abc import Iterable
 import random
-from typing import cast
 
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv, ImageObservation
-from grid_universe.gridstate.convert import set_objective
-from grid_universe.gridstate.gridstate import ObjectiveName
+from grid_universe.gridstate.convert import set_objectives
+from grid_universe.gridstate.gridstate import ObjectiveNames
 from grid_universe.plugins.observation_grid.resources import GridObservation
 from grid_universe.plugins.terminal.resources import TerminalState
 from grid_universe.examples import maze
 
 
 TURN_LIMIT = 20
-OBJECTIVE_NAMES: frozenset[str] = frozenset(
-    {"collect", "collect_exit", "exit", "push", "unlock"}
-)
+OBJECTIVE_NAMES: frozenset[str] = frozenset({"collect", "exit", "push", "unlock"})
 
 
-CipherObjectivePair = tuple[str, str]
+CipherObjectivePair = tuple[str, ObjectiveNames]
 
 
 def _sample_cipher_pair(
     rng: random.Random,
     pairs: Iterable[CipherObjectivePair],
 ) -> CipherObjectivePair:
-    """Sample a valid (cipher, objective_name) pair.
+    """Sample a valid (cipher, objective_names) pair.
 
     Args:
         rng: Random source.
-        pairs: Iterable of (cipher, objective_name) pairs. Each objective name must
+        pairs: Iterable of (cipher, objective_names) pairs. Each objective name must
             be one of the built-in objective plugin names.
 
     Returns:
@@ -39,11 +36,15 @@ def _sample_cipher_pair(
         ValueError: If no valid pairs are provided.
     """
     items: list[CipherObjectivePair] = [
-        (c, o) for c, o in pairs if c and o in OBJECTIVE_NAMES
+        (c, objectives)
+        for c, objectives in pairs
+        if c
+        and objectives
+        and all(objective in OBJECTIVE_NAMES for objective in objectives)
     ]
     if not items:
         raise ValueError(
-            "cipher_objective_pairs must contain at least one valid (cipher, objective_name) pair"
+            "cipher_objective_pairs must contain at least one valid (cipher, objectives) pair"
         )
     return rng.choice(items)
 
@@ -57,20 +58,20 @@ def to_cipher_level(
 
     Args:
         base_state: Source world (e.g. from ``maze.generate``).
-        cipher_text_pairs: Iterable of (cipher_text, objective_name) pairs (required).
+        cipher_text_pairs: Iterable of (cipher_text, objective_names) pairs (required).
             At least one valid pair (objective registered) must be present.
         seed: Optional seed for deterministic sampling of the pair.
 
     Returns:
-        World: New world with updated ``objective`` and ``message``.
+        World: New world with updated ``objectives`` and ``message``.
 
     Raises:
         ValueError: If no valid pairs are supplied.
     """
     rng = random.Random(seed)
-    cipher, obj_name = _sample_cipher_pair(rng, cipher_text_pairs)
+    cipher, objectives = _sample_cipher_pair(rng, cipher_text_pairs)
     world = base_state.clone()
-    set_objective(world, cast(ObjectiveName, obj_name))
+    set_objectives(world, objectives)
     world.resources.get(TerminalState).message = cipher
     return world
 
@@ -88,7 +89,7 @@ def generate(
         width: Grid width.
         height: Grid height.
         num_required_items: Number of required cores in the base maze.
-        cipher_objective_pairs: Iterable of (cipher, objective_name) pairs; required.
+        cipher_objective_pairs: Iterable of (cipher, objective_names) pairs; required.
         seed: Deterministic seed for maze + cipher sampling.
 
     Returns:
@@ -121,9 +122,9 @@ def redact_objective(
     obs: ImageObservation | GridObservation,
 ) -> ImageObservation | GridObservation:
     if isinstance(obs, GridObservation):
-        obs.world["objective"] = "<REDACTED>"
+        obs.world["objectives"] = "<REDACTED>"
     else:
-        obs["info"]["world"]["objective"] = "<REDACTED>"
+        obs["info"]["world"]["objectives"] = "<REDACTED>"
     return obs
 
 

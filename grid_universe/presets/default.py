@@ -27,9 +27,6 @@ from grid_universe.plugins.observation_grid.plugin import ObservationGridPlugin
 from grid_universe.plugins.observation_image.plugin import ObservationImagePlugin
 from grid_universe.plugins.observation_info.plugin import ObservationInfoPlugin
 from grid_universe.plugins.objective_collect.plugin import CollectObjectivePlugin
-from grid_universe.plugins.objective_collect_exit.plugin import (
-    CollectExitObjectivePlugin,
-)
 from grid_universe.plugins.objective_exit.plugin import ExitObjectivePlugin
 from grid_universe.plugins.objective_push.plugin import PushObjectivePlugin
 from grid_universe.plugins.objective_unlock.plugin import UnlockObjectivePlugin
@@ -51,7 +48,8 @@ MovementName = Literal[
     "windy",
     "gravity",
 ]
-ObjectiveName = Literal["exit", "collect", "collect_exit", "unlock", "push"]
+ObjectiveName = Literal["exit", "collect", "unlock", "push"]
+ObjectiveNames = tuple[ObjectiveName, ...]
 ObservationName = Literal["none", "grid", "image"]
 
 MOVEMENT_PLUGINS = {
@@ -66,7 +64,6 @@ MOVEMENT_PLUGINS = {
 OBJECTIVE_PLUGINS = {
     "exit": ExitObjectivePlugin,
     "collect": CollectObjectivePlugin,
-    "collect_exit": CollectExitObjectivePlugin,
     "unlock": UnlockObjectivePlugin,
     "push": PushObjectivePlugin,
 }
@@ -76,11 +73,10 @@ def add_default_plugins(
     app: App,
     *,
     movement: MovementName = "cardinal",
-    objective: ObjectiveName = "exit",
+    objectives: ObjectiveNames = ("exit",),
     observation: ObservationName = "none",
 ) -> None:
     movement_plugin = MOVEMENT_PLUGINS[movement]
-    objective_plugin = OBJECTIVE_PLUGINS[objective]
 
     app.add_plugin(AgentPlugin())
     app.add_plugin(PositionPlugin())
@@ -102,7 +98,8 @@ def add_default_plugins(
     app.add_plugin(SpeedBoostPlugin())
     app.add_plugin(PhasingPlugin())
     app.add_plugin(ImmunityPlugin())
-    app.add_plugin(objective_plugin())
+    for objective in objectives:
+        app.add_plugin(OBJECTIVE_PLUGINS[objective]())
     app.add_plugin(TerminalPlugin())
     app.add_plugin(ClockPlugin())
     app.add_plugin(LifecyclePlugin())
@@ -129,12 +126,12 @@ def add_observation_plugins(
 @lru_cache(maxsize=None)
 def default_app(
     movement: MovementName = "cardinal",
-    objective: ObjectiveName = "exit",
+    objectives: ObjectiveNames = ("exit",),
     observation: ObservationName = "none",
 ) -> App:
     app = App()
     add_default_plugins(
-        app, movement=movement, objective=objective, observation=observation
+        app, movement=movement, objectives=objectives, observation=observation
     )
     app.finalize()
     return app
@@ -145,9 +142,11 @@ def default_app_for_world(
     *,
     observation: ObservationName = "none",
 ) -> App:
-    from grid_universe.gridstate.convert import objective_name
+    from grid_universe.gridstate.convert import objective_names
 
     movement = world.resources.get(ActiveMovementRule).name
     if movement not in MOVEMENT_PLUGINS:
         raise ValueError(f"Unsupported movement rule: {movement}")
-    return default_app(cast(MovementName, movement), objective_name(world), observation)
+    return default_app(
+        cast(MovementName, movement), objective_names(world), observation
+    )

@@ -3,7 +3,6 @@ from grid_universe.plugins.objective_push.resources import PushObjectiveState
 from grid_universe.plugins.objective_push.systems import evaluate_push_objective_system
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.push.components import Pushable
-from grid_universe.plugins.terminal.intents import WinIntent
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -15,7 +14,7 @@ def test_push_objective_emits_win_when_all_pushables_are_on_goals() -> None:
 
     evaluate_push_objective_system(world)
 
-    assert world.intents.get(WinIntent) == [WinIntent()]
+    assert world.resources.get(PushObjectiveState).satisfied
 
 
 def test_push_objective_waits_for_pushables_off_goals() -> None:
@@ -26,7 +25,7 @@ def test_push_objective_waits_for_pushables_off_goals() -> None:
 
     evaluate_push_objective_system(world)
 
-    assert world.intents.get(WinIntent) == []
+    assert not world.resources.get(PushObjectiveState).satisfied
 
 
 def test_push_objective_waits_for_pushables_without_position() -> None:
@@ -37,4 +36,4 @@ def test_push_objective_waits_for_pushables_without_position() -> None:
 
     evaluate_push_objective_system(world)
 
-    assert world.intents.get(WinIntent) == []
+    assert not world.resources.get(PushObjectiveState).satisfied

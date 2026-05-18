@@ -79,7 +79,7 @@ def test_unlock_action_uses_one_key_per_door() -> None:
 
 
 def test_unlock_objective_wins_when_any_door_is_unlocked() -> None:
-    gridstate = grid(3, 1, objective="unlock")
+    gridstate = grid(3, 1, objectives=("unlock",))
     agent = create_agent()
     key = create_key("red")
     door = create_door("red")
