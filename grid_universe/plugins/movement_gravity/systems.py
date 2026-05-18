@@ -8,7 +8,6 @@ from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
     MoveBudget,
-    ActiveMovementRule,
 )
 from grid_universe.plugins.movement_gravity.resources import (
     GravityMove,
@@ -25,8 +24,6 @@ def start_gravity_moves_system(world: World) -> None:
 
     context = world.resources.get(AgentAction)
     if not isinstance(context.action, MoveAction):
-        return
-    if world.resources.get(ActiveMovementRule).name != "gravity":
         return
     current = world.get(context.agent_id, Position)
     budget = world.resources.get(MoveBudget).count

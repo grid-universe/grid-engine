@@ -2,7 +2,9 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
-from grid_universe.plugins.metadata.commands import add_tag
+from grid_universe.plugins.metadata.commands import (
+    add_tag,
+)
 from grid_universe.plugins.movement.intents import BlockMoveIntent, MoveIntent
 from grid_universe.plugins.movement.resources import ActiveMovementRule
 from grid_universe.plugins.position.components import Position

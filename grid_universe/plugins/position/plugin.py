@@ -7,13 +7,15 @@ from grid_universe.core.schedule import Schedule
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.position.systems import (
     apply_position_intents_system,
+    initialize_position_system,
     prepare_position_system,
     publish_state_system,
     snapshot_position_system,
 )
 from grid_universe.plugins.position.resources import (
-    PositionHistory,
     PositionIndex,
+    PositionMotion,
+    PositionSnapshot,
 )
 
 
@@ -23,7 +25,13 @@ class PositionPlugin(Plugin):
 
     def build(self, app: App) -> None:
         app.init_resource(PositionIndex)
-        app.init_resource(PositionHistory)
+        app.init_resource(PositionSnapshot)
+        app.init_resource(PositionMotion)
+        app.add_system(
+            "grid.position.init",
+            initialize_position_system,
+            Schedule.INIT,
+        )
         app.add_system(
             "grid.position.prepare",
             prepare_position_system,

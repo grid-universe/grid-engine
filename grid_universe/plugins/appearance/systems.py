@@ -1,6 +1,8 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.appearance.components import Appearance, DirectionIndicator
-from grid_universe.plugins.metadata.commands import publish_entity_state
+from grid_universe.plugins.metadata.commands import (
+    publish_entity_state,
+)
 from grid_universe.plugins.movement.events import MoveSucceeded
 
 

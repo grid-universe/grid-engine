@@ -5,7 +5,6 @@ from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
     MoveBudget,
-    ActiveMovementRule,
 )
 from grid_universe.plugins.movement_wraparound.resources import (
     WraparoundMove,
@@ -29,8 +28,6 @@ def start_wraparound_moves_system(world: World) -> None:
 
     context = world.resources.get(AgentAction)
     if not isinstance(context.action, MoveAction):
-        return
-    if world.resources.get(ActiveMovementRule).name != "wraparound":
         return
     current = world.get(context.agent_id, Position)
     budget = world.resources.get(MoveBudget).count

@@ -5,7 +5,9 @@ from grid_universe.plugins.inventory.intents import (
     RemoveInventoryItemIntent,
 )
 from grid_universe.plugins.metadata.components import EntityRefs
-from grid_universe.plugins.metadata.commands import publish_entity_state
+from grid_universe.plugins.metadata.commands import (
+    publish_entity_state,
+)
 from grid_universe.plugins.pickup.events import ItemCollected
 
 

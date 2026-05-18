@@ -1,3 +1,4 @@
+from grid_universe.core.app import App
 from grid_universe.env import Action, to_plugin_action
 from grid_universe.examples.gameplay_levels import build_level_basic_movement
 from grid_universe.plugins.agent.components import Agent
@@ -6,12 +7,19 @@ from grid_universe.plugins.metadata.commands import publish_entity_state
 from grid_universe.plugins.metadata.components import EntityRef, EntityRefs
 from grid_universe.plugins.observation_info.resources import ObservationInfo
 from grid_universe.plugins.observation_info.systems import build_observation_info_system
-from grid_universe.presets.default import default_app
+from grid_universe.presets.default import add_default_plugins
+
+
+def _environment_app() -> App:
+    app = App()
+    add_default_plugins(app, observation="image")
+    app.finalize()
+    return app
 
 
 def test_build_observation_info_system_snapshots_published_state() -> None:
     world = build_level_basic_movement()
-    default_app().reset(world)
+    _environment_app().reset(world)
     agent_id = next(iter(world.components(Agent)))
     world.resources.add(ObservationInfo())
 
@@ -29,7 +37,7 @@ def test_build_observation_info_system_snapshots_published_state() -> None:
 
 def test_build_observation_info_system_expands_entity_refs() -> None:
     world = build_level_basic_movement()
-    default_app().reset(world)
+    _environment_app().reset(world)
     agent_id = next(iter(world.components(Agent)))
     item_id = world.create_entity()
     effect_id = world.create_entity()
@@ -59,7 +67,7 @@ def test_build_observation_info_system_expands_entity_refs() -> None:
 
 def test_build_observation_info_system_breaks_reference_cycles() -> None:
     world = build_level_basic_movement()
-    default_app().reset(world)
+    _environment_app().reset(world)
     first_id = world.create_entity()
     second_id = world.create_entity()
     publish_entity_state(world, first_id, "next", EntityRef(second_id))
@@ -78,12 +86,13 @@ def test_build_observation_info_system_breaks_reference_cycles() -> None:
 def test_build_observation_info_system_reflects_runtime_changes() -> None:
     world = build_level_basic_movement()
     agent_id = next(iter(world.components(Agent)))
-    default_app().reset(world)
+    app = _environment_app()
+    app.reset(world)
 
     world.resources.set(
         AgentAction, AgentAction(to_plugin_action(Action.RIGHT), agent_id)
     )
-    default_app().step(world)
+    app.step(world)
     world.resources.add(ObservationInfo())
 
     build_observation_info_system(world)

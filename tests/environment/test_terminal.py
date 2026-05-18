@@ -14,7 +14,7 @@ from tests.environment.helpers import (
     env_agent_health,
     env_agent_position,
     env_from_gridstate,
-    env_info_world,
+    observed_world,
 )
 
 
@@ -43,7 +43,9 @@ def test_env_loss_playthrough_stays_terminal_after_later_actions(
     assert truncated
     assert env_agent_position(env) == Position(1, 0)
     assert env_agent_health(env).current == 0
-    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+    assert {
+        key: observed_world(env, obs)[key] for key in ("score", "phase", "turn")
+    } == {
         "score": 0,
         "phase": "lose",
         "turn": 1,
@@ -56,7 +58,9 @@ def test_env_loss_playthrough_stays_terminal_after_later_actions(
     assert not terminated
     assert truncated
     assert env_agent_position(env) == Position(1, 0)
-    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+    assert {
+        key: observed_world(env, obs)[key] for key in ("score", "phase", "turn")
+    } == {
         "score": 0,
         "phase": "lose",
         "turn": 1,

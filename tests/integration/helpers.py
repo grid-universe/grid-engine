@@ -12,7 +12,7 @@ from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.score.resources import Score
 from grid_universe.plugins.status.components import Status
 from grid_universe.plugins.terminal.resources import TerminalState
-from grid_universe.presets.default import default_app
+from grid_universe.presets.default import default_app_for_world
 
 
 def grid(
@@ -42,7 +42,7 @@ def entity_id(entity: BaseEntity) -> EntityID:
 
 def world_from(gridstate: GridState) -> World:
     world = to_world(gridstate)
-    default_app().reset(world)
+    default_app_for_world(world).reset(world)
     return world
 
 
@@ -62,7 +62,7 @@ def step_world(
         raise ValueError("World contains no agent")
 
     world.resources.set(AgentAction, AgentAction(to_plugin_action(action), agent_id))
-    default_app().step(world)
+    default_app_for_world(world).step(world)
     return world
 
 

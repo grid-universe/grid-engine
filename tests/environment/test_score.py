@@ -12,7 +12,7 @@ from tests.environment.helpers import (
     assert_env_observation,
     env_agent_position,
     env_from_gridstate,
-    env_info_world,
+    observed_world,
 )
 
 
@@ -47,7 +47,9 @@ def test_env_score_tile_playthrough_applies_current_tile_after_blocked_move(
     assert not terminated
     assert not truncated
     assert env_agent_position(env) == Position(1, 0)
-    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+    assert {
+        key: observed_world(env, obs)[key] for key in ("score", "phase", "turn")
+    } == {
         "score": 3,
         "phase": "ongoing",
         "turn": 1,
@@ -60,7 +62,9 @@ def test_env_score_tile_playthrough_applies_current_tile_after_blocked_move(
     assert not terminated
     assert not truncated
     assert env_agent_position(env) == Position(1, 0)
-    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+    assert {
+        key: observed_world(env, obs)[key] for key in ("score", "phase", "turn")
+    } == {
         "score": 6,
         "phase": "ongoing",
         "turn": 2,

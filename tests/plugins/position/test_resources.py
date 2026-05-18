@@ -1,8 +1,10 @@
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.resources import (
     GridConfig,
-    PositionHistory,
+    PositionDelta,
+    PositionMotion,
     PositionIndex,
+    PositionSnapshot,
 )
 
 
@@ -22,24 +24,42 @@ def test_position_index_resource_defaults_to_independent_indexes() -> None:
     assert second.index == {}
 
 
-def test_position_history_defaults_to_independent_state() -> None:
-    first = PositionHistory()
-    second = PositionHistory()
+def test_position_snapshot_defaults_to_independent_state() -> None:
+    first = PositionSnapshot()
+    second = PositionSnapshot()
 
     first.previous[1] = Position(0, 0)
-    first.traversed[Position(1, 0)] = {1}
 
     assert first.previous == {1: Position(0, 0)}
-    assert first.traversed == {Position(1, 0): {1}}
     assert second.previous == {}
-    assert second.traversed == {}
 
 
-def test_position_history_stores_plain_data() -> None:
-    history = PositionHistory(
+def test_position_snapshot_stores_plain_data() -> None:
+    snapshot = PositionSnapshot(
         previous={1: Position(0, 0)},
-        traversed={Position(1, 0): {1}},
     )
 
-    assert history.previous == {1: Position(0, 0)}
-    assert history.traversed == {Position(1, 0): {1}}
+    assert snapshot.previous == {1: Position(0, 0)}
+
+
+def test_position_motion_defaults_to_independent_state() -> None:
+    first = PositionMotion()
+    second = PositionMotion()
+    delta = PositionDelta(1, Position(0, 0), Position(1, 0), (Position(1, 0),))
+
+    first.deltas.append(delta)
+    first.by_entity[1] = delta
+    first.by_position[Position(1, 0)] = {1}
+    first.by_from_position[Position(0, 0)] = {1}
+    first.by_to_position[Position(1, 0)] = {1}
+
+    assert first.deltas == [delta]
+    assert first.by_entity == {1: delta}
+    assert first.by_position == {Position(1, 0): {1}}
+    assert first.by_from_position == {Position(0, 0): {1}}
+    assert first.by_to_position == {Position(1, 0): {1}}
+    assert second.deltas == []
+    assert second.by_entity == {}
+    assert second.by_position == {}
+    assert second.by_from_position == {}
+    assert second.by_to_position == {}

@@ -15,9 +15,8 @@ from grid_universe.plugins.effect_immunity.components import Immunity
 from grid_universe.plugins.effect_immunity.systems import mitigate_immune_damage_system
 from grid_universe.plugins.overlap.systems import detect_overlap_system
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.resources import PositionHistory
 from grid_universe.plugins.status.components import Status
-from tests.plugins.helpers import add_entity, make_world
+from tests.plugins.helpers import add_entity, make_world, record_position_delta
 
 
 def _prepare(world: World) -> None:
@@ -106,10 +105,8 @@ def test_apply_damage_intents_system_detects_position_swaps_between_target_and_d
     world = make_world()
     target_id = add_entity(world, Position(1, 0), Health(10, 10))
     damager_id = add_entity(world, Position(0, 0), Damage(4))
-    world.resources.get(PositionHistory).previous = {
-        target_id: Position(0, 0),
-        damager_id: Position(1, 0),
-    }
+    record_position_delta(world, target_id, Position(0, 0), Position(1, 0))
+    record_position_delta(world, damager_id, Position(1, 0), Position(0, 0))
     _prepare(world)
 
     _resolve_damage(world)

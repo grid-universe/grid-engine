@@ -10,25 +10,25 @@ from grid_universe.examples import gameplay_levels
 from tests.environment.helpers import (
     assert_env_observation,
     env_agent_position,
-    env_info_world,
+    observed_world,
 )
 
 
-GAMEPLAY_LEVEL_BUILDERS = (
-    gameplay_levels.build_level_basic_movement,
-    gameplay_levels.build_level_maze_turns,
-    gameplay_levels.build_level_optional_coin,
-    gameplay_levels.build_level_required_one,
-    gameplay_levels.build_level_required_two,
-    gameplay_levels.build_level_key_door,
-    gameplay_levels.build_level_hazard_detour,
-    gameplay_levels.build_level_portal_shortcut,
-    gameplay_levels.build_level_pushable_box,
-    gameplay_levels.build_level_enemy_patrol,
-    gameplay_levels.build_level_power_shield,
-    gameplay_levels.build_level_power_ghost,
-    gameplay_levels.build_level_power_boots,
-    gameplay_levels.build_level_capstone,
+GAMEPLAY_LEVELS = (
+    (gameplay_levels.build_level_basic_movement, "exit"),
+    (gameplay_levels.build_level_maze_turns, "exit"),
+    (gameplay_levels.build_level_optional_coin, "exit"),
+    (gameplay_levels.build_level_required_one, "collect_exit"),
+    (gameplay_levels.build_level_required_two, "collect_exit"),
+    (gameplay_levels.build_level_key_door, "exit"),
+    (gameplay_levels.build_level_hazard_detour, "exit"),
+    (gameplay_levels.build_level_portal_shortcut, "exit"),
+    (gameplay_levels.build_level_pushable_box, "exit"),
+    (gameplay_levels.build_level_enemy_patrol, "exit"),
+    (gameplay_levels.build_level_power_shield, "exit"),
+    (gameplay_levels.build_level_power_ghost, "exit"),
+    (gameplay_levels.build_level_power_boots, "exit"),
+    (gameplay_levels.build_level_capstone, "exit"),
 )
 
 MIXED_PLAYTHROUGH_ACTIONS = (
@@ -44,21 +44,26 @@ MIXED_PLAYTHROUGH_ACTIONS = (
 
 @pytest.mark.parametrize("observation_type", ["grid", "image"])
 @pytest.mark.parametrize(
-    ("level_index", "build_level"),
-    tuple(enumerate(GAMEPLAY_LEVEL_BUILDERS)),
+    ("level_index", "build_level", "objective"),
+    tuple(
+        (index, build_level, objective)
+        for index, (build_level, objective) in enumerate(GAMEPLAY_LEVELS)
+    ),
     ids=[
         build_level.__name__.removeprefix("build_level_")
-        for build_level in GAMEPLAY_LEVEL_BUILDERS
+        for build_level, _objective in GAMEPLAY_LEVELS
     ],
 )
 def test_env_gameplay_level_suite_accepts_mixed_action_playthroughs(
     observation_type: str,
     level_index: int,
     build_level: Callable[..., World],
+    objective: str,
 ) -> None:
     env = GridUniverseEnv(
         initial_state_fn=build_level,
         observation_type=observation_type,
+        objective=objective,
         render_resolution=72,
     )
     obs, _ = env.reset(seed=1000 + level_index)
@@ -71,7 +76,7 @@ def test_env_gameplay_level_suite_accepts_mixed_action_playthroughs(
         obs, _, terminated, truncated, _ = env.step(action)
 
         assert_env_observation(env, obs, observation_type)
-        assert env_info_world(env)["phase"] in {"ongoing", "win", "lose"}
+        assert observed_world(env, obs)["phase"] in {"ongoing", "win", "lose"}
         assert env_agent_position(env) is not None
         if terminated or truncated:
             break

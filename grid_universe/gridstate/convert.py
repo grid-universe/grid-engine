@@ -27,8 +27,9 @@ from grid_universe.plugins.position.components import Position as PositionComp
 from grid_universe.plugins.position.queries import build_position_index
 from grid_universe.plugins.position.resources import GridConfig
 from grid_universe.plugins.position.resources import (
-    PositionHistory,
     PositionIndex,
+    PositionMotion,
+    PositionSnapshot,
 )
 from grid_universe.plugins.score.resources import Score, StepCost
 from grid_universe.plugins.status.components import Status
@@ -85,8 +86,10 @@ def set_objective(world: World, objective: ObjectiveName) -> None:
 def _prepare_position_resources(world: World) -> None:
     if not world.resources.has(PositionIndex):
         world.resources.add(PositionIndex())
-    if not world.resources.has(PositionHistory):
-        world.resources.add(PositionHistory())
+    if not world.resources.has(PositionSnapshot):
+        world.resources.add(PositionSnapshot())
+    if not world.resources.has(PositionMotion):
+        world.resources.add(PositionMotion())
     world.resources.get(PositionIndex).index = build_position_index(
         world.components(PositionComp)
     )

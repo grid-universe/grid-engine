@@ -7,10 +7,8 @@ from grid_universe.gridstate.factories import (
     create_coin,
     create_exit,
 )
-from grid_universe.plugins.position.components import Position
 
 from tests.integration.helpers import (
-    entity_id,
     grid,
     position_of,
     step_agent,
@@ -34,8 +32,12 @@ def test_push_moves_single_box_and_blocks_box_chains() -> None:
     assert position_of(world, first_box) == (2, 1)
     assert position_of(world, second_box) == (3, 1)
 
-    world.remove_component(entity_id(second_box), Position)
-    world = step_agent(world, agent, Action.RIGHT)
+    gridstate = grid(5, 3)
+    agent = create_agent()
+    first_box = create_box()
+    gridstate.add((1, 1), agent)
+    gridstate.add((2, 1), first_box)
+    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (2, 1)
     assert position_of(world, first_box) == (3, 1)

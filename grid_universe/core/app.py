@@ -11,7 +11,13 @@ from grid_universe.core.plugin import (
     PluginType,
     plugin_dependencies,
 )
-from grid_universe.core.schedule import Schedule, ScheduleError, Scheduler, SystemFn
+from grid_universe.core.schedule import (
+    Schedule,
+    ScheduleError,
+    Scheduler,
+    SystemFn,
+    SystemSpec,
+)
 from grid_universe.core.world import World
 
 T = TypeVar("T")
@@ -37,6 +43,7 @@ class App:
         self._resource_factories: dict[type[object], ResourceFactory] = {}
         self._resource_configurators: list[ResourceConfigurator] = []
         self._repeat_conditions: dict[Schedule, dict[str, RepeatCondition]] = {}
+        self._systems_by_schedule: dict[Schedule, tuple[SystemSpec, ...]] = {}
         self._finalized = False
 
     def add_plugin(self, plugin: Plugin) -> None:
@@ -121,6 +128,9 @@ class App:
         if self._finalized:
             return
         self.scheduler.finalize()
+        self._systems_by_schedule = {
+            schedule: self.scheduler.systems(schedule) for schedule in Schedule
+        }
         self._finalized = True
 
     def reset(self, world: World) -> None:
@@ -149,7 +159,7 @@ class App:
         self._run_step_schedule(Schedule.FINALIZE, world)
 
     def _run_step_schedule(self, schedule: Schedule, world: World) -> bool:
-        for spec in self.scheduler.systems(schedule):
+        for spec in self._systems_by_schedule[schedule]:
             spec.fn(world)
             if world.intents.drain(StopStepIntent):
                 world.intents.clear()

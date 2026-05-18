@@ -4,9 +4,8 @@ from grid_universe.plugins.overlap.systems import detect_overlap_system
 from grid_universe.plugins.portal.components import Portal
 from grid_universe.plugins.portal.systems import teleport_overlapping_entities_system
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.resources import PositionHistory
 from grid_universe.plugins.position.systems import apply_position_intents_system
-from tests.plugins.helpers import add_entity, make_world
+from tests.plugins.helpers import add_entity, make_world, record_position_delta
 
 
 def test_teleport_overlapping_entities_system_teleports_body_entity_entering_portal_once() -> (
@@ -18,11 +17,7 @@ def test_teleport_overlapping_entities_system_teleports_body_entity_entering_por
     portal_b = add_entity(world, Position(3, 0))
     world.add_component(portal_a, Portal(pair_entity=portal_b))
     world.add_component(portal_b, Portal(pair_entity=portal_a))
-    world.resources.get(PositionHistory).previous = {
-        entity_id: Position(0, 0),
-        portal_a: Position(1, 0),
-        portal_b: Position(3, 0),
-    }
+    record_position_delta(world, entity_id, Position(0, 0), Position(1, 0))
 
     detect_overlap_system(world)
     teleport_overlapping_entities_system(world)
@@ -40,11 +35,6 @@ def test_teleport_overlapping_entities_system_does_not_teleport_entity_already_s
     portal_b = add_entity(world, Position(3, 0))
     world.add_component(portal_a, Portal(pair_entity=portal_b))
     world.add_component(portal_b, Portal(pair_entity=portal_a))
-    world.resources.get(PositionHistory).previous = {
-        entity_id: Position(1, 0),
-        portal_a: Position(1, 0),
-        portal_b: Position(3, 0),
-    }
 
     detect_overlap_system(world)
     teleport_overlapping_entities_system(world)
@@ -62,7 +52,7 @@ def test_teleport_overlapping_entities_system_does_not_teleport_when_pair_positi
     add_entity(world, Position(3, 0), Blocking())
     world.add_component(portal_a, Portal(pair_entity=portal_b))
     world.add_component(portal_b, Portal(pair_entity=portal_a))
-    world.resources.get(PositionHistory).previous = {entity_id: Position(0, 0)}
+    record_position_delta(world, entity_id, Position(0, 0), Position(1, 0))
 
     detect_overlap_system(world)
     teleport_overlapping_entities_system(world)
@@ -73,11 +63,8 @@ def test_teleport_overlapping_entities_system_does_not_teleport_when_pair_positi
 def test_teleport_overlapping_entities_system_ignores_missing_pair_position() -> None:
     world = make_world(width=5, height=1)
     entity_id = add_entity(world, Position(1, 0), Body())
-    portal_id = add_entity(world, Position(1, 0), Portal(pair_entity=999))
-    world.resources.get(PositionHistory).previous = {
-        entity_id: Position(0, 0),
-        portal_id: Position(1, 0),
-    }
+    add_entity(world, Position(1, 0), Portal(pair_entity=999))
+    record_position_delta(world, entity_id, Position(0, 0), Position(1, 0))
 
     detect_overlap_system(world)
     teleport_overlapping_entities_system(world)
@@ -95,12 +82,8 @@ def test_teleport_overlapping_entities_system_blocks_swapping_occupied_portals()
     second_portal = add_entity(world, Position(3, 0), Portal(pair_entity=3))
     world.set_component(first_portal, Portal, Portal(pair_entity=second_portal))
     world.set_component(second_portal, Portal, Portal(pair_entity=first_portal))
-    world.resources.get(PositionHistory).previous = {
-        first_entity: Position(0, 0),
-        second_entity: Position(4, 0),
-        first_portal: Position(1, 0),
-        second_portal: Position(3, 0),
-    }
+    record_position_delta(world, first_entity, Position(0, 0), Position(1, 0))
+    record_position_delta(world, second_entity, Position(4, 0), Position(3, 0))
 
     detect_overlap_system(world)
     teleport_overlapping_entities_system(world)

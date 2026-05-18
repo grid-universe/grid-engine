@@ -1,6 +1,8 @@
 from functools import lru_cache
+from typing import Literal, cast
 
 from grid_universe.core.app import App
+from grid_universe.core.world import World
 from grid_universe.plugins.agent.plugin import AgentPlugin
 from grid_universe.plugins.ai_greedy_chase.plugin import GreedyChaseAIPlugin
 from grid_universe.plugins.ai_patrol.plugin import PatrolAIPlugin
@@ -39,9 +41,47 @@ from grid_universe.plugins.push.plugin import PushPlugin
 from grid_universe.plugins.score.plugin import ScorePlugin
 from grid_universe.plugins.status.plugin import StatusPlugin
 from grid_universe.plugins.terminal.plugin import TerminalPlugin
+from grid_universe.plugins.movement.resources import ActiveMovementRule
+
+MovementName = Literal[
+    "cardinal",
+    "wraparound",
+    "mirror",
+    "slippery",
+    "windy",
+    "gravity",
+]
+ObjectiveName = Literal["exit", "collect", "collect_exit", "unlock", "push"]
+ObservationName = Literal["none", "grid", "image"]
+
+MOVEMENT_PLUGINS = {
+    "cardinal": CardinalMovementPlugin,
+    "wraparound": WraparoundMovementPlugin,
+    "mirror": MirrorMovementPlugin,
+    "slippery": SlipperyMovementPlugin,
+    "windy": WindyMovementPlugin,
+    "gravity": GravityMovementPlugin,
+}
+
+OBJECTIVE_PLUGINS = {
+    "exit": ExitObjectivePlugin,
+    "collect": CollectObjectivePlugin,
+    "collect_exit": CollectExitObjectivePlugin,
+    "unlock": UnlockObjectivePlugin,
+    "push": PushObjectivePlugin,
+}
 
 
-def add_default_plugins(app: App) -> None:
+def add_default_plugins(
+    app: App,
+    *,
+    movement: MovementName = "cardinal",
+    objective: ObjectiveName = "exit",
+    observation: ObservationName = "none",
+) -> None:
+    movement_plugin = MOVEMENT_PLUGINS[movement]
+    objective_plugin = OBJECTIVE_PLUGINS[objective]
+
     app.add_plugin(AgentPlugin())
     app.add_plugin(PositionPlugin())
     app.add_plugin(MovementPlugin())
@@ -50,12 +90,7 @@ def add_default_plugins(app: App) -> None:
     app.add_plugin(PatrolAIPlugin())
     app.add_plugin(GreedyChaseAIPlugin())
     app.add_plugin(PathChaseAIPlugin())
-    app.add_plugin(CardinalMovementPlugin())
-    app.add_plugin(WraparoundMovementPlugin())
-    app.add_plugin(MirrorMovementPlugin())
-    app.add_plugin(SlipperyMovementPlugin())
-    app.add_plugin(WindyMovementPlugin())
-    app.add_plugin(GravityMovementPlugin())
+    app.add_plugin(movement_plugin())
     app.add_plugin(PushPlugin())
     app.add_plugin(PortalPlugin())
     app.add_plugin(PickupPlugin())
@@ -67,26 +102,52 @@ def add_default_plugins(app: App) -> None:
     app.add_plugin(SpeedBoostPlugin())
     app.add_plugin(PhasingPlugin())
     app.add_plugin(ImmunityPlugin())
-    app.add_plugin(ExitObjectivePlugin())
-    app.add_plugin(CollectObjectivePlugin())
-    app.add_plugin(CollectExitObjectivePlugin())
-    app.add_plugin(UnlockObjectivePlugin())
-    app.add_plugin(PushObjectivePlugin())
+    app.add_plugin(objective_plugin())
     app.add_plugin(TerminalPlugin())
     app.add_plugin(ClockPlugin())
     app.add_plugin(LifecyclePlugin())
+    add_observation_plugins(app, observation=observation)
 
 
-def add_environment_plugins(app: App) -> None:
-    add_default_plugins(app)
-    app.add_plugin(ObservationInfoPlugin())
-    app.add_plugin(ObservationGridPlugin())
-    app.add_plugin(ObservationImagePlugin())
+def add_observation_plugins(
+    app: App,
+    *,
+    observation: ObservationName,
+) -> None:
+    if observation == "none":
+        return
+    if observation == "grid":
+        app.add_plugin(ObservationGridPlugin())
+        return
+    if observation == "image":
+        app.add_plugin(ObservationInfoPlugin())
+        app.add_plugin(ObservationImagePlugin())
+        return
+    raise ValueError(f"Unsupported observation: {observation}")
 
 
-@lru_cache(maxsize=1)
-def default_app() -> App:
+@lru_cache(maxsize=None)
+def default_app(
+    movement: MovementName = "cardinal",
+    objective: ObjectiveName = "exit",
+    observation: ObservationName = "none",
+) -> App:
     app = App()
-    add_default_plugins(app)
+    add_default_plugins(
+        app, movement=movement, objective=objective, observation=observation
+    )
     app.finalize()
     return app
+
+
+def default_app_for_world(
+    world: World,
+    *,
+    observation: ObservationName = "none",
+) -> App:
+    from grid_universe.gridstate.convert import objective_name
+
+    movement = world.resources.get(ActiveMovementRule).name
+    if movement not in MOVEMENT_PLUGINS:
+        raise ValueError(f"Unsupported movement rule: {movement}")
+    return default_app(cast(MovementName, movement), objective_name(world), observation)

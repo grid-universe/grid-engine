@@ -2,7 +2,10 @@ from grid_universe.core.world import World
 from grid_universe.plugins.damage.intents import DamageIntent, MitigateDamageIntent
 from grid_universe.plugins.effect_immunity.components import GrantsImmunity, Immunity
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
+from grid_universe.plugins.metadata.commands import (
+    add_tag,
+    publish_entity_state,
+)
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.status.components import Status
 from grid_universe.plugins.status.effects import valid_effect

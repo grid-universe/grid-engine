@@ -2,6 +2,8 @@ import warnings
 
 import pytest
 
+from grid_universe.core.world import World
+from grid_universe.core.resources import ResourceError
 from grid_universe.env import Action
 from grid_universe.env import GridUniverseEnv
 from grid_universe.examples.gameplay_levels import build_level_basic_movement
@@ -41,6 +43,7 @@ def test_image_env_reset_and_step_observations_match_space() -> None:
         width=9,
         height=9,
         seed=7,
+        objective="collect_exit",
         render_resolution=72,
     )
 
@@ -70,6 +73,7 @@ def test_grid_env_reset_seed_overrides_initial_state_seed() -> None:
         width=9,
         height=9,
         observation_type="grid",
+        objective="collect_exit",
     )
 
     first, _ = env.reset(seed=1)
@@ -81,6 +85,31 @@ def test_grid_env_reset_seed_overrides_initial_state_seed() -> None:
     assert isinstance(third, GridObservation)
     assert _layout_signature(first) == _layout_signature(second)
     assert _layout_signature(first) != _layout_signature(third)
+
+
+def test_env_uses_one_app_across_resets() -> None:
+    def build_world(seed: int = 0) -> World:
+        gridstate = GridState(
+            3,
+            1,
+            movement="cardinal",
+            objective="exit",
+            seed=seed,
+        )
+        gridstate.add((0, 0), create_agent())
+        gridstate.add((2, 0), create_exit())
+        return to_world(gridstate)
+
+    env = GridUniverseEnv(
+        initial_state_fn=build_world,
+        observation_type="grid",
+        seed=0,
+    )
+    app = env._app
+
+    env.reset(seed=1)
+
+    assert env._app is app
 
 
 def test_grid_observation_can_snapshot_loaded_world() -> None:
@@ -99,6 +128,16 @@ def test_grid_observation_can_snapshot_loaded_world() -> None:
     assert obs.height == 1
     assert any(entity.get("agent") is True for entity in obs.grid[0][0])
     assert any(entity.get("appearance_name") == "exit" for entity in obs.grid[2][0])
+
+
+def test_grid_env_does_not_expose_observation_info() -> None:
+    env = GridUniverseEnv(
+        initial_state_fn=build_level_basic_movement,
+        observation_type="grid",
+    )
+
+    with pytest.raises(ResourceError, match="Missing resource: ObservationInfo"):
+        env.state_info()
 
 
 def test_env_initial_state_fn_must_return_world() -> None:

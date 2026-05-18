@@ -1,7 +1,9 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.clock.events import TurnLimitReached
 from grid_universe.plugins.clock.resources import Clock
-from grid_universe.plugins.metadata.commands import publish_world_state
+from grid_universe.plugins.metadata.commands import (
+    publish_world_state,
+)
 
 
 def advance_clock_system(world: World) -> None:

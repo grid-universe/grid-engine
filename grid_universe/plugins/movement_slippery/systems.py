@@ -5,7 +5,6 @@ from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
     MoveBudget,
-    ActiveMovementRule,
 )
 from grid_universe.plugins.movement_slippery.resources import (
     SlipperyMove,
@@ -22,8 +21,6 @@ def start_slippery_moves_system(world: World) -> None:
 
     context = world.resources.get(AgentAction)
     if not isinstance(context.action, MoveAction):
-        return
-    if world.resources.get(ActiveMovementRule).name != "slippery":
         return
     if world.resources.get(MoveBudget).count <= 0:
         return

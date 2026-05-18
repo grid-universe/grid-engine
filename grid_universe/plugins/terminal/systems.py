@@ -4,7 +4,9 @@ from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.clock.events import TurnLimitReached
 from grid_universe.plugins.damage.components import Dead
 from grid_universe.plugins.damage.events import EntityDied
-from grid_universe.plugins.metadata.commands import publish_world_state
+from grid_universe.plugins.metadata.commands import (
+    publish_world_state,
+)
 from grid_universe.plugins.terminal.intents import LoseIntent, WinIntent
 from grid_universe.plugins.terminal.resources import TerminalState
 

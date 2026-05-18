@@ -1,7 +1,9 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
 from grid_universe.plugins.metadata.components import EntityRefs
-from grid_universe.plugins.metadata.commands import publish_entity_state
+from grid_universe.plugins.metadata.commands import (
+    publish_entity_state,
+)
 from grid_universe.plugins.status.components import Status, TimeLimit, UsageLimit
 from grid_universe.plugins.status.effects import valid_effect
 from grid_universe.plugins.status.intents import (

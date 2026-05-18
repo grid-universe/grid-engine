@@ -18,9 +18,9 @@ from tests.environment.helpers import (
     assert_env_observation,
     env_agent_position,
     env_from_gridstate,
-    env_info_agent,
-    env_info_world,
     env_world,
+    observed_agent,
+    observed_world,
 )
 
 
@@ -46,12 +46,14 @@ def test_env_collect_objective_playthrough_wins_on_required_pickup(
     assert reward == 6.0
     assert terminated
     assert not truncated
-    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+    assert {
+        key: observed_world(env, obs)[key] for key in ("score", "phase", "turn")
+    } == {
         "score": 6,
         "phase": "win",
         "turn": 1,
     }
-    assert env_info_agent(env)["inventory"] == (
+    assert observed_agent(env, obs)["inventory"] == (
         {
             "id": 2,
             "item_type": "core",
@@ -84,7 +86,9 @@ def test_env_unlock_objective_playthrough_wins_after_key_use(
     assert reward == 0.0
     assert not terminated
     assert not truncated
-    assert [item["item_type"] for item in env_info_agent(env)["inventory"]] == ["key"]
+    assert [item["item_type"] for item in observed_agent(env, obs)["inventory"]] == [
+        "key"
+    ]
 
     obs, reward, terminated, truncated, _ = env.step(Action.USE_KEY)
 
@@ -93,8 +97,10 @@ def test_env_unlock_objective_playthrough_wins_after_key_use(
     assert terminated
     assert not truncated
     assert env_world(env).components(Locked) == {}
-    assert env_info_agent(env)["inventory"] == ()
-    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+    assert observed_agent(env, obs)["inventory"] == ()
+    assert {
+        key: observed_world(env, obs)[key] for key in ("score", "phase", "turn")
+    } == {
         "score": 0,
         "phase": "win",
         "turn": 2,
@@ -127,7 +133,9 @@ def test_env_push_objective_playthrough_wins_after_box_reaches_goal(
     assert env_agent_position(env) == Position(1, 0)
     box_id = next(iter(env_world(env).components(Pushable)))
     assert env_world(env).get(box_id, Position) == Position(2, 0)
-    assert {key: env_info_world(env)[key] for key in ("score", "phase", "turn")} == {
+    assert {
+        key: observed_world(env, obs)[key] for key in ("score", "phase", "turn")
+    } == {
         "score": 0,
         "phase": "win",
         "turn": 1,

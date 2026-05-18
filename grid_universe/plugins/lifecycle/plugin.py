@@ -23,5 +23,7 @@ class LifecyclePlugin(Plugin):
             before={"grid.lifecycle.remove"},
         )
         app.add_system(
-            "grid.lifecycle.remove", remove_entities_system, Schedule.CLEANUP
+            "grid.lifecycle.remove",
+            remove_entities_system,
+            Schedule.CLEANUP,
         )

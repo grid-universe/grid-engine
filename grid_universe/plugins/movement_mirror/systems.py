@@ -9,7 +9,6 @@ from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
     MoveBudget,
-    ActiveMovementRule,
 )
 from grid_universe.plugins.movement_mirror.resources import MirrorMove, MirrorMoveState
 from grid_universe.plugins.position.components import Position
@@ -33,8 +32,6 @@ def start_mirror_moves_system(world: World) -> None:
 
     context = world.resources.get(AgentAction)
     if not isinstance(context.action, MoveAction):
-        return
-    if world.resources.get(ActiveMovementRule).name != "mirror":
         return
     current = world.get(context.agent_id, Position)
     budget = world.resources.get(MoveBudget).count

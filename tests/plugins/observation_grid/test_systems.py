@@ -1,5 +1,6 @@
 from grid_universe.core.world import World
 from grid_universe.examples.gameplay_levels import build_level_basic_movement
+from grid_universe.core.app import App
 from grid_universe.plugins.metadata.commands import (
     publish_entity_state,
     publish_world_state,
@@ -10,12 +11,19 @@ from grid_universe.plugins.observation_grid.resources import GridObservation
 from grid_universe.plugins.observation_grid.systems import build_grid_observation_system
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.resources import GridConfig
-from grid_universe.presets.default import default_app
+from grid_universe.presets.default import add_default_plugins
+
+
+def _environment_app() -> App:
+    app = App()
+    add_default_plugins(app, observation="grid")
+    app.finalize()
+    return app
 
 
 def test_build_grid_observation_system_writes_grid_observation() -> None:
     world = build_level_basic_movement()
-    default_app().reset(world)
+    _environment_app().reset(world)
     world.resources.add(GridObservation())
 
     build_grid_observation_system(world)

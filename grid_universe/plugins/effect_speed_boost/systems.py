@@ -5,7 +5,10 @@ from grid_universe.plugins.effect_speed_boost.components import (
     SpeedBoost,
 )
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
+from grid_universe.plugins.metadata.commands import (
+    add_tag,
+    publish_entity_state,
+)
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.movement.intents import OverrideMoveBudgetIntent
 from grid_universe.plugins.pickup.events import ItemCollected

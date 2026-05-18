@@ -27,9 +27,9 @@ from tests.environment.helpers import (
     assert_env_observation,
     env_agent_health,
     env_agent_position,
-    env_info_agent,
-    env_info_world,
     env_world,
+    observed_agent,
+    observed_world,
 )
 
 EXPECTED_INFO_WORLD_KEYS = {
@@ -87,19 +87,20 @@ def _assert_observation_info_contract(
     obs: object,
     observation_type: str,
 ) -> None:
-    info = env.state_info()
-    assert EXPECTED_INFO_WORLD_KEYS <= info["world"].keys()
-    assert EXPECTED_INFO_AGENT_KEYS <= info["agent"].keys()
-
     if observation_type == "image":
+        info = env.state_info()
+        assert EXPECTED_INFO_WORLD_KEYS <= info["world"].keys()
+        assert EXPECTED_INFO_AGENT_KEYS <= info["agent"].keys()
         assert isinstance(obs, dict)
         assert obs["info"] == info
         return
 
     assert isinstance(obs, GridObservation)
-    assert obs.world == info["world"]
+    assert EXPECTED_INFO_WORLD_KEYS <= obs.world.keys()
     agent_position = env_agent_position(env)
-    assert info["agent"] in obs.grid[agent_position.x][agent_position.y]
+    agent_info = observed_agent(env, obs)
+    assert EXPECTED_INFO_AGENT_KEYS <= agent_info.keys()
+    assert agent_info in obs.grid[agent_position.x][agent_position.y]
 
 
 @pytest.mark.parametrize("observation_type", ["grid", "image"])
@@ -107,6 +108,7 @@ def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> N
     env = GridUniverseEnv(
         initial_state_fn=_combined_plugin_level,
         observation_type=observation_type,
+        objective="collect_exit",
         render_resolution=80,
     )
 
@@ -124,7 +126,7 @@ def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> N
     assert reward == 5.0
     assert not terminated
     assert not truncated
-    agent_info = env_info_agent(env)
+    agent_info = observed_agent(env, obs)
     assert {item["item_type"] for item in agent_info["inventory"]} == {
         "coin",
         "core",
@@ -135,9 +137,9 @@ def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> N
         "SPEEDBOOST",
     }
 
-    env.step(Action.USE_KEY)
+    obs, _, _, _, _ = env.step(Action.USE_KEY)
 
-    agent_info = env_info_agent(env)
+    agent_info = observed_agent(env, obs)
     assert {item["item_type"] for item in agent_info["inventory"]} == {
         "coin",
         "core",
@@ -148,11 +150,11 @@ def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> N
     }
     assert env_world(env).components(Locked) == {}
 
-    env.step(Action.RIGHT)
+    obs, _, _, _, _ = env.step(Action.RIGHT)
 
     assert env_agent_position(env) == Position(2, 1)
     assert env_agent_health(env).current == 5
-    assert env_info_agent(env)["effects"] == ()
+    assert observed_agent(env, obs)["effects"] == ()
 
     env.step(Action.RIGHT)
 
@@ -166,7 +168,7 @@ def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> N
     assert terminated
     assert not truncated
     assert env_agent_position(env) == Position(6, 1)
-    assert env_info_world(env)["phase"] == "win"
+    assert observed_world(env, obs)["phase"] == "win"
     if isinstance(obs, GridObservation):
         assert obs.world["phase"] == "win"
         assert any(entity.get("agent") is True for entity in obs.grid[6][1])

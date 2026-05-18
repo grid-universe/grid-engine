@@ -4,7 +4,10 @@ from grid_universe.plugins.damage.components import Damage, Dead, Health, Lethal
 from grid_universe.plugins.damage.events import EntityDied
 from grid_universe.plugins.damage.intents import DamageIntent, MitigateDamageIntent
 from grid_universe.plugins.damage.resources import DamageHitPairs, DamageMitigationPairs
-from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
+from grid_universe.plugins.metadata.commands import (
+    add_tag,
+    publish_entity_state,
+)
 from grid_universe.plugins.overlap.events import EntityContacted
 
 

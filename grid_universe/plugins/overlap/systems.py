@@ -5,8 +5,9 @@ from grid_universe.core.world import World
 from grid_universe.plugins.overlap.events import EntityContacted, EntityOverlapped
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.resources import (
-    PositionHistory,
+    PositionDelta,
     PositionIndex,
+    PositionMotion,
 )
 
 EntityPair = tuple[EntityID, EntityID]
@@ -14,77 +15,69 @@ EntityPair = tuple[EntityID, EntityID]
 
 def detect_overlap_system(world: World) -> None:
     contact_pairs: set[EntityPair] = set()
+    index = world.resources.get(PositionIndex).index
 
-    for entity_ids in world.resources.get(PositionIndex).index.values():
+    for entity_ids in index.values():
         for first_id, second_id in combinations(sorted(entity_ids), 2):
             pair = _pair(first_id, second_id)
             contact_pairs.add(pair)
             world.events.emit(EntityOverlapped(first_id, second_id))
             world.events.emit(EntityContacted(first_id, second_id))
 
-    history = world.resources.get(PositionHistory)
-    for first_id, first_position in world.components(Position).items():
-        first_previous = history.previous.get(first_id)
-        if first_previous is None:
-            continue
-        for second_id, second_position in world.components(Position).items():
-            if second_id <= first_id:
+    motion = world.resources.get(PositionMotion)
+    positions = world.components(Position)
+    for delta in motion.deltas:
+        for other_id in _candidate_ids(delta, motion, index):
+            if other_id == delta.entity_id:
                 continue
-            second_previous = history.previous.get(second_id)
-            if second_previous is None:
-                continue
-            if not _paths_contact(
-                first_id,
-                first_position,
-                first_previous,
-                second_id,
-                second_position,
-                second_previous,
-                history.traversed,
-            ):
-                continue
-            pair = _pair(first_id, second_id)
+            pair = _pair(delta.entity_id, other_id)
             if pair not in contact_pairs:
+                other_delta = motion.by_entity.get(other_id)
+                if other_delta is None:
+                    other_position = positions.get(other_id)
+                    if other_position not in delta.path:
+                        continue
+                elif not _paths_contact(delta, other_delta):
+                    continue
                 contact_pairs.add(pair)
-                world.events.emit(EntityContacted(first_id, second_id))
+                world.events.emit(EntityContacted(*pair))
 
 
 def _pair(first_id: EntityID, second_id: EntityID) -> EntityPair:
     return (first_id, second_id) if first_id < second_id else (second_id, first_id)
 
 
-def _paths_contact(
-    first_id: EntityID,
-    first_position: Position,
-    first_previous: Position,
-    second_id: EntityID,
-    second_position: Position,
-    second_previous: Position,
-    traversed: dict[Position, set[EntityID]],
-) -> bool:
-    first_trail = _trail(first_id, traversed)
-    second_trail = _trail(second_id, traversed)
-    swap = first_previous == second_position and first_position == second_previous
+def _candidate_ids(
+    delta: PositionDelta,
+    motion: PositionMotion,
+    index: dict[Position, list[EntityID]],
+) -> set[EntityID]:
+    candidate_ids: set[EntityID] = set()
+    for position in delta.path:
+        candidate_ids.update(index.get(position, ()))
+        candidate_ids.update(motion.by_position.get(position, ()))
+    candidate_ids.update(motion.by_from_position.get(delta.to_position, ()))
+    candidate_ids.update(motion.by_to_position.get(delta.from_position, ()))
+    return candidate_ids
+
+
+def _paths_contact(first: PositionDelta, second: PositionDelta) -> bool:
+    first_trail = set(first.path)
+    second_trail = set(second.path)
+    swap = (
+        first.from_position == second.to_position
+        and first.to_position == second.from_position
+    )
     trails_intersect = bool(first_trail & second_trail)
     pure_vacated_origin = (
-        first_position == second_previous
+        first.to_position == second.from_position
         and not swap
-        and first_previous not in second_trail
-        and second_position not in first_trail
+        and first.from_position not in second_trail
+        and second.to_position not in first_trail
     )
     if pure_vacated_origin and not trails_intersect:
         return False
-    endpoint_cross = first_position == second_previous and (
-        first_previous in second_trail or second_previous in first_trail
+    endpoint_cross = first.to_position == second.from_position and (
+        first.from_position in second_trail or second.from_position in first_trail
     )
     return swap or trails_intersect or endpoint_cross
-
-
-def _trail(
-    entity_id: EntityID, traversed: dict[Position, set[EntityID]]
-) -> set[Position]:
-    return {
-        position
-        for position, entity_ids in traversed.items()
-        if entity_id in entity_ids
-    }

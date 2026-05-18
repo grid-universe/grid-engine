@@ -40,7 +40,7 @@ from gymnasium import spaces
 import numpy as np
 from collections.abc import Callable
 from enum import StrEnum, auto
-from typing import Any, TypedDict, cast
+from typing import Any, Literal, TypedDict, cast
 from numpy.typing import NDArray
 
 from PIL.Image import Image as PILImage
@@ -71,7 +71,13 @@ from grid_universe.plugins.observation_image import (
     ImageObservationConfig,
     RenderedImage,
 )
-from grid_universe.presets.default import add_environment_plugins
+from grid_universe.presets.default import (
+    MovementName,
+    ObjectiveName,
+    add_default_plugins,
+)
+
+EnvObservationName = Literal["grid", "image"]
 
 
 class Action(StrEnum):
@@ -176,7 +182,9 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         render_resolution: int = DEFAULT_RESOLUTION,
         render_image_map: ImageMap = DEFAULT_IMAGE_MAP,
         render_asset_root: str = DEFAULT_ASSET_ROOT,
-        observation_type: str = "image",
+        observation_type: EnvObservationName = "image",
+        movement: MovementName = "cardinal",
+        objective: ObjectiveName = "exit",
         **kwargs: Any,
     ):
         """Create a new environment instance.
@@ -197,7 +205,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
                 f"Unsupported render_mode '{render_mode}'. Expected one of {self.metadata['render_modes']}."
             )
 
-        self._observation_type = observation_type
+        self._observation_type: EnvObservationName = observation_type
 
         # Initial state factory and kwargs
         self._initial_state_fn = initial_state_fn
@@ -214,12 +222,7 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         self._render_image_map = render_image_map
         self._render_asset_root = render_asset_root
         self._render_mode = render_mode
-        self._app = App()
-        add_environment_plugins(self._app)
-        self._app.configure_resource(
-            ImageObservationConfig, self._configure_image_observation
-        )
-        self._app.finalize()
+        self._app = self._build_app(movement, objective)
 
         self.observation_space = self._build_observation_space()
 
@@ -309,7 +312,6 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
             Tuple[ImageObservation, float, bool, bool, dict]: ``(observation, reward, terminated, truncated, info)``.
         """
         assert self.state is not None and self.agent_id is not None
-
         prev_score = self.state.resources.get(Score).value
         self.state = self.state.clone()
         self.state.resources.set(
@@ -330,6 +332,8 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         """
         render_mode = mode or self._render_mode
         assert self.state is not None
+        if not self.state.resources.has(RenderedImage):
+            raise RuntimeError("render() requires image observation")
         rendered = self.state.resources.get(RenderedImage)
         image = rendered.image
         assert image is not None
@@ -393,6 +397,22 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         config.resolution = self._render_resolution
         config.image_map = self._render_image_map
         config.asset_root = self._render_asset_root
+
+    def _build_app(self, movement: MovementName, objective: ObjectiveName) -> App:
+        app = App()
+        add_default_plugins(
+            app,
+            movement=movement,
+            objective=objective,
+            observation=self._observation_type,
+        )
+        if self._observation_type == "image":
+            app.configure_resource(
+                ImageObservationConfig,
+                self._configure_image_observation,
+            )
+        app.finalize()
+        return app
 
     def close(self) -> None:
         """Release any renderer resources (no-op placeholder)."""

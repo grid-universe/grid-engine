@@ -1,6 +1,9 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
+from grid_universe.plugins.metadata.commands import (
+    add_tag,
+    publish_entity_state,
+)
 from grid_universe.plugins.pickup.actions import PickupAction
 from grid_universe.plugins.pickup.components import Collectible
 from grid_universe.plugins.pickup.events import ItemCollected

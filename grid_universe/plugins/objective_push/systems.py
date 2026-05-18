@@ -1,6 +1,8 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.plugins.metadata.commands import publish_world_state
+from grid_universe.plugins.metadata.commands import (
+    publish_world_state,
+)
 from grid_universe.plugins.objective_push.components import PushGoal
 from grid_universe.plugins.objective_push.resources import PushObjectiveState
 from grid_universe.plugins.position.components import Position

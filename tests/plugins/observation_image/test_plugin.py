@@ -8,6 +8,7 @@ from grid_universe.plugins.observation_image.resources import (
     ImageRenderCache,
     RenderedImage,
 )
+from grid_universe.plugins.position.resources import GridConfig
 
 
 def test_observation_image_plugin_registers_dependencies_and_resources() -> None:
@@ -17,6 +18,7 @@ def test_observation_image_plugin_registers_dependencies_and_resources() -> None
         ImageObservationConfig, lambda config: setattr(config, "enabled", False)
     )
     world = World()
+    world.resources.add(GridConfig(1, 1))
 
     app.finalize()
     app.reset(world)

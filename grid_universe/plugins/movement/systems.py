@@ -13,7 +13,9 @@ from grid_universe.plugins.movement.resources import (
     MoveBudget,
     MoveBypasses,
 )
-from grid_universe.plugins.metadata.commands import publish_world_state
+from grid_universe.plugins.metadata.commands import (
+    publish_world_state,
+)
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.intents import SetPositionIntent
 from grid_universe.plugins.position.queries import in_bounds

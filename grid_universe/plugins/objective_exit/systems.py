@@ -1,7 +1,9 @@
 from grid_universe.core.query import has_component_pair
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.metadata.commands import publish_world_state
+from grid_universe.plugins.metadata.commands import (
+    publish_world_state,
+)
 from grid_universe.plugins.objective_exit.components import Exit
 from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
 from grid_universe.plugins.overlap.events import EntityOverlapped

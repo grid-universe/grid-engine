@@ -96,10 +96,14 @@ def _capture_frames(
     actions: Sequence[Action],
     *,
     render_resolution: int,
+    movement: str = "cardinal",
+    objective: str = "exit",
 ) -> list[NDArray[np.uint8]]:
     env = GridUniverseEnv(
         initial_state_fn=build_level,
         observation_type="image",
+        movement=movement,
+        objective=objective,
         render_resolution=render_resolution,
     )
     obs, _ = env.reset()
@@ -165,6 +169,7 @@ def test_combined_plugin_playthrough_visual_regression(tmp_path: Path) -> None:
             Action.RIGHT,
         ],
         render_resolution=80,
+        objective="collect_exit",
     )
 
     _assert_frames_match("combined_plugin_playthrough", frames, tmp_path)
@@ -189,6 +194,7 @@ def test_slippery_movement_visual_regression(tmp_path: Path) -> None:
         _slippery_level,
         [Action.RIGHT],
         render_resolution=50,
+        movement="slippery",
     )
 
     _assert_frames_match("slippery_movement", frames, tmp_path)

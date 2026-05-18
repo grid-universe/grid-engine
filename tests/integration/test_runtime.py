@@ -18,7 +18,7 @@ from grid_universe.plugins.doorkey.components import Locked
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.terminal.resources import TerminalState
-from grid_universe.presets.default import default_app
+from grid_universe.presets.default import default_app_for_world
 from tests.integration.helpers import step_world
 
 
@@ -50,7 +50,7 @@ def _to_world_with_agent_id(
     agent: BaseEntity,
 ) -> tuple[World, int]:
     world = to_world(gridstate)
-    default_app().reset(world)
+    default_app_for_world(world).reset(world)
     return world, _entity_id(agent)
 
 

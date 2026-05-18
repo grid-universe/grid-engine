@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import cast
 
 import pytest
 
@@ -13,6 +14,7 @@ from grid_universe.gridstate.factories import (
 )
 from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.position.components import Position
+from grid_universe.presets.default import MovementName
 
 from tests.environment.helpers import assert_env_observation, env_agent_position
 
@@ -74,6 +76,7 @@ def test_env_movement_variant_playthroughs(
             walls=walls,
         ),
         observation_type=observation_type,
+        movement=cast(MovementName, movement),
         render_resolution=50,
     )
 
@@ -106,6 +109,7 @@ def test_env_windy_movement_playthrough_uses_deterministic_wind(
             height=4,
         ),
         observation_type=observation_type,
+        movement="windy",
         render_resolution=48,
     )
 

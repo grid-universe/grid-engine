@@ -28,8 +28,10 @@ from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.queries import build_position_index
 from grid_universe.plugins.position.resources import (
     GridConfig,
-    PositionHistory,
+    PositionDelta,
     PositionIndex,
+    PositionMotion,
+    PositionSnapshot,
 )
 from grid_universe.plugins.score.resources import Score, StepCost
 from grid_universe.plugins.status.resources import (
@@ -42,8 +44,10 @@ from grid_universe.plugins.terminal.resources import TerminalState
 def prepare_position_resources(world: World) -> None:
     if not world.resources.has(PositionIndex):
         world.resources.add(PositionIndex())
-    if not world.resources.has(PositionHistory):
-        world.resources.add(PositionHistory())
+    if not world.resources.has(PositionSnapshot):
+        world.resources.add(PositionSnapshot())
+    if not world.resources.has(PositionMotion):
+        world.resources.add(PositionMotion())
     world.resources.get(PositionIndex).index = build_position_index(
         world.components(Position)
     )
@@ -103,3 +107,18 @@ def add_entity(
         world.add_component(resolved_id, component)
     prepare_position_resources(world)
     return resolved_id
+
+
+def record_position_delta(
+    world: World,
+    entity_id: EntityID,
+    from_position: Position,
+    to_position: Position,
+) -> None:
+    motion = world.resources.get(PositionMotion)
+    delta = PositionDelta(entity_id, from_position, to_position, (to_position,))
+    motion.deltas.append(delta)
+    motion.by_entity[entity_id] = delta
+    motion.by_position.setdefault(to_position, set()).add(entity_id)
+    motion.by_from_position.setdefault(from_position, set()).add(entity_id)
+    motion.by_to_position.setdefault(to_position, set()).add(entity_id)

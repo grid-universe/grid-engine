@@ -17,8 +17,9 @@ from tests.environment.helpers import (
     assert_env_observation,
     assert_image_observation,
     env_agent_position,
-    env_info_agent,
     info_world,
+    observed_agent,
+    observed_world,
 )
 
 
@@ -62,19 +63,19 @@ def test_env_phasing_playthrough_observes_effect_and_win(
     assert_env_observation(env, obs, observation_type)
     assert not terminated
     assert not truncated
-    assert [effect["effect_type"] for effect in env_info_agent(env)["effects"]] == [
-        "PHASING"
-    ]
+    assert [
+        effect["effect_type"] for effect in observed_agent(env, obs)["effects"]
+    ] == ["PHASING"]
 
-    env.step(Action.RIGHT)
+    obs, _, _, _, _ = env.step(Action.RIGHT)
 
     assert env_agent_position(env) == Position(1, 0)
-    assert env_info_agent(env)["effects"] == ()
+    assert observed_agent(env, obs)["effects"] == ()
 
     obs, _, terminated, truncated, _ = env.step(Action.RIGHT)
 
     assert_env_observation(env, obs, observation_type)
     assert terminated
     assert not truncated
-    assert env.state_info()["world"]["phase"] == "win"
+    assert observed_world(env, obs)["phase"] == "win"
     assert env_agent_position(env) == Position(2, 0)

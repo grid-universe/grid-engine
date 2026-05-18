@@ -2,13 +2,15 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
-from grid_universe.plugins.metadata.commands import set_group
+from grid_universe.plugins.metadata.commands import (
+    set_group,
+)
 from grid_universe.plugins.overlap.components import Body
 from grid_universe.plugins.overlap.events import EntityOverlapped
 from grid_universe.plugins.portal.components import Portal
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.intents import SetPositionIntent
-from grid_universe.plugins.position.resources import PositionHistory
+from grid_universe.plugins.position.resources import PositionMotion
 
 
 def teleport_overlapping_entities_system(world: World) -> None:
@@ -31,8 +33,8 @@ def _teleport_pair_system(
     if entity_id in teleported or not world.has(entity_id, Body):
         return
     current = world.get(entity_id, Position)
-    history = world.resources.get(PositionHistory)
-    if current != portal_position or history.previous.get(entity_id) == current:
+    motion = world.resources.get(PositionMotion)
+    if current != portal_position or entity_id not in motion.by_entity:
         return
     pair_position = world.get(portal.pair_entity, Position)
     if pair_position is None:

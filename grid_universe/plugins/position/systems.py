@@ -1,7 +1,9 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.metadata.commands import publish_world_state
+from grid_universe.plugins.metadata.commands import (
+    publish_world_state,
+)
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.events import PositionChanged
 from grid_universe.plugins.position.intents import (
@@ -11,33 +13,36 @@ from grid_universe.plugins.position.intents import (
 from grid_universe.plugins.position.queries import build_position_index
 from grid_universe.plugins.position.resources import (
     GridConfig,
-    PositionHistory,
     PositionIndex,
+    PositionMotion,
+    PositionDelta,
+    PositionSnapshot,
 )
 
 
-def _ensure_position_resources(world: World) -> None:
+def rebuild_position_index_system(world: World) -> None:
     world.resources.get(PositionIndex).index = build_position_index(
         world.components(Position)
     )
 
 
+def initialize_position_system(world: World) -> None:
+    rebuild_position_index_system(world)
+    world.resources.get(PositionSnapshot).previous = dict(world.components(Position))
+    _clear_motion(world.resources.get(PositionMotion))
+
+
 def prepare_position_system(world: World) -> None:
-    _ensure_position_resources(world)
-    history = world.resources.get(PositionHistory)
-    history.previous = dict(world.components(Position))
-    history.traversed.clear()
+    world.resources.get(PositionSnapshot).previous = dict(world.components(Position))
+    _clear_motion(world.resources.get(PositionMotion))
 
 
 def snapshot_position_system(world: World) -> None:
-    history = world.resources.get(PositionHistory)
-    history.previous = dict(world.components(Position))
-    history.traversed.clear()
+    world.resources.get(PositionSnapshot).previous = dict(world.components(Position))
+    _clear_motion(world.resources.get(PositionMotion))
 
 
 def publish_state_system(world: World) -> None:
-    if not world.resources.has(GridConfig):
-        return
     grid = world.resources.get(GridConfig)
     publish_world_state(world, "width", grid.width)
     publish_world_state(world, "height", grid.height)
@@ -76,8 +81,9 @@ def _set_position(world: World, entity_id: EntityID, new_position: Position) -> 
     if old_position is None:
         return
     event = PositionChanged(entity_id, old_position, new_position)
-    history = world.resources.get(PositionHistory)
-    history.traversed.setdefault(new_position, set()).add(entity_id)
+    _record_motion(
+        world.resources.get(PositionMotion), entity_id, old_position, new_position
+    )
     world.events.emit(event)
 
 
@@ -91,3 +97,55 @@ def _remove_position(world: World, entity_id: EntityID) -> None:
         bucket.remove(entity_id)
         if not bucket:
             del index[old_position]
+
+
+def _clear_motion(motion: PositionMotion) -> None:
+    motion.deltas.clear()
+    motion.by_entity.clear()
+    motion.by_position.clear()
+    motion.by_from_position.clear()
+    motion.by_to_position.clear()
+
+
+def _record_motion(
+    motion: PositionMotion,
+    entity_id: EntityID,
+    old_position: Position,
+    new_position: Position,
+) -> None:
+    current = motion.by_entity.get(entity_id)
+    if current is None:
+        delta = PositionDelta(
+            entity_id=entity_id,
+            from_position=old_position,
+            to_position=new_position,
+            path=(new_position,),
+        )
+        motion.deltas.append(delta)
+        motion.by_from_position.setdefault(old_position, set()).add(entity_id)
+    else:
+        _discard_entity(motion.by_to_position, current.to_position, entity_id)
+        delta = PositionDelta(
+            entity_id=entity_id,
+            from_position=current.from_position,
+            to_position=new_position,
+            path=(*current.path, new_position),
+        )
+        motion.deltas[motion.deltas.index(current)] = delta
+
+    motion.by_entity[entity_id] = delta
+    motion.by_position.setdefault(new_position, set()).add(entity_id)
+    motion.by_to_position.setdefault(new_position, set()).add(entity_id)
+
+
+def _discard_entity(
+    index: dict[Position, set[EntityID]],
+    position: Position,
+    entity_id: EntityID,
+) -> None:
+    entity_ids = index.get(position)
+    if entity_ids is None:
+        return
+    entity_ids.discard(entity_id)
+    if not entity_ids:
+        del index[position]
