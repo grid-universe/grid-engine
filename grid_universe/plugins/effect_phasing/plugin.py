@@ -1,9 +1,8 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from grid_universe.core.app import App
-from grid_universe.core.plugin import Plugin, PluginType
-from grid_universe.core.schedule import Schedule
+from grid_universe.core.plugin import DeclarativePlugin, PluginType
+from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.blocking.plugin import BlockingPlugin
 from grid_universe.plugins.damage.plugin import DamagePlugin
 from grid_universe.plugins.effect_phasing.systems import (
@@ -20,7 +19,7 @@ from grid_universe.plugins.status.plugin import StatusPlugin
 
 
 @dataclass(frozen=True)
-class PhasingPlugin(Plugin):
+class PhasingPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         BlockingPlugin,
         DamagePlugin,
@@ -31,29 +30,30 @@ class PhasingPlugin(Plugin):
         StatusPlugin,
     )
 
-    def build(self, app: App) -> None:
-        app.add_system(
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
             "grid.effect.phasing.collect",
             collect_phasing_powerups_system,
             Schedule.ACTION,
             after={"grid.pickup.collect"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.effect.phasing.bypass_moves",
             phase_move_intents_system,
             Schedule.RESOLVE,
             before={"grid.movement.apply_bypasses"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.effect.phasing.mitigate_damage",
             phase_damage_intents_system,
             Schedule.RESOLVE,
             after={"grid.damage.collect_intents"},
             before={"grid.damage.collect_mitigations"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.effect.phasing.publish_metadata",
             publish_metadata_system,
             Schedule.FINALIZE,
             before={"grid.metadata.ready"},
-        )
+        ),
+    )

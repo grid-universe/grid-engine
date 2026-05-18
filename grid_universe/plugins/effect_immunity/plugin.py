@@ -1,9 +1,8 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from grid_universe.core.app import App
-from grid_universe.core.plugin import Plugin, PluginType
-from grid_universe.core.schedule import Schedule
+from grid_universe.core.plugin import DeclarativePlugin, PluginType
+from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.damage.plugin import DamagePlugin
 from grid_universe.plugins.effect_immunity.systems import (
     collect_immunity_powerups_system,
@@ -17,7 +16,7 @@ from grid_universe.plugins.status.plugin import StatusPlugin
 
 
 @dataclass(frozen=True)
-class ImmunityPlugin(Plugin):
+class ImmunityPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         DamagePlugin,
         LifecyclePlugin,
@@ -26,23 +25,24 @@ class ImmunityPlugin(Plugin):
         StatusPlugin,
     )
 
-    def build(self, app: App) -> None:
-        app.add_system(
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
             "grid.effect.immunity.collect",
             collect_immunity_powerups_system,
             Schedule.ACTION,
             after={"grid.pickup.collect"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.effect.immunity.mitigate_damage",
             mitigate_immune_damage_system,
             Schedule.RESOLVE,
             after={"grid.damage.collect_intents"},
             before={"grid.damage.collect_mitigations"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.effect.immunity.publish_metadata",
             publish_metadata_system,
             Schedule.FINALIZE,
             before={"grid.metadata.ready"},
-        )
+        ),
+    )

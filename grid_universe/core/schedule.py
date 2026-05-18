@@ -30,8 +30,12 @@ class SystemSpec:
     id: str
     fn: SystemFn
     schedule: Schedule
-    after: frozenset[str] = field(default_factory=frozenset)
-    before: frozenset[str] = field(default_factory=frozenset)
+    after: set[str] | frozenset[str] = field(default_factory=frozenset)
+    before: set[str] | frozenset[str] = field(default_factory=frozenset)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "after", frozenset(self.after))
+        object.__setattr__(self, "before", frozenset(self.before))
 
 
 class Scheduler:
@@ -58,8 +62,8 @@ class Scheduler:
             id=system_id,
             fn=fn,
             schedule=schedule,
-            after=frozenset(after or ()),
-            before=frozenset(before or ()),
+            after=after or frozenset(),
+            before=before or frozenset(),
         )
         self._ordered.pop(schedule, None)
 

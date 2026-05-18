@@ -1,9 +1,12 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from grid_universe.core.app import App
-from grid_universe.core.plugin import Plugin, PluginType
-from grid_universe.core.schedule import Schedule
+from grid_universe.core.plugin import (
+    DeclarativePlugin,
+    PluginType,
+    ResourceType,
+)
+from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.position.systems import (
     apply_position_intents_system,
@@ -20,49 +23,45 @@ from grid_universe.plugins.position.resources import (
 
 
 @dataclass(frozen=True)
-class PositionPlugin(Plugin):
+class PositionPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin,)
 
-    def build(self, app: App) -> None:
-        app.init_resource(PositionIndex)
-        app.init_resource(PositionSnapshot)
-        app.init_resource(PositionMotion)
-        app.add_system(
-            "grid.position.init",
-            initialize_position_system,
-            Schedule.INIT,
-        )
-        app.add_system(
-            "grid.position.prepare",
-            prepare_position_system,
-            Schedule.STEP_START,
-        )
-        app.add_system(
-            "grid.position.apply_action",
-            apply_position_intents_system,
-            Schedule.ACTION,
-        )
-        app.add_system(
+    resources: ClassVar[tuple[ResourceType, ...]] = (
+        PositionIndex,
+        PositionSnapshot,
+        PositionMotion,
+    )
+
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec("grid.position.init", initialize_position_system, Schedule.INIT),
+        SystemSpec(
+            "grid.position.prepare", prepare_position_system, Schedule.STEP_START
+        ),
+        SystemSpec(
+            "grid.position.apply_action", apply_position_intents_system, Schedule.ACTION
+        ),
+        SystemSpec(
             "grid.position.apply_resolve",
             apply_position_intents_system,
             Schedule.RESOLVE,
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.position.apply_reactions",
             apply_position_intents_system,
             Schedule.RESOLVE,
             after={"grid.position.apply_resolve"},
             before={"grid.position.snapshot"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.position.snapshot",
             snapshot_position_system,
             Schedule.RESOLVE,
             after={"grid.position.apply_reactions"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.position.publish_state",
             publish_state_system,
             Schedule.INIT,
             after={"grid.metadata.prepare_published_state"},
-        )
+        ),
+    )

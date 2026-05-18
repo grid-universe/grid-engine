@@ -1,7 +1,7 @@
 import pytest
 
 from grid_universe.core.app import App
-from grid_universe.core.schedule import Schedule, ScheduleError, Scheduler
+from grid_universe.core.schedule import Schedule, ScheduleError, Scheduler, SystemSpec
 from grid_universe.core.world import World
 
 
@@ -32,6 +32,19 @@ def test_scheduler_orders_system_dependencies() -> None:
     run_schedule(app, Schedule.ACTION)
 
     assert calls == ["first", "second", "third"]
+
+
+def test_system_spec_normalizes_ordering_edges() -> None:
+    spec = SystemSpec(
+        "system",
+        lambda world: None,
+        Schedule.ACTION,
+        after={"before_system"},
+        before={"after_system"},
+    )
+
+    assert spec.after == frozenset({"before_system"})
+    assert spec.before == frozenset({"after_system"})
 
 
 def test_scheduler_rejects_duplicate_system_ids_within_schedule() -> None:

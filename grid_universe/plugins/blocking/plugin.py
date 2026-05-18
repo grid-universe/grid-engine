@@ -1,9 +1,12 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from grid_universe.core.app import App
-from grid_universe.core.plugin import Plugin, PluginType
-from grid_universe.core.schedule import Schedule
+from grid_universe.core.plugin import (
+    DeclarativePlugin,
+    PluginType,
+    ResourceType,
+)
+from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.blocking.resources import OccupancyIndex
 from grid_universe.plugins.blocking.systems import (
     block_move_intents_system,
@@ -19,7 +22,7 @@ from grid_universe.plugins.position.plugin import PositionPlugin
 
 
 @dataclass(frozen=True)
-class BlockingPlugin(Plugin):
+class BlockingPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         MovementPlugin,
         LifecyclePlugin,
@@ -27,51 +30,46 @@ class BlockingPlugin(Plugin):
         PositionPlugin,
     )
 
-    def build(self, app: App) -> None:
-        app.init_resource(OccupancyIndex)
-        app.add_system(
+    resources: ClassVar[tuple[ResourceType, ...]] = (OccupancyIndex,)
+
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
             "grid.blocking.occupancy_init",
             rebuild_occupancy_index_system,
             Schedule.INIT,
             after={"grid.position.init"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.blocking.occupancy_action",
             sync_occupancy_index_system,
             Schedule.ACTION,
             after={"grid.position.apply_action"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.blocking.occupancy_resolve",
             sync_occupancy_index_system,
             Schedule.RESOLVE,
             before={"grid.movement.apply_bypasses"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.blocking.occupancy_reactions",
             sync_occupancy_index_system,
             Schedule.RESOLVE,
             after={"grid.position.apply_resolve"},
             before={"grid.overlap.detect"},
-        )
-        app.add_system(
+        ),
+        SystemSpec(
             "grid.blocking.block_move_intents",
             block_move_intents_system,
             Schedule.RESOLVE,
-            after={
-                "grid.blocking.occupancy_resolve",
-                "grid.movement.apply_bypasses",
-            },
+            after={"grid.blocking.occupancy_resolve", "grid.movement.apply_bypasses"},
             before={"grid.movement.apply_blocks"},
-        )
-        app.add_system(
-            "grid.blocking.remove",
-            remove_blocking_system,
-            Schedule.CLEANUP,
-        )
-        app.add_system(
+        ),
+        SystemSpec("grid.blocking.remove", remove_blocking_system, Schedule.CLEANUP),
+        SystemSpec(
             "grid.blocking.remove_entities",
             remove_occupancy_for_removed_entities_system,
             Schedule.CLEANUP,
             before={"grid.position.remove_entities"},
-        )
+        ),
+    )

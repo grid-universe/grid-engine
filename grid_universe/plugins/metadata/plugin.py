@@ -1,8 +1,11 @@
 from dataclasses import dataclass
+from typing import ClassVar
 
-from grid_universe.core.app import App
-from grid_universe.core.plugin import Plugin
-from grid_universe.core.schedule import Schedule
+from grid_universe.core.plugin import (
+    DeclarativePlugin,
+    ResourceType,
+)
+from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.metadata.resources import WorldPublishedState
 from grid_universe.plugins.metadata.systems import (
     metadata_ready_system,
@@ -11,16 +14,14 @@ from grid_universe.plugins.metadata.systems import (
 
 
 @dataclass(frozen=True)
-class MetadataPlugin(Plugin):
-    def build(self, app: App) -> None:
-        app.init_resource(WorldPublishedState)
-        app.add_system(
+class MetadataPlugin(DeclarativePlugin):
+    resources: ClassVar[tuple[ResourceType, ...]] = (WorldPublishedState,)
+
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
             "grid.metadata.prepare_published_state",
             prepare_published_state_system,
             Schedule.INIT,
-        )
-        app.add_system(
-            "grid.metadata.ready",
-            metadata_ready_system,
-            Schedule.FINALIZE,
-        )
+        ),
+        SystemSpec("grid.metadata.ready", metadata_ready_system, Schedule.FINALIZE),
+    )
