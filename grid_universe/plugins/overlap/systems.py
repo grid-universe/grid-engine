@@ -18,6 +18,8 @@ def detect_overlap_system(world: World) -> None:
     index = world.resources.get(PositionIndex).index
 
     for entity_ids in index.values():
+        if len(entity_ids) < 2:
+            continue
         for first_id, second_id in combinations(sorted(entity_ids), 2):
             pair = _pair(first_id, second_id)
             contact_pairs.add(pair)
