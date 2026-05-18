@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 from grid_universe.core.entity import EntityAllocator, EntityID
 from grid_universe.core.events import EventBus
@@ -68,15 +68,13 @@ class World:
         store = self._components.get(component_type)
         if store is None:
             return None
-        value = store.get(entity_id)
-        return cast(T | None, value)
+        return store.get(entity_id)
 
     def has(self, entity_id: EntityID, component_type: type[object]) -> bool:
         return entity_id in self.components(component_type)
 
     def components(self, component_type: type[T]) -> dict[EntityID, T]:
-        store = self._components.setdefault(component_type, {})
-        return cast(dict[EntityID, T], store)
+        return self._components.setdefault(component_type, {})
 
     def remove_entity(self, entity_id: EntityID) -> None:
         self.entities.discard(entity_id)
