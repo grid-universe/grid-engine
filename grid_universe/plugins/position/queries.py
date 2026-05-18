@@ -20,12 +20,19 @@ def entities_with_components_at(
     position: Position,
     *component_types: type[object],
 ) -> list[EntityID]:
+    entity_ids = world.resources.get(PositionIndex).index.get(position)
+    if not entity_ids:
+        return []
+    if len(component_types) == 1:
+        store = world.components(component_types[0])
+        return [entity_id for entity_id in entity_ids if entity_id in store]
+    if not component_types:
+        return list(entity_ids)
+    stores = [world.components(component_type) for component_type in component_types]
     return [
         entity_id
-        for entity_id in world.resources.get(PositionIndex).index.get(position, ())
-        if all(
-            world.has(entity_id, component_type) for component_type in component_types
-        )
+        for entity_id in entity_ids
+        if all(entity_id in store for store in stores)
     ]
 
 

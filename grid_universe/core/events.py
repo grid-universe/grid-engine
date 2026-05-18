@@ -16,11 +16,15 @@ class EventBus:
         return list(self._events.get(event_type, ()))
 
     def read(self, event_type: type[T], reader_id: ReaderID) -> list[T]:
-        events = self._events.get(event_type, ())
+        events = self._events.get(event_type)
+        if not events:
+            return []
         key = (reader_id, event_type)
         start = min(self._readers.get(key, 0), len(events))
         self._readers[key] = len(events)
-        return list(events[start:])
+        if start == len(events):
+            return []
+        return events[start:]
 
     def clear(self) -> None:
         self._events.clear()

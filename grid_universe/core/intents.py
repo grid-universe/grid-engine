@@ -20,7 +20,7 @@ class IntentBus:
         return list(self._intents.get(intent_type, ()))
 
     def drain(self, intent_type: type[T]) -> list[T]:
-        return list(self._intents.pop(intent_type, ()))
+        return self._intents.pop(intent_type, [])
 
     def clear(self) -> None:
         self._intents.clear()
