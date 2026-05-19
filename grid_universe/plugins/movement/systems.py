@@ -29,10 +29,6 @@ def reset_move_resources_system(world: World) -> None:
     world.resources.get(MoveBypasses).entity_ids.clear()
 
 
-def has_pending_moves(world: World) -> bool:
-    return bool(world.intents.get(MoveIntent))
-
-
 def apply_move_budget_overrides_system(world: World) -> None:
     budget = world.resources.get(MoveBudget)
     for intent in world.intents.drain(OverrideMoveBudgetIntent):

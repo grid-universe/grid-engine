@@ -11,13 +11,12 @@ from grid_universe.plugins.movement.resources import (
 from grid_universe.plugins.movement.systems import (
     apply_move_block_intents_system,
     apply_move_budget_overrides_system,
-    has_pending_moves,
     reset_move_resources_system,
     resolve_move_intents_system,
 )
 from grid_universe.plugins.blocking.systems import block_move_intents_system
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_intents_system
+from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -32,16 +31,6 @@ def test_reset_move_resources_system_resets_move_resources() -> None:
     assert world.resources.get(MoveBudget).count == 1
     assert world.resources.get(MoveBlocks).values == set()
     assert world.resources.get(MoveBypasses).entity_ids == set()
-
-
-def test_has_pending_moves_tracks_move_intents() -> None:
-    world = make_world()
-
-    assert not has_pending_moves(world)
-
-    world.intents.emit(MoveIntent(1, Position(1, 0)))
-
-    assert has_pending_moves(world)
 
 
 def test_apply_move_budget_overrides_system_uses_last_override() -> None:
@@ -61,7 +50,7 @@ def test_resolve_move_intents_moves_entities_and_emits_events() -> None:
     world.intents.emit(MoveIntent(entity_id, Position(2, 1)))
 
     resolve_move_intents_system(world)
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(2, 1)
     assert world.events.get(MoveSucceeded) == [
@@ -121,6 +110,6 @@ def test_resolve_move_intents_can_require_agent_component() -> None:
     world.add_component(entity_id, Agent())
     world.intents.emit(MoveIntent(entity_id, Position(1, 0), require_agent=True))
     resolve_move_intents_system(world)
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(1, 0)

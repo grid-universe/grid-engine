@@ -12,7 +12,6 @@ from grid_universe.core.plugin import (
 )
 from grid_universe.core.schedule import (
     Schedule,
-    ScheduleError,
     Scheduler,
     StopStep,
     SystemFn,
@@ -23,7 +22,14 @@ from grid_universe.core.world import World
 T = TypeVar("T")
 ResourceFactory = Callable[[], object]
 ResourceConfigurator = Callable[[World], None]
-RepeatCondition = Callable[[World], bool]
+
+_STEP_SCHEDULES = (
+    Schedule.STEP_START,
+    Schedule.ACTION,
+    Schedule.RESOLVE,
+    Schedule.STEP_END,
+    Schedule.CLEANUP,
+)
 
 
 @dataclass(frozen=True)
@@ -42,7 +48,6 @@ class App:
         self._building_plugins: list[PluginType] = []
         self._resource_factories: dict[type[object], ResourceFactory] = {}
         self._resource_configurators: list[ResourceConfigurator] = []
-        self._repeat_conditions: dict[Schedule, dict[str, RepeatCondition]] = {}
         self._systems_by_schedule: dict[Schedule, tuple[SystemSpec, ...]] = {}
         self._finalized = False
 
@@ -112,18 +117,6 @@ class App:
             before=before,
         )
 
-    def repeat_schedule_while(
-        self,
-        schedule: Schedule,
-        condition_id: str,
-        condition: RepeatCondition,
-    ) -> None:
-        self._ensure_not_finalized("add repeat conditions")
-        conditions = self._repeat_conditions.setdefault(schedule, {})
-        if condition_id in conditions:
-            raise ScheduleError(f"Duplicate repeat condition id: {condition_id}")
-        conditions[condition_id] = condition
-
     def finalize(self) -> None:
         if self._finalized:
             return
@@ -137,48 +130,31 @@ class App:
         self._ensure_finalized("reset world")
         world.clear_transient_state()
         self._ensure_resources(world)
-        self._run_step_schedule(Schedule.INIT, world)
+        self._run_schedule(Schedule.INIT, world)
         self._configure_resources(world)
         world.resources.set(_InitializedWorld, _InitializedWorld(id(self)))
-        self._run_step_schedule(Schedule.FINALIZE, world)
+        self._run_schedule(Schedule.FINALIZE, world)
 
     def step(self, world: World) -> None:
         self._ensure_finalized("step world")
         self._ensure_initialized(world)
         world.clear_transient_state()
 
-        should_continue = self._run_step_schedule(Schedule.STEP_START, world)
-        if should_continue:
-            should_continue = self._run_step_schedule(Schedule.ACTION, world)
-        if should_continue:
-            should_continue = self._run_repeating_schedule(Schedule.RESOLVE, world)
-        if should_continue:
-            should_continue = self._run_step_schedule(Schedule.STEP_END, world)
-        if should_continue:
-            self._run_step_schedule(Schedule.CLEANUP, world)
-        self._run_step_schedule(Schedule.FINALIZE, world)
+        for schedule in _STEP_SCHEDULES:
+            if not self._run_schedule(schedule, world):
+                break
+        self._run_schedule(Schedule.FINALIZE, world)
 
-    def _run_step_schedule(self, schedule: Schedule, world: World) -> bool:
+    def _run_schedule(self, schedule: Schedule, world: World) -> bool:
         try:
-            for spec in self._systems_by_schedule[schedule]:
-                spec.fn(world)
+            while True:
+                for spec in self._systems_by_schedule[schedule]:
+                    spec.fn(world)
+                if not world.intents.has_pending(schedule):
+                    return True
         except StopStep:
             world.intents.clear()
             return False
-        return True
-
-    def _run_repeating_schedule(self, schedule: Schedule, world: World) -> bool:
-        while True:
-            if not self._run_step_schedule(schedule, world):
-                return False
-            if not self._should_repeat(schedule, world):
-                return True
-
-    def _should_repeat(self, schedule: Schedule, world: World) -> bool:
-        return any(
-            condition(world)
-            for condition in self._repeat_conditions.get(schedule, {}).values()
-        )
 
     def _ensure_resources(self, world: World) -> None:
         for resource_type, factory in self._resource_factories.items():

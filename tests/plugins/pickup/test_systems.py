@@ -21,7 +21,7 @@ from grid_universe.plugins.pickup.systems import (
     pickup_system,
 )
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_intents_system
+from grid_universe.plugins.position.systems import apply_position_action_intents_system
 from grid_universe.plugins.score.components import Reward
 from grid_universe.plugins.score.resources import Score
 from grid_universe.plugins.score.systems import collected_reward_system
@@ -38,7 +38,7 @@ def test_collect_at_position_emits_collection_and_removes_collectible_position()
     item_id = add_entity(world, Position(0, 0), Collectible())
 
     collect_at_position(world, agent_id)
-    apply_position_intents_system(world)
+    apply_position_action_intents_system(world)
 
     assert world.get(agent_id, Inventory) == Inventory(set())
     assert world.get(item_id, Collectible) is None
@@ -68,7 +68,7 @@ def test_collect_at_position_awards_reward_collectibles() -> None:
     item_id = add_entity(world, Position(0, 0), Collectible(), Reward(10))
 
     collect_at_position(world, agent_id)
-    apply_position_intents_system(world)
+    apply_position_action_intents_system(world)
     collected_reward_system(world)
 
     assert world.resources.get(Score).value == 10
@@ -88,7 +88,7 @@ def test_collect_at_position_adds_effect_collectible_to_status() -> None:
     )
 
     collect_at_position(world, agent_id)
-    apply_position_intents_system(world)
+    apply_position_action_intents_system(world)
     collect_speed_boost_powerups_system(world)
     grant_effects_system(world)
 

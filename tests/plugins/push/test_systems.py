@@ -7,7 +7,7 @@ from grid_universe.plugins.movement.systems import (
     resolve_move_intents_system,
 )
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_intents_system
+from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
 from grid_universe.plugins.push.components import Pushable
 from grid_universe.plugins.push.systems import collect_push_intents_system
 from tests.plugins.helpers import add_entity, make_world
@@ -23,7 +23,7 @@ def test_collect_push_intents_system_moves_pusher_and_pushable() -> None:
     block_move_intents_system(world)
     apply_move_block_intents_system(world)
     resolve_move_intents_system(world)
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(pusher_id, Position) == Position(1, 0)
     assert world.get(pushable_id, Position) == Position(2, 0)
@@ -61,7 +61,7 @@ def test_collect_push_intents_system_wraps_destination_for_wraparound_movement()
     block_move_intents_system(world)
     apply_move_block_intents_system(world)
     resolve_move_intents_system(world)
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(pusher_id, Position) == Position(2, 0)
     assert world.get(pushable_id, Position) == Position(0, 0)

@@ -4,7 +4,7 @@ from grid_universe.plugins.overlap.systems import detect_overlap_system
 from grid_universe.plugins.portal.components import Portal
 from grid_universe.plugins.portal.systems import teleport_overlapping_entities_system
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_intents_system
+from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
 from tests.plugins.helpers import add_entity, make_world, record_position_delta
 
 
@@ -21,7 +21,7 @@ def test_teleport_overlapping_entities_system_teleports_body_entity_entering_por
 
     detect_overlap_system(world)
     teleport_overlapping_entities_system(world)
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(3, 0)
 

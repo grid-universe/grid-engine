@@ -137,8 +137,6 @@ def test_app_rejects_setup_mutations_after_finalize() -> None:
         app.configure_resource(CounterResource, lambda resource: None)
     with pytest.raises(AppError, match="after app is finalized"):
         app.add_system("system", lambda world: None, Schedule.ACTION)
-    with pytest.raises(AppError, match="after app is finalized"):
-        app.repeat_schedule_while(Schedule.RESOLVE, "repeat", lambda world: False)
 
 
 def test_app_step_runs_schedules_in_step_order() -> None:
@@ -252,13 +250,15 @@ def test_app_step_requires_finalize() -> None:
         app.step(World())
 
 
-def test_app_step_repeats_resolve_while_requested() -> None:
+def test_app_step_repeats_schedules_while_their_intents_are_pending() -> None:
     app = App()
     calls: list[str] = []
     world = World()
 
     @dataclass(frozen=True)
     class PendingResolve:
+        schedule: ClassVar[Schedule] = Schedule.RESOLVE
+
         pass
 
     def action(world: World) -> None:
@@ -273,25 +273,12 @@ def test_app_step_repeats_resolve_while_requested() -> None:
 
     app.add_system("action", action, Schedule.ACTION)
     app.add_system("resolve", resolve, Schedule.RESOLVE)
-    app.repeat_schedule_while(
-        Schedule.RESOLVE,
-        "pending_resolve",
-        lambda world: bool(world.intents.get(PendingResolve)),
-    )
 
     app.finalize()
     app.reset(world)
     app.step(world)
 
     assert calls == ["action", "resolve", "resolve"]
-
-
-def test_app_rejects_duplicate_repeat_condition_ids_within_schedule() -> None:
-    app = App()
-    app.repeat_schedule_while(Schedule.RESOLVE, "repeat", lambda world: False)
-
-    with pytest.raises(ScheduleError, match="Duplicate repeat condition"):
-        app.repeat_schedule_while(Schedule.RESOLVE, "repeat", lambda world: False)
 
 
 def test_app_finalize_validates_system_ordering() -> None:
@@ -307,9 +294,13 @@ def test_app_step_stops_when_system_raises_stop_step() -> None:
     calls: list[str] = []
     world = World()
 
+    @dataclass(frozen=True)
+    class LeftoverIntent:
+        schedule: ClassVar[Schedule] = Schedule.ACTION
+
     def guard(world: World) -> None:
         calls.append("guard")
-        world.intents.emit("leftover")
+        world.intents.emit(LeftoverIntent())
         raise StopStep()
 
     app.add_system("guard", guard, Schedule.STEP_START)
@@ -363,12 +354,14 @@ def test_app_step_can_stop_from_action_resolve_and_step_end() -> None:
     assert calls == ["step_start", "action", "resolve", "step_end", "finalize"]
 
 
-def test_app_repeating_schedule_stops_when_repeated_system_stops() -> None:
+def test_app_pending_intent_schedule_stops_when_system_stops() -> None:
     app = App()
     calls: list[str] = []
 
     @dataclass(frozen=True)
     class PendingResolve:
+        schedule: ClassVar[Schedule] = Schedule.RESOLVE
+
         pass
 
     def action(world: World) -> None:
@@ -382,11 +375,6 @@ def test_app_repeating_schedule_stops_when_repeated_system_stops() -> None:
     app.add_system("action", action, Schedule.ACTION)
     app.add_system("resolve", resolve, Schedule.RESOLVE)
     app.add_system("cleanup", lambda world: calls.append("cleanup"), Schedule.CLEANUP)
-    app.repeat_schedule_while(
-        Schedule.RESOLVE,
-        "pending_resolve",
-        lambda world: bool(world.intents.get(PendingResolve)),
-    )
 
     world = World()
     app.finalize()

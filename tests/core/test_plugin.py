@@ -9,7 +9,6 @@ from grid_universe.core.plugin import (
     Plugin,
     PluginType,
     ResourceType,
-    ScheduleRepeat,
     plugin_dependencies,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
@@ -48,23 +47,13 @@ def test_plugin_base_accepts_subclasses() -> None:
     assert calls == ["ran"]
 
 
-def test_declarative_plugin_registers_resources_systems_and_repeats() -> None:
+def test_declarative_plugin_registers_resources_and_systems() -> None:
     def increment_counter(world: World) -> None:
         world.resources.get(CounterResource).value += 1
-
-    def should_repeat(world: World) -> bool:
-        return world.resources.get(CounterResource).value < 3
 
     @dataclass(frozen=True)
     class ExampleDeclarativePlugin(DeclarativePlugin):
         resources: ClassVar[tuple[ResourceType, ...]] = (CounterResource,)
-        repeats: ClassVar[tuple[ScheduleRepeat, ...]] = (
-            ScheduleRepeat(
-                Schedule.RESOLVE,
-                "test.counter.pending",
-                should_repeat,
-            ),
-        )
         systems: ClassVar[tuple[SystemSpec, ...]] = (
             SystemSpec(
                 "test.counter.increment",
@@ -81,7 +70,7 @@ def test_declarative_plugin_registers_resources_systems_and_repeats() -> None:
     app.reset(world)
     app.step(world)
 
-    assert world.resources.get(CounterResource).value == 3
+    assert world.resources.get(CounterResource).value == 1
 
 
 def test_declarative_plugin_preserves_system_ordering_edges() -> None:

@@ -49,9 +49,12 @@ def publish_state_system(world: World) -> None:
     publish_world_state(world, "seed", grid.seed if grid.seed is not None else -1)
 
 
-def apply_position_intents_system(world: World) -> None:
+def apply_position_action_intents_system(world: World) -> None:
     for remove_intent in world.intents.drain(RemovePositionIntent):
         _remove_position(world, remove_intent.entity_id)
+
+
+def apply_position_resolve_intents_system(world: World) -> None:
     for set_intent in world.intents.drain(SetPositionIntent):
         _set_position(world, set_intent.entity_id, set_intent.target_position)
 

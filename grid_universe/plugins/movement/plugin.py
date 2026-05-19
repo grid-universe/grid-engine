@@ -5,7 +5,6 @@ from grid_universe.core.plugin import (
     DeclarativePlugin,
     PluginType,
     ResourceType,
-    ScheduleRepeat,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.agent.plugin import AgentPlugin
@@ -14,7 +13,6 @@ from grid_universe.plugins.movement.systems import (
     apply_move_block_intents_system,
     apply_move_bypass_intents_system,
     apply_move_budget_overrides_system,
-    has_pending_moves,
     publish_state_system,
     reset_move_resources_system,
     resolve_move_intents_system,
@@ -41,14 +39,6 @@ class MovementPlugin(DeclarativePlugin):
         MoveBudget,
         MoveBlocks,
         MoveBypasses,
-    )
-
-    repeats: ClassVar[tuple[ScheduleRepeat, ...]] = (
-        ScheduleRepeat(
-            Schedule.RESOLVE,
-            "grid.movement.pending_moves",
-            has_pending_moves,
-        ),
     )
 
     systems: ClassVar[tuple[SystemSpec, ...]] = (

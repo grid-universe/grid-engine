@@ -42,13 +42,13 @@ def test_lose_on_agent_died_system_ignores_non_agent_deaths() -> None:
     assert world.intents.get(LoseIntent) == []
 
 
-def test_lose_on_turn_limit_system_emits_lose_intent() -> None:
+def test_lose_on_turn_limit_system_marks_loss() -> None:
     world = make_world()
     world.events.emit(TurnLimitReached(10))
 
     lose_on_turn_limit_system(world)
 
-    assert world.intents.get(LoseIntent) == [LoseIntent()]
+    assert world.resources.get(TerminalState).lose
 
 
 def test_lose_on_turn_limit_system_ignores_winning_worlds() -> None:
@@ -58,7 +58,7 @@ def test_lose_on_turn_limit_system_ignores_winning_worlds() -> None:
 
     lose_on_turn_limit_system(world)
 
-    assert world.intents.get(LoseIntent) == []
+    assert not world.resources.get(TerminalState).lose
 
 
 def test_guard_terminal_step_system_stops_existing_terminal_world() -> None:

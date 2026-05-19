@@ -50,7 +50,6 @@ class TerminalPlugin(DeclarativePlugin):
             lose_on_turn_limit_system,
             Schedule.STEP_END,
             after={"grid.clock.advance"},
-            before={"grid.terminal.apply_intents_step_end"},
         ),
         SystemSpec(
             "grid.terminal.apply_intents",
@@ -58,11 +57,6 @@ class TerminalPlugin(DeclarativePlugin):
             Schedule.RESOLVE,
             after={"grid.terminal.lose_dead"},
             before={"grid.position.snapshot"},
-        ),
-        SystemSpec(
-            "grid.terminal.apply_intents_step_end",
-            apply_terminal_intents_system,
-            Schedule.STEP_END,
         ),
         SystemSpec(
             "grid.terminal.publish_state",

@@ -10,7 +10,8 @@ from grid_universe.core.schedule import Schedule, SystemSpec
 from grid_universe.plugins.lifecycle.plugin import LifecyclePlugin
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.position.systems import (
-    apply_position_intents_system,
+    apply_position_action_intents_system,
+    apply_position_resolve_intents_system,
     initialize_position_system,
     prepare_position_system,
     publish_state_system,
@@ -43,16 +44,18 @@ class PositionPlugin(DeclarativePlugin):
             "grid.position.prepare", prepare_position_system, Schedule.STEP_START
         ),
         SystemSpec(
-            "grid.position.apply_action", apply_position_intents_system, Schedule.ACTION
+            "grid.position.apply_action",
+            apply_position_action_intents_system,
+            Schedule.ACTION,
         ),
         SystemSpec(
             "grid.position.apply_resolve",
-            apply_position_intents_system,
+            apply_position_resolve_intents_system,
             Schedule.RESOLVE,
         ),
         SystemSpec(
             "grid.position.apply_reactions",
-            apply_position_intents_system,
+            apply_position_resolve_intents_system,
             Schedule.RESOLVE,
             after={"grid.position.apply_resolve"},
             before={"grid.position.snapshot"},

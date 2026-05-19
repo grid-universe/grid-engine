@@ -36,14 +36,16 @@ def lose_on_turn_limit_system(world: World) -> None:
     if not terminal.win and world.events.read(
         TurnLimitReached, "grid.terminal.lose_turn_limit"
     ):
-        world.intents.emit(LoseIntent())
+        terminal.lose = True
 
 
 def apply_terminal_intents_system(world: World) -> None:
     terminal = world.resources.get(TerminalState)
-    if world.intents.drain(LoseIntent):
+    lose = bool(world.intents.drain(LoseIntent))
+    win = bool(world.intents.drain(WinIntent))
+    if lose:
         terminal.lose = True
-    if not terminal.lose and world.intents.drain(WinIntent):
+    if win and not terminal.lose:
         terminal.win = True
 
 

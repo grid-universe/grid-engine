@@ -17,7 +17,7 @@ from grid_universe.plugins.movement.systems import (
 )
 from grid_universe.plugins.pickup.events import ItemCollected
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_intents_system
+from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
 from grid_universe.plugins.effect.components import Status, UsageLimit
 from grid_universe.plugins.effect.intents import GrantEffectIntent
 from tests.plugins.helpers import add_entity, make_world
@@ -64,7 +64,7 @@ def test_phasing_bypass_allows_movement_through_blocking() -> None:
     block_move_intents_system(world)
     apply_move_block_intents_system(world)
     resolve_move_intents_system(world)
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(1, 0)
     assert world.events.get(MoveSucceeded) == [

@@ -11,7 +11,8 @@ from grid_universe.plugins.position.resources import (
     PositionSnapshot,
 )
 from grid_universe.plugins.position.systems import (
-    apply_position_intents_system,
+    apply_position_action_intents_system,
+    apply_position_resolve_intents_system,
     initialize_position_system,
     prepare_position_system,
     remove_positions_for_removed_entities_system,
@@ -55,12 +56,14 @@ def test_snapshot_position_system_updates_previous_positions() -> None:
     assert world.resources.get(PositionMotion).deltas == []
 
 
-def test_apply_position_intents_system_sets_positions_and_emits_events() -> None:
+def test_apply_position_resolve_intents_system_sets_positions_and_emits_events() -> (
+    None
+):
     world = make_world()
     entity_id = add_entity(world, Position(1, 1))
     world.intents.emit(SetPositionIntent(entity_id, Position(2, 1)))
 
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(2, 1)
     assert world.events.get(PositionChanged) == [
@@ -78,12 +81,14 @@ def test_apply_position_intents_system_sets_positions_and_emits_events() -> None
     assert motion.by_to_position == {Position(2, 1): {entity_id}}
 
 
-def test_apply_position_intents_system_ignores_noop_and_adds_new_positions() -> None:
+def test_apply_position_resolve_intents_system_ignores_noop_and_adds_new_positions() -> (
+    None
+):
     world = make_world()
     entity_id = add_entity(world, Position(1, 1))
     world.intents.emit(SetPositionIntent(entity_id, Position(1, 1)))
 
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.events.get(PositionChanged) == []
     assert world.resources.get(PositionIndex).index == {Position(1, 1): [entity_id]}
@@ -91,21 +96,19 @@ def test_apply_position_intents_system_ignores_noop_and_adds_new_positions() -> 
     new_entity_id = add_entity(world, None)
     world.intents.emit(SetPositionIntent(new_entity_id, Position(2, 1)))
 
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(new_entity_id, Position) == Position(2, 1)
     assert world.events.get(PositionChanged) == []
 
 
-def test_apply_position_intents_system_combines_motion_path_for_multiple_moves() -> (
-    None
-):
+def test_apply_position_resolve_intents_system_combines_motion_path() -> None:
     world = make_world()
     entity_id = add_entity(world, Position(1, 1))
     world.intents.emit(SetPositionIntent(entity_id, Position(2, 1)))
     world.intents.emit(SetPositionIntent(entity_id, Position(3, 1)))
 
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     motion = world.resources.get(PositionMotion)
     assert motion.deltas[0].from_position == Position(1, 1)
@@ -118,12 +121,12 @@ def test_apply_position_intents_system_combines_motion_path_for_multiple_moves()
     assert motion.by_to_position == {Position(3, 1): {entity_id}}
 
 
-def test_apply_position_intents_system_removes_positions_and_emits_events() -> None:
+def test_apply_position_action_intents_system_removes_positions() -> None:
     world = make_world()
     entity_id = add_entity(world, Position(1, 1))
     world.intents.emit(RemovePositionIntent(entity_id))
 
-    apply_position_intents_system(world)
+    apply_position_action_intents_system(world)
 
     assert world.get(entity_id, Position) is None
 
@@ -141,19 +144,19 @@ def test_remove_positions_for_removed_entities_system_observes_lifecycle_intents
     assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(entity_id)]
 
 
-def test_apply_position_intents_system_handles_stale_index_buckets() -> None:
+def test_apply_position_intents_handle_stale_index_buckets() -> None:
     world = make_world()
     entity_id = add_entity(world, Position(1, 1))
     world.resources.get(PositionIndex).index = {}
     world.intents.emit(SetPositionIntent(entity_id, Position(2, 1)))
 
-    apply_position_intents_system(world)
+    apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(2, 1)
 
     world.resources.get(PositionIndex).index = {Position(2, 1): []}
     world.intents.emit(RemovePositionIntent(entity_id))
 
-    apply_position_intents_system(world)
+    apply_position_action_intents_system(world)
 
     assert world.get(entity_id, Position) is None
