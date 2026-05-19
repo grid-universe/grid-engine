@@ -1,5 +1,7 @@
+import pytest
+
 from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.core.intents import StopStepIntent
+from grid_universe.core.schedule import StopStep
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.clock.events import TurnLimitReached
@@ -65,9 +67,8 @@ def test_guard_terminal_step_system_stops_existing_terminal_world() -> None:
     world.resources.add(AgentAction(WaitAction(), agent_id))
     world.resources.get(TerminalState).win = True
 
-    guard_terminal_step_system(world)
-
-    assert world.intents.get(StopStepIntent) == [StopStepIntent()]
+    with pytest.raises(StopStep):
+        guard_terminal_step_system(world)
 
 
 def test_guard_terminal_step_system_marks_dead_agent_loss_and_stops() -> None:
@@ -75,10 +76,10 @@ def test_guard_terminal_step_system_marks_dead_agent_loss_and_stops() -> None:
     agent_id = add_entity(world, Position(0, 0), Agent(), Dead())
     world.resources.add(AgentAction(WaitAction(), agent_id))
 
-    guard_terminal_step_system(world)
+    with pytest.raises(StopStep):
+        guard_terminal_step_system(world)
 
     assert world.resources.get(TerminalState).lose
-    assert world.intents.get(StopStepIntent) == [StopStepIntent()]
 
 
 def test_apply_terminal_intents_system_updates_terminal_state() -> None:

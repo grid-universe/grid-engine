@@ -4,7 +4,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TypeVar
 
-from grid_universe.core.intents import StopStepIntent
 from grid_universe.core.plugin import (
     Plugin,
     PluginError,
@@ -15,6 +14,7 @@ from grid_universe.core.schedule import (
     Schedule,
     ScheduleError,
     Scheduler,
+    StopStep,
     SystemFn,
     SystemSpec,
 )
@@ -159,11 +159,12 @@ class App:
         self._run_step_schedule(Schedule.FINALIZE, world)
 
     def _run_step_schedule(self, schedule: Schedule, world: World) -> bool:
-        for spec in self._systems_by_schedule[schedule]:
-            spec.fn(world)
-            if world.intents.drain(StopStepIntent):
-                world.intents.clear()
-                return False
+        try:
+            for spec in self._systems_by_schedule[schedule]:
+                spec.fn(world)
+        except StopStep:
+            world.intents.clear()
+            return False
         return True
 
     def _run_repeating_schedule(self, schedule: Schedule, world: World) -> bool:

@@ -1,4 +1,4 @@
-from grid_universe.core.intents import StopStepIntent
+from grid_universe.core.schedule import StopStep
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.clock.events import TurnLimitReached
@@ -14,13 +14,12 @@ from grid_universe.plugins.terminal.resources import TerminalState
 def guard_terminal_step_system(world: World) -> None:
     terminal = world.resources.get(TerminalState)
     if terminal.win or terminal.lose:
-        world.intents.emit(StopStepIntent())
-        return
+        raise StopStep()
 
     context = world.resources.get(AgentAction)
     if world.has(context.agent_id, Dead):
         terminal.lose = True
-        world.intents.emit(StopStepIntent())
+        raise StopStep()
 
 
 def lose_on_agent_died_system(world: World) -> None:

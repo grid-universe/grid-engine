@@ -21,6 +21,10 @@ class Schedule(StrEnum):
 SystemFn = Callable[[World], None]
 
 
+class StopStep(Exception):
+    """Signal that App.step should skip the rest of the current step."""
+
+
 class ScheduleError(ValueError):
     pass
 

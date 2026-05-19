@@ -1,12 +1,6 @@
-from dataclasses import dataclass
 from typing import Any, TypeVar
 
 T = TypeVar("T")
-
-
-@dataclass(frozen=True)
-class StopStepIntent:
-    pass
 
 
 class IntentBus:

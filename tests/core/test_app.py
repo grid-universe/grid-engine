@@ -4,9 +4,8 @@ from typing import ClassVar, cast
 import pytest
 
 from grid_universe.core.app import App, AppError
-from grid_universe.core.intents import StopStepIntent
 from grid_universe.core.plugin import Plugin, PluginError, PluginType
-from grid_universe.core.schedule import Schedule, ScheduleError
+from grid_universe.core.schedule import Schedule, ScheduleError, StopStep
 from grid_universe.core.world import World
 
 
@@ -303,14 +302,15 @@ def test_app_finalize_validates_system_ordering() -> None:
         app.finalize()
 
 
-def test_app_step_stops_when_system_emits_stop_step_intent() -> None:
+def test_app_step_stops_when_system_raises_stop_step() -> None:
     app = App()
     calls: list[str] = []
     world = World()
 
     def guard(world: World) -> None:
         calls.append("guard")
-        world.intents.emit(StopStepIntent())
+        world.intents.emit("leftover")
+        raise StopStep()
 
     app.add_system("guard", guard, Schedule.STEP_START)
     app.add_system("action", lambda world: calls.append("action"), Schedule.ACTION)
@@ -333,7 +333,7 @@ def test_app_step_can_stop_from_action_resolve_and_step_end() -> None:
             def system(world: World, current: Schedule = current) -> None:
                 calls.append(current.value)
                 if current == schedule:
-                    world.intents.emit(StopStepIntent())
+                    raise StopStep()
 
             app.add_system(current.value, system, current)
         return app, calls
@@ -377,7 +377,7 @@ def test_app_repeating_schedule_stops_when_repeated_system_stops() -> None:
 
     def resolve(world: World) -> None:
         calls.append("resolve")
-        world.intents.emit(StopStepIntent())
+        raise StopStep()
 
     app.add_system("action", action, Schedule.ACTION)
     app.add_system("resolve", resolve, Schedule.RESOLVE)
