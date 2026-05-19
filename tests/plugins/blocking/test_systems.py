@@ -12,7 +12,7 @@ from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
 from grid_universe.plugins.movement.intents import BlockMoveIntent, MoveIntent
 from grid_universe.plugins.overlap.components import Body
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.events import PositionChanged
+from grid_universe.plugins.position.messages import PositionChanged
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -23,6 +23,7 @@ def test_remove_blocking_system_removes_blocking_components() -> None:
     world.intents.emit(RemoveBlockingIntent(entity_id))
 
     remove_blocking_system(world)
+    world.commands.apply()
 
     assert world.get(entity_id, Blocking) is None
     assert world.resources.get(OccupancyIndex).blockers_by_position == {}
@@ -216,13 +217,13 @@ def test_rebuild_occupancy_index_system_indexes_blockers_and_bodies() -> None:
     assert occupancy.blocking_entity_ids == {blocker_id}
 
 
-def test_sync_occupancy_index_system_updates_positions_from_events() -> None:
+def test_sync_occupancy_index_system_updates_positions_from_messages() -> None:
     world = make_world()
     blocker_id = add_entity(world, Position(1, 0), Blocking())
     body_id = add_entity(world, Position(1, 0), Body())
     rebuild_occupancy_index_system(world)
-    world.events.emit(PositionChanged(blocker_id, Position(1, 0), Position(2, 0)))
-    world.events.emit(PositionChanged(body_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(PositionChanged(blocker_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(PositionChanged(body_id, Position(1, 0), Position(2, 0)))
 
     sync_occupancy_index_system(world)
 

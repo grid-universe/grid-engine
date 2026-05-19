@@ -2,7 +2,7 @@ from itertools import combinations
 
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.plugins.overlap.events import EntityContacted, EntityOverlapped
+from grid_universe.plugins.overlap.messages import EntityContacted, EntityOverlapped
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.resources import (
     PositionDelta,
@@ -23,8 +23,8 @@ def detect_overlap_system(world: World) -> None:
         for first_id, second_id in combinations(sorted(entity_ids), 2):
             pair = _pair(first_id, second_id)
             contact_pairs.add(pair)
-            world.events.emit(EntityOverlapped(first_id, second_id))
-            world.events.emit(EntityContacted(first_id, second_id))
+            world.messages.emit(EntityOverlapped(first_id, second_id))
+            world.messages.emit(EntityContacted(first_id, second_id))
 
     motion = world.resources.get(PositionMotion)
     positions = world.components(Position)
@@ -42,7 +42,7 @@ def detect_overlap_system(world: World) -> None:
                 elif not _paths_contact(delta, other_delta):
                     continue
                 contact_pairs.add(pair)
-                world.events.emit(EntityContacted(*pair))
+                world.messages.emit(EntityContacted(*pair))
 
 
 def _pair(first_id: EntityID, second_id: EntityID) -> EntityPair:

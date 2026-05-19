@@ -1,5 +1,5 @@
 from grid_universe.core.world import World
-from grid_universe.plugins.metadata.commands import publish_world_state
+from grid_universe.plugins.metadata.ops import publish_world_state
 from grid_universe.plugins.objective.resources import Objectives
 from grid_universe.plugins.terminal.intents import WinIntent
 

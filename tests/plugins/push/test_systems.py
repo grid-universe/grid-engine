@@ -1,6 +1,6 @@
 from grid_universe.plugins.blocking.components import Blocking
 from grid_universe.plugins.blocking.systems import block_move_intents_system
-from grid_universe.plugins.movement.events import MoveBlocked
+from grid_universe.plugins.movement.messages import MoveBlocked
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.systems import (
     apply_move_block_intents_system,
@@ -44,7 +44,7 @@ def test_collect_push_intents_system_does_not_push_out_of_bounds_or_into_blocker
 
     assert world.get(pusher_id, Position) == Position(0, 0)
     assert world.get(pushable_id, Position) == Position(1, 0)
-    assert world.events.get(MoveBlocked) == [
+    assert world.messages.get(MoveBlocked) == [
         MoveBlocked(pusher_id, Position(0, 0), Position(1, 0))
     ]
 

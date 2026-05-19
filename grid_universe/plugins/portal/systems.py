@@ -2,22 +2,24 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     set_group,
 )
 from grid_universe.plugins.overlap.components import Body
-from grid_universe.plugins.overlap.events import EntityOverlapped
+from grid_universe.plugins.overlap.messages import EntityOverlapped
 from grid_universe.plugins.portal.components import Portal
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.intents import SetPositionIntent
 from grid_universe.plugins.position.resources import PositionMotion
 
+TELEPORT_READER = "grid.portal.teleport"
+
 
 def teleport_overlapping_entities_system(world: World) -> None:
     teleported: set[EntityID] = set()
-    for event in world.events.read(EntityOverlapped, "grid.portal.teleport"):
-        _teleport_pair_system(world, event.first_id, event.second_id, teleported)
-        _teleport_pair_system(world, event.second_id, event.first_id, teleported)
+    for message in world.messages.read(EntityOverlapped, TELEPORT_READER):
+        _teleport_pair_system(world, message.first_id, message.second_id, teleported)
+        _teleport_pair_system(world, message.second_id, message.first_id, teleported)
 
 
 def _teleport_pair_system(

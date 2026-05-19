@@ -2,9 +2,12 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.ai_patrol.components import Patrol
 from grid_universe.plugins.ai_patrol.resources import PatrolMove, PatrolMoveState
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.position.components import Position
+
+CONTINUE_PATROL_MOVES_READER = "grid.ai_patrol.continue_moves"
+BOUNCE_BLOCKED_PATROLS_READER = "grid.ai_patrol.bounce_blocked"
 
 
 def start_patrol_moves_system(world: World) -> None:
@@ -22,29 +25,29 @@ def start_patrol_moves_system(world: World) -> None:
 def continue_patrol_moves_system(world: World) -> None:
     state = world.resources.get(PatrolMoveState)
 
-    for event in world.events.read(MoveSucceeded, "grid.ai_patrol.continue_moves"):
-        move = state.pending.get(event.entity_id)
+    for message in world.messages.read(MoveSucceeded, CONTINUE_PATROL_MOVES_READER):
+        move = state.pending.get(message.entity_id)
         if move is None:
             continue
         remaining_steps = move.remaining_steps - 1
         if remaining_steps <= 0:
-            state.pending.pop(event.entity_id, None)
+            state.pending.pop(message.entity_id, None)
             continue
-        state.pending[event.entity_id] = PatrolMove(remaining_steps)
-        _emit_patrol_move(world, event.entity_id, event.to_position)
+        state.pending[message.entity_id] = PatrolMove(remaining_steps)
+        _emit_patrol_move(world, message.entity_id, message.to_position)
 
 
 def bounce_blocked_patrols_system(world: World) -> None:
     state = world.resources.get(PatrolMoveState)
     bounced: set[EntityID] = set()
     patrols = world.components(Patrol)
-    for event in world.events.read(MoveBlocked, "grid.ai_patrol.bounce_blocked"):
-        patrol = patrols.get(event.entity_id)
-        if patrol is None or event.entity_id in bounced:
+    for message in world.messages.read(MoveBlocked, BOUNCE_BLOCKED_PATROLS_READER):
+        patrol = patrols.get(message.entity_id)
+        if patrol is None or message.entity_id in bounced:
             continue
-        patrols[event.entity_id] = patrol.reversed()
-        state.pending.pop(event.entity_id, None)
-        bounced.add(event.entity_id)
+        patrols[message.entity_id] = patrol.reversed()
+        state.pending.pop(message.entity_id, None)
+        bounced.add(message.entity_id)
 
 
 def _emit_patrol_move(world: World, entity_id: EntityID, position: Position) -> None:

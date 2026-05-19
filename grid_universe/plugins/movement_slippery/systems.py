@@ -1,8 +1,8 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.movement.actions import MoveAction, action_delta
-from grid_universe.plugins.movement.commands import cancel_move_continuations
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.ops import cancel_move_continuations
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
     MoveBudget,
@@ -14,6 +14,9 @@ from grid_universe.plugins.movement_slippery.resources import (
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.queries import in_bounds
 from grid_universe.plugins.position.resources import GridConfig
+
+CONTINUE_SLIPPERY_MOVES_READER = "grid.movement_slippery.continue_moves"
+BLOCKED_SLIPPERY_MOVES_READER = "grid.movement_slippery.blocked_moves"
 
 
 def start_slippery_moves_system(world: World) -> None:
@@ -40,22 +43,20 @@ def continue_slippery_moves_system(world: World) -> None:
     if cancel_move_continuations(world, state.pending):
         return
 
-    for event in world.events.read(
-        MoveSucceeded, "grid.movement_slippery.continue_moves"
-    ):
-        move = state.pending.get(event.entity_id)
+    for message in world.messages.read(MoveSucceeded, CONTINUE_SLIPPERY_MOVES_READER):
+        move = state.pending.get(message.entity_id)
         if move is None:
             continue
-        target = _next_slide_position(world, move.action, event.to_position)
+        target = _next_slide_position(world, move.action, message.to_position)
         if target is None:
-            state.pending.pop(event.entity_id, None)
+            state.pending.pop(message.entity_id, None)
             continue
-        world.intents.emit(MoveIntent(event.entity_id, target, require_agent=True))
+        world.intents.emit(MoveIntent(message.entity_id, target, require_agent=True))
 
-    for blocked_event in world.events.read(
-        MoveBlocked, "grid.movement_slippery.blocked_moves"
+    for blocked_message in world.messages.read(
+        MoveBlocked, BLOCKED_SLIPPERY_MOVES_READER
     ):
-        state.pending.pop(blocked_event.entity_id, None)
+        state.pending.pop(blocked_message.entity_id, None)
 
 
 def _next_slide_position(

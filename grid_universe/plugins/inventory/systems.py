@@ -5,19 +5,23 @@ from grid_universe.plugins.inventory.intents import (
     RemoveInventoryItemIntent,
 )
 from grid_universe.plugins.metadata.components import EntityRefs
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     publish_entity_state,
 )
-from grid_universe.plugins.pickup.events import ItemCollected
+from grid_universe.plugins.pickup.messages import ItemCollected
+
+COLLECT_INVENTORY_ITEMS_READER = "grid.inventory.collect_items"
 
 
 def collect_inventory_items_system(world: World) -> None:
-    for event in world.events.read(ItemCollected, "grid.inventory.collect_items"):
-        if world.get(event.collector_id, Inventory) is None:
+    for message in world.messages.read(ItemCollected, COLLECT_INVENTORY_ITEMS_READER):
+        if world.get(message.collector_id, Inventory) is None:
             continue
-        if not world.has(event.item_id, InventoryItem):
+        if not world.has(message.item_id, InventoryItem):
             continue
-        world.intents.emit(AddInventoryItemIntent(event.collector_id, event.item_id))
+        world.intents.emit(
+            AddInventoryItemIntent(message.collector_id, message.item_id)
+        )
 
 
 def add_inventory_items_system(world: World) -> None:

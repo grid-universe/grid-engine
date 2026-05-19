@@ -4,8 +4,8 @@ from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
 from grid_universe.plugins.movement.actions import MoveAction, action_delta
-from grid_universe.plugins.movement.commands import cancel_move_continuations
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.ops import cancel_move_continuations
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
     MoveBudget,
@@ -17,6 +17,9 @@ from grid_universe.plugins.movement_gravity.resources import (
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.queries import in_bounds
 from grid_universe.plugins.position.resources import GridConfig
+
+CONTINUE_GRAVITY_MOVES_READER = "grid.movement_gravity.continue_moves"
+BLOCKED_GRAVITY_MOVES_READER = "grid.movement_gravity.blocked_moves"
 
 
 def start_gravity_moves_system(world: World) -> None:
@@ -38,28 +41,28 @@ def continue_gravity_moves_system(world: World) -> None:
     if cancel_move_continuations(world, state.pending):
         return
 
-    for event in world.events.read(
-        MoveSucceeded, "grid.movement_gravity.continue_moves"
-    ):
-        move = state.pending.get(event.entity_id)
+    for message in world.messages.read(MoveSucceeded, CONTINUE_GRAVITY_MOVES_READER):
+        move = state.pending.get(message.entity_id)
         if move is None:
             continue
-        fall_to = _fall_position(world, event.entity_id, event.to_position)
+        fall_to = _fall_position(world, message.entity_id, message.to_position)
         if fall_to is not None:
-            world.intents.emit(MoveIntent(event.entity_id, fall_to, require_agent=True))
+            world.intents.emit(
+                MoveIntent(message.entity_id, fall_to, require_agent=True)
+            )
             continue
         remaining_steps = move.remaining_action_steps - 1
         if remaining_steps <= 0:
-            state.pending.pop(event.entity_id, None)
+            state.pending.pop(message.entity_id, None)
             continue
         _emit_action_move(
-            world, event.entity_id, move.action, event.to_position, remaining_steps
+            world, message.entity_id, move.action, message.to_position, remaining_steps
         )
 
-    for blocked_event in world.events.read(
-        MoveBlocked, "grid.movement_gravity.blocked_moves"
+    for blocked_message in world.messages.read(
+        MoveBlocked, BLOCKED_GRAVITY_MOVES_READER
     ):
-        state.pending.pop(blocked_event.entity_id, None)
+        state.pending.pop(blocked_message.entity_id, None)
 
 
 def _emit_action_move(

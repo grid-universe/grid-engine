@@ -1,11 +1,11 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     publish_world_state,
 )
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.events import PositionChanged
+from grid_universe.plugins.position.messages import PositionChanged
 from grid_universe.plugins.position.intents import (
     RemovePositionIntent,
     SetPositionIntent,
@@ -83,11 +83,11 @@ def _set_position(world: World, entity_id: EntityID, new_position: Position) -> 
 
     if old_position is None:
         return
-    event = PositionChanged(entity_id, old_position, new_position)
+    message = PositionChanged(entity_id, old_position, new_position)
     _record_motion(
         world.resources.get(PositionMotion), entity_id, old_position, new_position
     )
-    world.events.emit(event)
+    world.messages.emit(message)
 
 
 def _remove_position(world: World, entity_id: EntityID) -> None:

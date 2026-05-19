@@ -7,7 +7,7 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.movement.actions import MoveAction
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import (
     CancelMoveContinuationIntent,
     MoveIntent,
@@ -85,20 +85,20 @@ def continue_step_moves(
     if cancel_move_continuations(world, state.pending):
         return
 
-    for event in world.events.read(MoveSucceeded, move_reader_id):
-        move = state.pending.pop(event.entity_id, None)
+    for message in world.messages.read(MoveSucceeded, move_reader_id):
+        move = state.pending.pop(message.entity_id, None)
         if move is None:
             continue
         remaining_steps = move.remaining_steps - 1
         if remaining_steps > 0:
-            state.pending[event.entity_id] = make_move(move.action, remaining_steps)
+            state.pending[message.entity_id] = make_move(move.action, remaining_steps)
         world.intents.emit(
             MoveIntent(
-                event.entity_id,
-                target(world, move.action, event.to_position),
+                message.entity_id,
+                target(world, move.action, message.to_position),
                 require_agent=True,
             )
         )
 
-    for blocked_event in world.events.read(MoveBlocked, blocked_reader_id):
-        state.pending.pop(blocked_event.entity_id, None)
+    for blocked_message in world.messages.read(MoveBlocked, blocked_reader_id):
+        state.pending.pop(blocked_message.entity_id, None)

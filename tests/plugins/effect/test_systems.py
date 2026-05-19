@@ -77,22 +77,30 @@ def test_prepare_effect_uses_system_clears_claims() -> None:
 
 def test_grant_effects_system_adds_valid_effect_to_status() -> None:
     world = make_world()
-    effect_id = add_entity(world, None, SampleEffect())
+    source_id = add_entity(world)
     holder_id = add_entity(world, None, Status(set()))
-    world.intents.emit(GrantEffectIntent(holder_id, effect_id))
+    world.intents.emit(GrantEffectIntent(holder_id, source_id, (SampleEffect(),)))
 
     grant_effects_system(world)
+    world.commands.apply()
 
-    assert world.get(holder_id, Status) == Status({effect_id})
+    status = world.get(holder_id, Status)
+    assert status is not None
+    effect_id = next(iter(status.effect_ids))
+    assert world.get(effect_id, SampleEffect) == SampleEffect()
 
 
 def test_grant_effects_system_ignores_missing_status_and_invalid_effects() -> None:
     world = make_world()
     missing_status_id = add_entity(world)
-    expired_effect_id = add_entity(world, None, SampleEffect(), TimeLimit(0))
+    expired_source_id = add_entity(world, None, TimeLimit(0))
     holder_id = add_entity(world, None, Status(set()))
-    world.intents.emit(GrantEffectIntent(missing_status_id, expired_effect_id))
-    world.intents.emit(GrantEffectIntent(holder_id, expired_effect_id))
+    world.intents.emit(
+        GrantEffectIntent(missing_status_id, expired_source_id, (SampleEffect(),))
+    )
+    world.intents.emit(
+        GrantEffectIntent(holder_id, expired_source_id, (SampleEffect(),))
+    )
 
     grant_effects_system(world)
 

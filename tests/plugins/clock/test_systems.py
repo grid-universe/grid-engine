@@ -1,4 +1,4 @@
-from grid_universe.plugins.clock.events import TurnLimitReached
+from grid_universe.plugins.clock.messages import TurnLimitReached
 from grid_universe.plugins.clock.resources import Clock
 from grid_universe.plugins.clock.systems import advance_clock_system
 from tests.plugins.helpers import make_world
@@ -18,4 +18,4 @@ def test_advance_clock_system_loses_at_turn_limit() -> None:
 
     advance_clock_system(world)
 
-    assert world.events.get(TurnLimitReached) == [TurnLimitReached(2)]
+    assert world.messages.get(TurnLimitReached) == [TurnLimitReached(2)]

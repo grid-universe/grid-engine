@@ -7,7 +7,7 @@ from grid_universe.plugins.ai_patrol.systems import (
 )
 from grid_universe.plugins.blocking.components import Blocking
 from grid_universe.plugins.blocking.systems import block_move_intents_system
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.systems import (
     apply_move_block_intents_system,
@@ -38,7 +38,7 @@ def test_start_patrol_moves_system_moves_multiple_steps_one_tile_at_a_time() -> 
     assert world.resources.get(PatrolMoveState).pending == {entity_id: PatrolMove(2)}
 
     world.intents.clear()
-    world.events.emit(MoveSucceeded(entity_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(MoveSucceeded(entity_id, Position(1, 0), Position(2, 0)))
 
     continue_patrol_moves_system(world)
 
@@ -110,7 +110,7 @@ def test_patrol_continuation_finishes_and_ignores_removed_patrol() -> None:
     world = make_world(width=5, height=1)
     entity_id = add_entity(world, Position(1, 0), Patrol("right", speed=2))
     world.resources.get(PatrolMoveState).pending[entity_id] = PatrolMove(1)
-    world.events.emit(MoveSucceeded(entity_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(MoveSucceeded(entity_id, Position(1, 0), Position(2, 0)))
 
     continue_patrol_moves_system(world)
 
@@ -119,20 +119,20 @@ def test_patrol_continuation_finishes_and_ignores_removed_patrol() -> None:
 
     world.resources.get(PatrolMoveState).pending[entity_id] = PatrolMove(2)
     world.remove_component(entity_id, Patrol)
-    world.events.clear()
-    world.events.emit(MoveSucceeded(entity_id, Position(2, 0), Position(3, 0)))
+    world.messages.clear()
+    world.messages.emit(MoveSucceeded(entity_id, Position(2, 0), Position(3, 0)))
 
     continue_patrol_moves_system(world)
 
     assert world.intents.get(MoveIntent) == []
 
 
-def test_patrol_bounce_ignores_unknown_entities_and_duplicate_events() -> None:
+def test_patrol_bounce_ignores_unknown_entities_and_duplicate_messages() -> None:
     world = make_world(width=4, height=1)
     entity_id = add_entity(world, Position(1, 0), Patrol("right"))
-    world.events.emit(MoveBlocked(999, Position(0, 0), Position(1, 0)))
-    world.events.emit(MoveBlocked(entity_id, Position(1, 0), Position(2, 0)))
-    world.events.emit(MoveBlocked(entity_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(MoveBlocked(999, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveBlocked(entity_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(MoveBlocked(entity_id, Position(1, 0), Position(2, 0)))
 
     bounce_blocked_patrols_system(world)
 

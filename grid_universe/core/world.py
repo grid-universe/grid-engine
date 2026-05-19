@@ -3,9 +3,10 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any, TypeVar
 
+from grid_universe.core.commands import Commands
 from grid_universe.core.entity import EntityAllocator, EntityID
-from grid_universe.core.events import EventBus
 from grid_universe.core.intents import IntentBus
+from grid_universe.core.messages import MessageBus
 from grid_universe.core.resources import Resources
 
 T = TypeVar("T")
@@ -16,8 +17,9 @@ class World:
         self.entities: set[EntityID] = set()
         self.allocator = EntityAllocator()
         self.resources = Resources()
-        self.events = EventBus()
+        self.messages = MessageBus()
         self.intents = IntentBus()
+        self.commands = Commands(self)
         self._components: dict[type[Any], dict[EntityID, Any]] = {}
 
     def clone(self) -> World:
@@ -31,11 +33,13 @@ class World:
     def clear_content(self) -> None:
         self.entities.clear()
         self.allocator = EntityAllocator()
+        self.commands.clear()
         self._components.clear()
 
     def clear_transient_state(self) -> None:
-        self.events.clear()
+        self.messages.clear()
         self.intents.clear()
+        self.commands.clear()
 
     def create_entity(self) -> EntityID:
         entity_id = self.allocator.create()
@@ -76,7 +80,7 @@ class World:
     def components(self, component_type: type[T]) -> dict[EntityID, T]:
         return self._components.setdefault(component_type, {})
 
-    def remove_entity(self, entity_id: EntityID) -> None:
+    def _remove_entity(self, entity_id: EntityID) -> None:
         self.entities.discard(entity_id)
         for store in self._components.values():
             store.pop(entity_id, None)

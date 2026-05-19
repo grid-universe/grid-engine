@@ -1,5 +1,5 @@
 from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.agent.commands import submit_agent_action
+from grid_universe.plugins.agent.api import submit_agent_action
 from grid_universe.plugins.agent.resources import AgentAction
 from tests.plugins.helpers import make_world
 

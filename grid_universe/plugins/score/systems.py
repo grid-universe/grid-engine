@@ -2,25 +2,28 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.metadata.commands import add_tag
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import add_tag
+from grid_universe.plugins.metadata.ops import (
     publish_entity_state,
     publish_entity_state_default,
     publish_world_state,
 )
 from grid_universe.plugins.pickup.components import Collectible
-from grid_universe.plugins.pickup.events import ItemCollected
+from grid_universe.plugins.pickup.messages import ItemCollected
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.events import PositionChanged
+from grid_universe.plugins.position.messages import PositionChanged
 from grid_universe.plugins.position.queries import entities_with_components_at
 from grid_universe.plugins.score.components import Cost, Reward
 from grid_universe.plugins.score.resources import Score, StepCost
 from grid_universe.plugins.terminal.resources import TerminalState
 
+COLLECTED_REWARD_READER = "grid.score.collected_reward"
+AGENT_POSITION_READER = "grid.score.agent_position"
+
 
 def collected_reward_system(world: World) -> None:
-    for event in world.events.read(ItemCollected, "grid.score.collected_reward"):
-        reward = world.get(event.item_id, Reward)
+    for message in world.messages.read(ItemCollected, COLLECTED_REWARD_READER):
+        reward = world.get(message.item_id, Reward)
         if reward is not None:
             world.resources.get(Score).value += reward.amount
 
@@ -63,11 +66,11 @@ def _is_valid_agent(world: World, agent_id: int) -> bool:
 
 
 def _agent_score_position(world: World, agent_id: EntityID) -> Position:
-    for event in reversed(
-        world.events.read(PositionChanged, "grid.score.agent_position")
+    for message in reversed(
+        world.messages.read(PositionChanged, AGENT_POSITION_READER)
     ):
-        if event.entity_id == agent_id:
-            return event.to_position
+        if message.entity_id == agent_id:
+            return message.to_position
     position = world.get(agent_id, Position)
     assert position is not None
     return position
@@ -87,8 +90,3 @@ def publish_reward_metadata_system(world: World) -> None:
         add_tag(world, entity_id, "reward")
         publish_entity_state(world, entity_id, "reward", True)
         publish_entity_state_default(world, entity_id, "item_type", "coin")
-
-
-def publish_metadata_system(world: World) -> None:
-    publish_state_system(world)
-    publish_reward_metadata_system(world)

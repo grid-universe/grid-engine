@@ -178,6 +178,59 @@ def test_app_reset_runs_init_and_finalize_schedules() -> None:
     assert calls == ["init", "finalize"]
 
 
+def test_app_applies_commands_between_systems() -> None:
+    @dataclass(frozen=True)
+    class Marker:
+        pass
+
+    app = App()
+    world = World()
+    seen: list[bool] = []
+    entity_id = world.create_entity()
+
+    def queue_marker(world: World) -> None:
+        world.commands.add_component(entity_id, Marker())
+
+    def read_marker(world: World) -> None:
+        seen.append(world.has(entity_id, Marker))
+
+    app.add_system("queue_marker", queue_marker, Schedule.ACTION)
+    app.add_system(
+        "read_marker",
+        read_marker,
+        Schedule.ACTION,
+        after={"queue_marker"},
+    )
+
+    app.finalize()
+    app.reset(world)
+    app.step(world)
+
+    assert seen == [True]
+
+
+def test_app_clears_pending_commands_when_system_stops() -> None:
+    @dataclass(frozen=True)
+    class Marker:
+        pass
+
+    app = App()
+    world = World()
+    entity_id = world.create_entity()
+
+    def stop_after_queue(world: World) -> None:
+        world.commands.add_component(entity_id, Marker())
+        raise StopStep()
+
+    app.add_system("stop_after_queue", stop_after_queue, Schedule.ACTION)
+
+    app.finalize()
+    app.reset(world)
+    app.step(world)
+
+    assert not world.has(entity_id, Marker)
+
+
 def test_app_reset_preserves_existing_resources_and_configures_once() -> None:
     @dataclass
     class CounterResource:
@@ -306,7 +359,7 @@ def test_app_step_stops_when_system_raises_stop_step() -> None:
     app.step(world)
 
     assert calls == ["guard"]
-    assert not world.intents.has_any()
+    assert world.intents.get(LeftoverIntent) == []
 
 
 def test_app_step_can_stop_from_action_resolve_and_step_end() -> None:

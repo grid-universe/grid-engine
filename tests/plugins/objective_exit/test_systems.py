@@ -19,7 +19,7 @@ def test_exit_objective_emits_win_when_agent_reaches_exit() -> None:
     assert world.resources.get(ExitObjectiveState).satisfied
 
 
-def test_exit_objective_ignores_events_when_disabled() -> None:
+def test_exit_objective_ignores_messages_when_disabled() -> None:
     world = make_world()
     add_entity(world, Position(0, 0), Agent())
     add_entity(world, Position(0, 0), Exit())

@@ -8,7 +8,7 @@ from grid_universe.plugins.inventory.systems import (
     collect_inventory_items_system,
     remove_inventory_items_system,
 )
-from grid_universe.plugins.pickup.events import ItemCollected
+from grid_universe.plugins.pickup.messages import ItemCollected
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -16,7 +16,7 @@ def test_collect_inventory_items_system_emits_add_item_intent() -> None:
     world = make_world()
     collector_id = add_entity(world, None, Inventory(set()))
     item_id = add_entity(world, None, InventoryItem())
-    world.events.emit(ItemCollected(collector_id, item_id))
+    world.messages.emit(ItemCollected(collector_id, item_id))
 
     collect_inventory_items_system(world)
 
@@ -29,7 +29,7 @@ def test_collect_inventory_items_system_requires_inventory() -> None:
     world = make_world()
     collector_id = add_entity(world)
     item_id = add_entity(world)
-    world.events.emit(ItemCollected(collector_id, item_id))
+    world.messages.emit(ItemCollected(collector_id, item_id))
 
     collect_inventory_items_system(world)
 
@@ -40,7 +40,7 @@ def test_collect_inventory_items_system_ignores_unmarked_collected_entities() ->
     world = make_world()
     collector_id = add_entity(world, None, Inventory(set()))
     item_id = add_entity(world)
-    world.events.emit(ItemCollected(collector_id, item_id))
+    world.messages.emit(ItemCollected(collector_id, item_id))
 
     collect_inventory_items_system(world)
 

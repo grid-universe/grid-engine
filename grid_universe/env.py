@@ -50,7 +50,7 @@ from grid_universe.core.app import App
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.agent.commands import submit_agent_action
+from grid_universe.plugins.agent.api import submit_agent_action
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.doorkey.actions import UseKeyAction
 from grid_universe.plugins.movement.actions import MoveAction

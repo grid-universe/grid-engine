@@ -1,7 +1,7 @@
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement_slippery.resources import (
     SlipperyMove,
@@ -36,7 +36,7 @@ def test_slippery_continuation_emits_next_slide_move() -> None:
     world.resources.get(SlipperyMoveState).pending[agent_id] = SlipperyMove(
         MoveAction("right")
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
 
     continue_slippery_moves_system(world)
 
@@ -51,7 +51,7 @@ def test_slippery_continuation_stops_at_boundary() -> None:
     world.resources.get(SlipperyMoveState).pending[agent_id] = SlipperyMove(
         MoveAction("right")
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
 
     continue_slippery_moves_system(world)
 
@@ -66,7 +66,7 @@ def test_slippery_continuation_delegates_blocking_to_move_resolution() -> None:
     world.resources.get(SlipperyMoveState).pending[agent_id] = SlipperyMove(
         MoveAction("right")
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(1, 0), Position(2, 0)))
 
     continue_slippery_moves_system(world)
 
@@ -84,7 +84,7 @@ def test_slippery_continuation_stops_after_blocked_move() -> None:
     world.resources.get(SlipperyMoveState).pending[agent_id] = SlipperyMove(
         MoveAction("right")
     )
-    world.events.emit(MoveBlocked(agent_id, Position(2, 0), Position(3, 0)))
+    world.messages.emit(MoveBlocked(agent_id, Position(2, 0), Position(3, 0)))
 
     continue_slippery_moves_system(world)
 

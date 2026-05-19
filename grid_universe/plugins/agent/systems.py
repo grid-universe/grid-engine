@@ -2,7 +2,7 @@ from grid_universe.core.schedule import StopStep
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     publish_entity_state,
 )
 from grid_universe.plugins.position.components import Position

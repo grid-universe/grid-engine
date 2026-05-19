@@ -2,7 +2,7 @@ import pytest
 
 from grid_universe.core.world import World
 from grid_universe.plugins.damage.components import Damage, Dead, Health, LethalDamage
-from grid_universe.plugins.damage.events import EntityDied
+from grid_universe.plugins.damage.messages import EntityDied
 from grid_universe.plugins.damage.intents import DamageIntent
 from grid_universe.plugins.damage.resources import DamageHitPairs
 from grid_universe.plugins.damage.systems import (
@@ -30,6 +30,7 @@ def _resolve_damage(world: World, *, mitigate: bool = False) -> None:
         mitigate_immune_damage_system(world)
     collect_damage_mitigation_intents_system(world)
     apply_damage_intents_system(world)
+    world.commands.apply()
 
 
 def test_prepare_damage_system_creates_and_clears_hit_cache() -> None:
@@ -62,7 +63,7 @@ def test_apply_damage_intents_system_marks_dead_when_health_reaches_zero() -> No
 
     assert world.get(target_id, Health) == Health(0, 10)
     assert world.has(target_id, Dead)
-    assert world.events.get(EntityDied) == [EntityDied(target_id)]
+    assert world.messages.get(EntityDied) == [EntityDied(target_id)]
 
 
 def test_apply_damage_intents_system_applies_lethal_damage() -> None:

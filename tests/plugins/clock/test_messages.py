@@ -1,4 +1,4 @@
-from grid_universe.plugins.clock.events import TurnLimitReached
+from grid_universe.plugins.clock.messages import TurnLimitReached
 
 
 def test_turn_limit_reached_captures_turn() -> None:

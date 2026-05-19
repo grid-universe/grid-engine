@@ -1,6 +1,6 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.plugins.overlap.events import EntityContacted, EntityOverlapped
+from grid_universe.plugins.overlap.messages import EntityContacted, EntityOverlapped
 from grid_universe.plugins.overlap.systems import detect_overlap_system
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.resources import PositionDelta, PositionMotion
@@ -14,8 +14,10 @@ def test_detect_overlap_system_emits_overlap_and_contact_for_shared_position() -
 
     detect_overlap_system(world)
 
-    assert world.events.get(EntityOverlapped) == [EntityOverlapped(first_id, second_id)]
-    assert world.events.get(EntityContacted) == [EntityContacted(first_id, second_id)]
+    assert world.messages.get(EntityOverlapped) == [
+        EntityOverlapped(first_id, second_id)
+    ]
+    assert world.messages.get(EntityContacted) == [EntityContacted(first_id, second_id)]
 
 
 def test_detect_overlap_system_emits_contact_when_motion_path_touches_entity() -> None:
@@ -32,8 +34,8 @@ def test_detect_overlap_system_emits_contact_when_motion_path_touches_entity() -
 
     detect_overlap_system(world)
 
-    assert world.events.get(EntityOverlapped) == []
-    assert world.events.get(EntityContacted) == [
+    assert world.messages.get(EntityOverlapped) == []
+    assert world.messages.get(EntityContacted) == [
         EntityContacted(moving_id, stationary_id)
     ]
 
@@ -47,8 +49,8 @@ def test_detect_overlap_system_emits_contact_for_position_swap() -> None:
 
     detect_overlap_system(world)
 
-    assert world.events.get(EntityOverlapped) == []
-    assert world.events.get(EntityContacted) == [EntityContacted(first_id, second_id)]
+    assert world.messages.get(EntityOverlapped) == []
+    assert world.messages.get(EntityContacted) == [EntityContacted(first_id, second_id)]
 
 
 def test_detect_overlap_system_ignores_entity_moving_into_vacated_origin() -> None:
@@ -60,8 +62,8 @@ def test_detect_overlap_system_ignores_entity_moving_into_vacated_origin() -> No
 
     detect_overlap_system(world)
 
-    assert world.events.get(EntityOverlapped) == []
-    assert world.events.get(EntityContacted) == []
+    assert world.messages.get(EntityOverlapped) == []
+    assert world.messages.get(EntityContacted) == []
 
 
 def _record_position_path(

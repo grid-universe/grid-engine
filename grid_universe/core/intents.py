@@ -44,6 +44,3 @@ class IntentBus:
 
     def has_pending(self, schedule: Schedule) -> bool:
         return self._pending_by_schedule.get(schedule, 0) > 0
-
-    def has_any(self) -> bool:
-        return bool(self._pending_by_schedule)

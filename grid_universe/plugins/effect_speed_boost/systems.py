@@ -2,24 +2,26 @@ from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.effect.components import Status
-from grid_universe.plugins.effect.commands import (
+from grid_universe.plugins.effect.ops import (
     collect_effect_powerups,
     publish_effect_metadata,
 )
-from grid_universe.plugins.effect.commands import use_effect
+from grid_universe.plugins.effect.ops import use_effect
 from grid_universe.plugins.effect_speed_boost.components import (
     GrantsSpeedBoost,
     SpeedBoost,
 )
-from grid_universe.plugins.metadata.commands import publish_entity_state
+from grid_universe.plugins.metadata.ops import publish_entity_state
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.movement.intents import OverrideMoveBudgetIntent
+
+COLLECT_SPEED_BOOST_POWERUPS_READER = "grid.effect.speed_boost.collect"
 
 
 def collect_speed_boost_powerups_system(world: World) -> None:
     collect_effect_powerups(
         world,
-        reader_id="grid.effect.speed_boost.collect",
+        reader_id=COLLECT_SPEED_BOOST_POWERUPS_READER,
         grant_type=GrantsSpeedBoost,
         make_effect=lambda grant: SpeedBoost(move_budget=grant.move_budget),
     )

@@ -2,7 +2,7 @@ from grid_universe.plugins.agent.actions import WaitAction
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.pickup.components import Collectible
-from grid_universe.plugins.pickup.events import ItemCollected
+from grid_universe.plugins.pickup.messages import ItemCollected
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.score.components import Cost, Reward
 from grid_universe.plugins.score.resources import Score, StepCost
@@ -18,7 +18,7 @@ from tests.plugins.helpers import add_entity, make_world
 def test_collected_reward_system_adds_reward() -> None:
     world = make_world()
     item_id = add_entity(world, None, Reward(10))
-    world.events.emit(ItemCollected(collector_id=1, item_id=item_id))
+    world.messages.emit(ItemCollected(collector_id=1, item_id=item_id))
 
     collected_reward_system(world)
 

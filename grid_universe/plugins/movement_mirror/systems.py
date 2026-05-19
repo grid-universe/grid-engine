@@ -4,12 +4,15 @@ from grid_universe.plugins.movement.actions import (
     Direction,
     MoveAction,
 )
-from grid_universe.plugins.movement.commands import (
+from grid_universe.plugins.movement.ops import (
     continue_step_moves,
     start_step_moves,
 )
 from grid_universe.plugins.movement_mirror.resources import MirrorMove, MirrorMoveState
 from grid_universe.plugins.position.components import Position
+
+CONTINUE_MIRROR_MOVES_READER = "grid.movement_mirror.continue_moves"
+BLOCKED_MIRROR_MOVES_READER = "grid.movement_mirror.blocked_moves"
 
 MIRROR_DIRECTIONS: dict[Direction, Direction] = {
     "left": "right",
@@ -34,6 +37,6 @@ def continue_mirror_moves_system(world: World) -> None:
         MirrorMoveState,
         MirrorMove,
         _mirror_target,
-        move_reader_id="grid.movement_mirror.continue_moves",
-        blocked_reader_id="grid.movement_mirror.blocked_moves",
+        move_reader_id=CONTINUE_MIRROR_MOVES_READER,
+        blocked_reader_id=BLOCKED_MIRROR_MOVES_READER,
     )

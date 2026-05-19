@@ -150,10 +150,12 @@ class App:
             while True:
                 for spec in self._systems_by_schedule[schedule]:
                     spec.fn(world)
+                    world.commands.apply()
                 if not world.intents.has_pending(schedule):
                     return True
         except StopStep:
             world.intents.clear()
+            world.commands.clear()
             return False
 
     def _ensure_resources(self, world: World) -> None:

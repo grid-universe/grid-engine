@@ -1,7 +1,7 @@
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import MoveBudget
 from grid_universe.plugins.movement_gravity.resources import (
@@ -37,7 +37,7 @@ def test_gravity_continuation_emits_fall_move_until_floor() -> None:
     world.resources.get(GravityMoveState).pending[agent_id] = GravityMove(
         MoveAction("right"), remaining_action_steps=1
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
 
     continue_gravity_moves_system(world)
 
@@ -56,7 +56,7 @@ def test_gravity_continuation_stops_above_blocking_tiles() -> None:
     world.resources.get(GravityMoveState).pending[agent_id] = GravityMove(
         MoveAction("right"), remaining_action_steps=1
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(1, 0), Position(1, 1)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(1, 0), Position(1, 1)))
 
     continue_gravity_moves_system(world)
 
@@ -101,7 +101,7 @@ def test_gravity_continuation_resumes_action_after_fall_and_stops_on_block() -> 
     world.resources.get(GravityMoveState).pending[agent_id] = GravityMove(
         MoveAction("right"), remaining_action_steps=2
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(1, 0), Position(1, 1)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(1, 0), Position(1, 1)))
 
     continue_gravity_moves_system(world)
 
@@ -109,8 +109,8 @@ def test_gravity_continuation_resumes_action_after_fall_and_stops_on_block() -> 
         MoveIntent(agent_id, Position(2, 1), require_agent=True)
     ]
 
-    world.events.clear()
-    world.events.emit(MoveBlocked(agent_id, Position(1, 1), Position(2, 1)))
+    world.messages.clear()
+    world.messages.emit(MoveBlocked(agent_id, Position(1, 1), Position(2, 1)))
     continue_gravity_moves_system(world)
 
     assert world.resources.get(GravityMoveState).pending == {}

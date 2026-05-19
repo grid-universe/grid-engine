@@ -10,7 +10,8 @@ class GrantEffectIntent:
     schedule: ClassVar[Schedule] = Schedule.ACTION
 
     entity_id: EntityID
-    effect_id: EntityID
+    source_id: EntityID
+    components: tuple[object, ...]
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.plugins.objective.commands import (
+from grid_universe.plugins.objective.ops import (
     register_objective_state,
 )
 from grid_universe.plugins.objective_push.components import PushGoal

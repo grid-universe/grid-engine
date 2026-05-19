@@ -1,10 +1,11 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
 from grid_universe.plugins.metadata.components import EntityRefs
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     publish_entity_state,
 )
 from grid_universe.plugins.effect.components import Status, TimeLimit, UsageLimit
+from grid_universe.plugins.effect.ops import spawn_effect
 from grid_universe.plugins.effect.queries import valid_effect
 from grid_universe.plugins.effect.intents import (
     GrantEffectIntent,
@@ -52,12 +53,13 @@ def grant_effects_system(world: World) -> None:
         status = world.get(intent.entity_id, Status)
         if status is None:
             continue
-        if not valid_effect(world, intent.effect_id):
+        if not valid_effect(world, intent.source_id):
             continue
+        effect_id = spawn_effect(world, intent.source_id, *intent.components)
         world.set_component(
             intent.entity_id,
             Status,
-            Status(status.effect_ids | {intent.effect_id}),
+            Status(status.effect_ids | {effect_id}),
         )
 
 

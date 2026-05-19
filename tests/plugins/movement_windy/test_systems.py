@@ -1,6 +1,6 @@
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import MoveBudget
 from grid_universe.plugins.movement_windy import systems
@@ -72,7 +72,7 @@ def test_windy_continuation_can_emit_extra_random_wind_step(monkeypatch) -> None
         remaining_action_steps=1,
         wind_pending=True,
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
 
     continue_windy_moves_system(world)
 
@@ -95,7 +95,7 @@ def test_windy_continuation_finishes_when_no_wind_applies(monkeypatch) -> None:
         remaining_action_steps=1,
         wind_pending=True,
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
 
     continue_windy_moves_system(world)
 
@@ -142,7 +142,7 @@ def test_windy_continuation_handles_block_and_action_budget(monkeypatch) -> None
         remaining_action_steps=2,
         wind_pending=True,
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
 
     continue_windy_moves_system(world)
 
@@ -150,8 +150,8 @@ def test_windy_continuation_handles_block_and_action_budget(monkeypatch) -> None
         MoveIntent(agent_id, Position(2, 0), require_agent=True)
     ]
 
-    world.events.clear()
-    world.events.emit(MoveBlocked(agent_id, Position(1, 0), Position(2, 0)))
+    world.messages.clear()
+    world.messages.emit(MoveBlocked(agent_id, Position(1, 0), Position(2, 0)))
     continue_windy_moves_system(world)
 
     assert world.resources.get(WindyMoveState).pending == {}
@@ -166,7 +166,7 @@ def test_windy_continuation_skips_out_of_bounds_wind(monkeypatch) -> None:
         remaining_action_steps=1,
         wind_pending=True,
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(1, 0)))
 
     continue_windy_moves_system(world)
 

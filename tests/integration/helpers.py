@@ -1,7 +1,7 @@
 from grid_universe.env import Action, to_plugin_action
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
-from grid_universe.plugins.agent.commands import submit_agent_action
+from grid_universe.plugins.agent.api import submit_agent_action
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.gridstate.convert import to_world
 from grid_universe.gridstate.entity import BaseEntity

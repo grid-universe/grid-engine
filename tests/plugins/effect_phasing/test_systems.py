@@ -8,14 +8,14 @@ from grid_universe.plugins.effect_phasing.systems import (
     phase_move_intents_system,
 )
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.movement.events import MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveSucceeded
 from grid_universe.plugins.movement.intents import BypassMoveIntent, MoveIntent
 from grid_universe.plugins.movement.systems import (
     apply_move_block_intents_system,
     apply_move_bypass_intents_system,
     resolve_move_intents_system,
 )
-from grid_universe.plugins.pickup.events import ItemCollected
+from grid_universe.plugins.pickup.messages import ItemCollected
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
 from grid_universe.plugins.effect.components import Status, UsageLimit
@@ -23,20 +23,16 @@ from grid_universe.plugins.effect.intents import GrantEffectIntent
 from tests.plugins.helpers import add_entity, make_world
 
 
-def test_collect_phasing_powerups_system_spawns_active_effect() -> None:
+def test_collect_phasing_powerups_system_emits_grant_intent() -> None:
     world = make_world()
     collector_id = add_entity(world, None, Status(set()))
     item_id = add_entity(world, None, GrantsPhasing(), UsageLimit(2))
-    world.events.emit(ItemCollected(collector_id, item_id))
+    world.messages.emit(ItemCollected(collector_id, item_id))
 
     collect_phasing_powerups_system(world)
 
     grant_intents = world.intents.get(GrantEffectIntent)
-    assert len(grant_intents) == 1
-    effect_id = grant_intents[0].effect_id
-    assert grant_intents == [GrantEffectIntent(collector_id, effect_id)]
-    assert world.get(effect_id, Phasing) == Phasing()
-    assert world.get(effect_id, UsageLimit) == UsageLimit(2)
+    assert grant_intents == [GrantEffectIntent(collector_id, item_id, (Phasing(),))]
     assert world.intents.get(RemoveEntityIntent) == [RemoveEntityIntent(item_id)]
 
 
@@ -67,7 +63,7 @@ def test_phasing_bypass_allows_movement_through_blocking() -> None:
     apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(1, 0)
-    assert world.events.get(MoveSucceeded) == [
+    assert world.messages.get(MoveSucceeded) == [
         MoveSucceeded(entity_id, Position(0, 0), Position(1, 0))
     ]
 

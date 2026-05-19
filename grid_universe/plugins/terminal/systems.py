@@ -1,15 +1,18 @@
 from grid_universe.core.schedule import StopStep
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.clock.events import TurnLimitReached
+from grid_universe.plugins.clock.messages import TurnLimitReached
 from grid_universe.plugins.damage.components import Dead
-from grid_universe.plugins.damage.events import EntityDied
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.damage.messages import EntityDied
+from grid_universe.plugins.metadata.ops import (
     publish_world_state,
 )
 from grid_universe.plugins.movement.intents import CancelMoveContinuationIntent
 from grid_universe.plugins.terminal.intents import LoseIntent, WinIntent
 from grid_universe.plugins.terminal.resources import TerminalState
+
+LOSE_ON_AGENT_DIED_READER = "grid.terminal.lose_dead"
+LOSE_ON_TURN_LIMIT_READER = "grid.terminal.lose_turn_limit"
 
 
 def guard_terminal_step_system(world: World) -> None:
@@ -26,16 +29,16 @@ def guard_terminal_step_system(world: World) -> None:
 def lose_on_agent_died_system(world: World) -> None:
     context = world.resources.get(AgentAction)
     if any(
-        event.entity_id == context.agent_id
-        for event in world.events.read(EntityDied, "grid.terminal.lose_dead")
+        message.entity_id == context.agent_id
+        for message in world.messages.read(EntityDied, LOSE_ON_AGENT_DIED_READER)
     ):
         world.intents.emit(LoseIntent())
 
 
 def lose_on_turn_limit_system(world: World) -> None:
     terminal = world.resources.get(TerminalState)
-    if not terminal.win and world.events.read(
-        TurnLimitReached, "grid.terminal.lose_turn_limit"
+    if not terminal.win and world.messages.read(
+        TurnLimitReached, LOSE_ON_TURN_LIMIT_READER
     ):
         terminal.lose = True
 

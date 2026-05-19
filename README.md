@@ -148,7 +148,7 @@ The action pipeline runs in this order:
 5. `CLEANUP` – remove entities marked for lifecycle cleanup
 6. `FINALIZE` – update observation resources for env/app consumers
 
-Entities are integer IDs, components live in typed stores, and plugins communicate through resources, intents, and events.
+Entities are integer IDs, components live in typed stores, structural mutations flow through deferred commands, and plugins communicate through resources, intents, and messages.
 
 ---
 
@@ -169,7 +169,7 @@ Entities are integer IDs, components live in typed stores, and plugins communica
 - **Observation**: Add or extend observation plugins that write resources during `FINALIZE`.
 
 **Rules**: derive randomness from explicit seeds; update positions through
-position intents/events; no global state.
+position intents/messages; no global state.
 
 
 
@@ -181,7 +181,7 @@ position intents/events; no global state.
 grid_universe/
   step.py                     # Thin world step wrapper
   actions.py                  # Action enum
-  core/                       # App, scheduler, world, resources, events, intents
+  core/                       # App, scheduler, world, commands, resources, messages, intents
   env.py                      # Gymnasium wrapper
   plugins/                    # Self-contained gameplay and observation plugins
   examples/                   # maze.py, gameplay_levels.py, cipher_objective_levels.py

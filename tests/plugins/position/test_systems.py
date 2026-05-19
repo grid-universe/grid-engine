@@ -1,6 +1,6 @@
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.events import PositionChanged
+from grid_universe.plugins.position.messages import PositionChanged
 from grid_universe.plugins.position.intents import (
     RemovePositionIntent,
     SetPositionIntent,
@@ -56,7 +56,7 @@ def test_snapshot_position_system_updates_previous_positions() -> None:
     assert world.resources.get(PositionMotion).deltas == []
 
 
-def test_apply_position_resolve_intents_system_sets_positions_and_emits_events() -> (
+def test_apply_position_resolve_intents_system_sets_positions_and_emits_messages() -> (
     None
 ):
     world = make_world()
@@ -66,7 +66,7 @@ def test_apply_position_resolve_intents_system_sets_positions_and_emits_events()
     apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(2, 1)
-    assert world.events.get(PositionChanged) == [
+    assert world.messages.get(PositionChanged) == [
         PositionChanged(entity_id, Position(1, 1), Position(2, 1))
     ]
     motion = world.resources.get(PositionMotion)
@@ -90,7 +90,7 @@ def test_apply_position_resolve_intents_system_ignores_noop_and_adds_new_positio
 
     apply_position_resolve_intents_system(world)
 
-    assert world.events.get(PositionChanged) == []
+    assert world.messages.get(PositionChanged) == []
     assert world.resources.get(PositionIndex).index == {Position(1, 1): [entity_id]}
 
     new_entity_id = add_entity(world, None)
@@ -99,7 +99,7 @@ def test_apply_position_resolve_intents_system_ignores_noop_and_adds_new_positio
     apply_position_resolve_intents_system(world)
 
     assert world.get(new_entity_id, Position) == Position(2, 1)
-    assert world.events.get(PositionChanged) == []
+    assert world.messages.get(PositionChanged) == []
 
 
 def test_apply_position_resolve_intents_system_combines_motion_path() -> None:

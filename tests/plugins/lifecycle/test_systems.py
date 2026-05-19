@@ -7,7 +7,7 @@ from grid_universe.plugins.position.systems import (
 from tests.plugins.helpers import add_entity, make_world
 
 
-def test_remove_entities_system_removes_entity_components_position_and_emits_events() -> (
+def test_remove_entities_system_removes_entity_components_position_and_emits_messages() -> (
     None
 ):
     world = make_world()
@@ -16,6 +16,7 @@ def test_remove_entities_system_removes_entity_components_position_and_emits_eve
 
     remove_positions_for_removed_entities_system(world)
     remove_entities_system(world)
+    world.commands.apply()
 
     assert entity_id not in world.entities
     assert world.get(entity_id, Position) is None
@@ -27,5 +28,6 @@ def test_remove_entities_system_drains_remove_intents() -> None:
     world.intents.emit(RemoveEntityIntent(entity_id))
 
     remove_entities_system(world)
+    world.commands.apply()
 
     assert world.intents.get(RemoveEntityIntent) == []

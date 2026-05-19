@@ -1,6 +1,6 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import (
     BlockMoveIntent,
     BypassMoveIntent,
@@ -13,7 +13,7 @@ from grid_universe.plugins.movement.resources import (
     MoveBudget,
     MoveBypasses,
 )
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     publish_world_state,
 )
 from grid_universe.plugins.position.components import Position
@@ -55,7 +55,7 @@ def resolve_move_intents_system(world: World) -> None:
     positions = world.components(Position)
     grid = world.resources.get(GridConfig)
     blocks = world.resources.get(MoveBlocks).values
-    emit_event = world.events.emit
+    emit_message = world.messages.emit
     emit_intent = world.intents.emit
     agents: dict[int, Agent] | None = None
 
@@ -70,13 +70,13 @@ def resolve_move_intents_system(world: World) -> None:
                 continue
         target = intent.to_position
         if not (0 <= target.x < grid.width and 0 <= target.y < grid.height):
-            emit_event(MoveBlocked(intent.entity_id, from_position, target))
+            emit_message(MoveBlocked(intent.entity_id, from_position, target))
             continue
         if (intent.entity_id, target) in blocks:
-            emit_event(MoveBlocked(intent.entity_id, from_position, target))
+            emit_message(MoveBlocked(intent.entity_id, from_position, target))
             continue
         emit_intent(SetPositionIntent(intent.entity_id, target))
-        emit_event(MoveSucceeded(intent.entity_id, from_position, target))
+        emit_message(MoveSucceeded(intent.entity_id, from_position, target))
 
 
 def publish_state_system(world: World) -> None:

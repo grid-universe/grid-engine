@@ -1,5 +1,5 @@
 from grid_universe.core.world import World
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     add_tag,
     publish_entity_state,
     publish_entity_state_default,

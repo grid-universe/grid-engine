@@ -1,6 +1,6 @@
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import MoveBudget
 from grid_universe.plugins.movement_wraparound.resources import (
@@ -37,7 +37,7 @@ def test_wraparound_continuation_emits_next_move() -> None:
     world.resources.get(WraparoundMoveState).pending[agent_id] = WraparoundMove(
         MoveAction("left"), remaining_steps=1
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(2, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(2, 0)))
 
     continue_wraparound_moves_system(world)
 
@@ -72,7 +72,7 @@ def test_wraparound_continuation_keeps_remaining_steps_and_stops_when_blocked() 
     world.resources.get(WraparoundMoveState).pending[agent_id] = WraparoundMove(
         MoveAction("left"), remaining_steps=2
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(0, 0), Position(2, 0)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(0, 0), Position(2, 0)))
 
     continue_wraparound_moves_system(world)
 
@@ -83,8 +83,8 @@ def test_wraparound_continuation_keeps_remaining_steps_and_stops_when_blocked() 
         agent_id: WraparoundMove(MoveAction("left"), remaining_steps=1)
     }
 
-    world.events.clear()
-    world.events.emit(MoveBlocked(agent_id, Position(2, 0), Position(1, 0)))
+    world.messages.clear()
+    world.messages.emit(MoveBlocked(agent_id, Position(2, 0), Position(1, 0)))
     continue_wraparound_moves_system(world)
 
     assert world.resources.get(WraparoundMoveState).pending == {}

@@ -1,7 +1,7 @@
 from grid_universe.core.world import World
-from grid_universe.plugins.clock.events import TurnLimitReached
+from grid_universe.plugins.clock.messages import TurnLimitReached
 from grid_universe.plugins.clock.resources import Clock
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     publish_world_state,
 )
 
@@ -10,7 +10,7 @@ def advance_clock_system(world: World) -> None:
     clock = world.resources.get(Clock)
     clock.turn += 1
     if clock.turn_limit is not None and clock.turn >= clock.turn_limit:
-        world.events.emit(TurnLimitReached(clock.turn))
+        world.messages.emit(TurnLimitReached(clock.turn))
 
 
 def publish_state_system(world: World) -> None:

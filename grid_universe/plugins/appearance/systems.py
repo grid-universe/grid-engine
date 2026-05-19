@@ -1,9 +1,9 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.appearance.components import Appearance, DirectionIndicator
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     publish_entity_state,
 )
-from grid_universe.plugins.movement.events import MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveSucceeded
 
 
 def _sign(value: int) -> int:
@@ -18,18 +18,18 @@ def update_direction_indicators_system(world: World) -> None:
     indicators = world.components(DirectionIndicator)
     indicators.clear()
 
-    for event in world.events.get(MoveSucceeded):
-        dx = _sign(event.to_position.x - event.from_position.x)
-        dy = _sign(event.to_position.y - event.from_position.y)
+    for message in world.messages.get(MoveSucceeded):
+        dx = _sign(message.to_position.x - message.from_position.x)
+        dy = _sign(message.to_position.y - message.from_position.y)
         direction = (dx, dy)
         if direction == (0, 0):
             continue
 
-        current = indicators.get(event.entity_id)
+        current = indicators.get(message.entity_id)
         if current is None or current.direction != direction:
-            indicators[event.entity_id] = DirectionIndicator(direction=direction)
+            indicators[message.entity_id] = DirectionIndicator(direction=direction)
         else:
-            indicators[event.entity_id] = DirectionIndicator(
+            indicators[message.entity_id] = DirectionIndicator(
                 direction=direction,
                 count=current.count + 1,
             )

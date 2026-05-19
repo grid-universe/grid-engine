@@ -16,8 +16,6 @@ def test_validate_action_agent_system_accepts_positioned_agents() -> None:
 
     validate_action_agent_system(world)
 
-    assert not world.intents.has_any()
-
 
 def test_validate_action_agent_system_stops_invalid_agents() -> None:
     world = make_world()

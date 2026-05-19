@@ -1,6 +1,6 @@
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import MoveBudget
 from grid_universe.plugins.movement_mirror.resources import MirrorMove, MirrorMoveState
@@ -47,7 +47,7 @@ def test_mirror_continuation_emits_next_move() -> None:
     world.resources.get(MirrorMoveState).pending[agent_id] = MirrorMove(
         MoveAction("left"), remaining_steps=1
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(1, 1), Position(2, 1)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(1, 1), Position(2, 1)))
 
     continue_mirror_moves_system(world)
 
@@ -82,7 +82,7 @@ def test_mirror_continuation_keeps_remaining_steps_and_stops_when_blocked() -> N
     world.resources.get(MirrorMoveState).pending[agent_id] = MirrorMove(
         MoveAction("left"), remaining_steps=2
     )
-    world.events.emit(MoveSucceeded(agent_id, Position(1, 1), Position(2, 1)))
+    world.messages.emit(MoveSucceeded(agent_id, Position(1, 1), Position(2, 1)))
 
     continue_mirror_moves_system(world)
 
@@ -93,8 +93,8 @@ def test_mirror_continuation_keeps_remaining_steps_and_stops_when_blocked() -> N
         agent_id: MirrorMove(MoveAction("left"), remaining_steps=1)
     }
 
-    world.events.clear()
-    world.events.emit(MoveBlocked(agent_id, Position(2, 1), Position(3, 1)))
+    world.messages.clear()
+    world.messages.emit(MoveBlocked(agent_id, Position(2, 1), Position(3, 1)))
     continue_mirror_moves_system(world)
 
     assert world.resources.get(MirrorMoveState).pending == {}

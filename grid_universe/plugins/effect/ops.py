@@ -7,8 +7,8 @@ from grid_universe.plugins.effect.components import Status, TimeLimit, UsageLimi
 from grid_universe.plugins.effect.intents import GrantEffectIntent, UseEffectIntent
 from grid_universe.plugins.effect.queries import first_effect, valid_effect
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.metadata.commands import add_tag, publish_entity_state
-from grid_universe.plugins.pickup.events import ItemCollected
+from grid_universe.plugins.metadata.ops import add_tag, publish_entity_state
+from grid_universe.plugins.pickup.messages import ItemCollected
 
 GrantT = TypeVar("GrantT")
 EffectT = TypeVar("EffectT")
@@ -21,14 +21,12 @@ def spawn_effect(
     source_id: EntityID,
     *components: object,
 ) -> EntityID:
-    effect_id = world.create_entity()
-    for component in components:
-        world.add_component(effect_id, component)
+    effect_components = list(components)
     for component_type in (TimeLimit, UsageLimit):
         limit = world.get(source_id, component_type)
         if limit is not None:
-            world.add_component(effect_id, limit)
-    return effect_id
+            effect_components.append(limit)
+    return world.commands.spawn(*effect_components)
 
 
 def use_effect(
@@ -50,16 +48,19 @@ def collect_effect_powerups(
     grant_type: type[GrantT],
     make_effect: EffectFactory[GrantT],
 ) -> None:
-    for event in world.events.read(ItemCollected, reader_id):
-        grant = world.get(event.item_id, grant_type)
+    for message in world.messages.read(ItemCollected, reader_id):
+        grant = world.get(message.item_id, grant_type)
         if grant is None:
             continue
-        if world.get(event.collector_id, Status) is not None and valid_effect(
-            world, event.item_id
+        if world.get(message.collector_id, Status) is not None and valid_effect(
+            world, message.item_id
         ):
-            effect_id = spawn_effect(world, event.item_id, make_effect(grant))
-            world.intents.emit(GrantEffectIntent(event.collector_id, effect_id))
-        world.intents.emit(RemoveEntityIntent(event.item_id))
+            world.intents.emit(
+                GrantEffectIntent(
+                    message.collector_id, message.item_id, (make_effect(grant),)
+                )
+            )
+        world.intents.emit(RemoveEntityIntent(message.item_id))
 
 
 def publish_effect_metadata(

@@ -3,7 +3,7 @@ from grid_universe.plugins.appearance.plugin import AppearancePlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 
 
-def test_appearance_plugin_depends_on_movement_events() -> None:
+def test_appearance_plugin_depends_on_movement_messages() -> None:
     app = App()
 
     app.add_plugin(AppearancePlugin())

@@ -1,6 +1,6 @@
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.intents import OverrideMoveBudgetIntent
 from grid_universe.plugins.movement.resources import (
@@ -44,7 +44,7 @@ def test_apply_move_budget_overrides_system_uses_last_override() -> None:
     assert world.intents.get(OverrideMoveBudgetIntent) == []
 
 
-def test_resolve_move_intents_moves_entities_and_emits_events() -> None:
+def test_resolve_move_intents_moves_entities_and_emits_messages() -> None:
     world = make_world()
     entity_id = add_entity(world, Position(1, 1))
     world.intents.emit(MoveIntent(entity_id, Position(2, 1)))
@@ -53,7 +53,7 @@ def test_resolve_move_intents_moves_entities_and_emits_events() -> None:
     apply_position_resolve_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(2, 1)
-    assert world.events.get(MoveSucceeded) == [
+    assert world.messages.get(MoveSucceeded) == [
         MoveSucceeded(entity_id, Position(1, 1), Position(2, 1))
     ]
 
@@ -65,8 +65,8 @@ def test_resolve_move_intents_ignores_entities_without_position() -> None:
 
     resolve_move_intents_system(world)
 
-    assert world.events.get(MoveSucceeded) == []
-    assert world.events.get(MoveBlocked) == []
+    assert world.messages.get(MoveSucceeded) == []
+    assert world.messages.get(MoveBlocked) == []
 
 
 def test_resolve_move_intents_blocks_out_of_bounds_moves() -> None:
@@ -77,7 +77,7 @@ def test_resolve_move_intents_blocks_out_of_bounds_moves() -> None:
     resolve_move_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(0, 0)
-    assert world.events.get(MoveBlocked) == [
+    assert world.messages.get(MoveBlocked) == [
         MoveBlocked(entity_id, Position(0, 0), Position(-1, 0))
     ]
 
@@ -93,7 +93,7 @@ def test_resolve_move_intents_honors_blocking_plugin_marks() -> None:
     resolve_move_intents_system(world)
 
     assert world.get(entity_id, Position) == Position(0, 0)
-    assert world.events.get(MoveBlocked) == [
+    assert world.messages.get(MoveBlocked) == [
         MoveBlocked(entity_id, Position(0, 0), Position(1, 0))
     ]
 

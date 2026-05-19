@@ -1,6 +1,6 @@
 from grid_universe.examples.gameplay_levels import build_level_basic_movement
 from grid_universe.plugins.appearance.components import Appearance, DirectionIndicator
-from grid_universe.plugins.metadata.commands import add_tag, set_group
+from grid_universe.plugins.metadata.ops import add_tag, set_group
 from grid_universe.plugins.metadata.components import Tags
 from grid_universe.plugins.observation_image.renderer import (
     ImageRenderer,

@@ -1,15 +1,15 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.appearance.components import DirectionIndicator
 from grid_universe.plugins.appearance.systems import update_direction_indicators_system
-from grid_universe.plugins.movement.events import MoveSucceeded
+from grid_universe.plugins.movement.messages import MoveSucceeded
 from grid_universe.plugins.position.components import Position
 
 
-def test_update_direction_indicators_uses_latest_move_events() -> None:
+def test_update_direction_indicators_uses_latest_move_messages() -> None:
     world = World()
     entity_id = world.create_entity()
-    world.events.emit(MoveSucceeded(entity_id, Position(0, 0), Position(1, 0)))
-    world.events.emit(MoveSucceeded(entity_id, Position(1, 0), Position(2, 0)))
+    world.messages.emit(MoveSucceeded(entity_id, Position(0, 0), Position(1, 0)))
+    world.messages.emit(MoveSucceeded(entity_id, Position(1, 0), Position(2, 0)))
 
     update_direction_indicators_system(world)
 

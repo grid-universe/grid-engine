@@ -25,6 +25,3 @@ class Resources:
 
     def has(self, resource_type: type[object]) -> bool:
         return resource_type in self._values
-
-    def clear(self) -> None:
-        self._values.clear()

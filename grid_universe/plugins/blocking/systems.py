@@ -11,11 +11,12 @@ from grid_universe.plugins.movement.intents import BlockMoveIntent, MoveIntent
 from grid_universe.plugins.movement.resources import MoveBypasses
 from grid_universe.plugins.overlap.components import Body
 from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.events import PositionChanged
+from grid_universe.plugins.position.messages import PositionChanged
 from grid_universe.plugins.position.queries import in_bounds
 from grid_universe.plugins.position.resources import GridConfig, PositionIndex
 
 MoveKey = tuple[EntityID, Position]
+SYNC_OCCUPANCY_READER = "grid.blocking.sync"
 
 
 def rebuild_occupancy_index_system(world: World) -> None:
@@ -38,24 +39,24 @@ def rebuild_occupancy_index_system(world: World) -> None:
 
 def sync_occupancy_index_system(world: World) -> None:
     occupancy = world.resources.get(OccupancyIndex)
-    for event in world.events.read(PositionChanged, "grid.blocking.sync"):
+    for message in world.messages.read(PositionChanged, SYNC_OCCUPANCY_READER):
         _discard_entity(
             occupancy.blockers_by_position,
-            event.from_position,
-            event.entity_id,
+            message.from_position,
+            message.entity_id,
         )
         _discard_entity(
             occupancy.bodies_by_position,
-            event.from_position,
-            event.entity_id,
+            message.from_position,
+            message.entity_id,
         )
-        if world.has(event.entity_id, Blocking):
-            occupancy.blockers_by_position.setdefault(event.to_position, set()).add(
-                event.entity_id
+        if world.has(message.entity_id, Blocking):
+            occupancy.blockers_by_position.setdefault(message.to_position, set()).add(
+                message.entity_id
             )
-        if world.has(event.entity_id, Body):
-            occupancy.bodies_by_position.setdefault(event.to_position, set()).add(
-                event.entity_id
+        if world.has(message.entity_id, Body):
+            occupancy.bodies_by_position.setdefault(message.to_position, set()).add(
+                message.entity_id
             )
 
 
@@ -173,7 +174,7 @@ def remove_blocking_system(world: World) -> None:
                 position,
                 intent.entity_id,
             )
-        world.remove_component(intent.entity_id, Blocking)
+        world.commands.remove_component(intent.entity_id, Blocking)
         world.resources.get(OccupancyIndex).blocking_entity_ids.discard(
             intent.entity_id
         )

@@ -33,12 +33,3 @@ def test_resources_raise_for_missing_required_resource() -> None:
 
     with pytest.raises(ResourceError, match="Counter"):
         resources.get(Counter)
-
-
-def test_resources_clear_removes_all_values() -> None:
-    resources = Resources()
-    resources.add(Counter(1))
-
-    resources.clear()
-
-    assert not resources.has(Counter)

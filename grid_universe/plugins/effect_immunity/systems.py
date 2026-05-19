@@ -1,18 +1,20 @@
 from grid_universe.core.world import World
 from grid_universe.plugins.damage.intents import DamageIntent, MitigateDamageIntent
 from grid_universe.plugins.effect.components import Status
-from grid_universe.plugins.effect.commands import (
+from grid_universe.plugins.effect.ops import (
     collect_effect_powerups,
     publish_effect_metadata,
 )
-from grid_universe.plugins.effect.commands import use_effect
+from grid_universe.plugins.effect.ops import use_effect
 from grid_universe.plugins.effect_immunity.components import GrantsImmunity, Immunity
+
+COLLECT_IMMUNITY_POWERUPS_READER = "grid.effect.immunity.collect"
 
 
 def collect_immunity_powerups_system(world: World) -> None:
     collect_effect_powerups(
         world,
-        reader_id="grid.effect.immunity.collect",
+        reader_id=COLLECT_IMMUNITY_POWERUPS_READER,
         grant_type=GrantsImmunity,
         make_effect=lambda _grant: Immunity(),
     )

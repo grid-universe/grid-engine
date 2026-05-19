@@ -4,23 +4,25 @@ from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.blocking.intents import RemoveBlockingIntent
 from grid_universe.plugins.doorkey.actions import UseKeyAction
 from grid_universe.plugins.doorkey.components import Key, Locked
-from grid_universe.plugins.doorkey.events import EntityUnlocked
+from grid_universe.plugins.doorkey.messages import EntityUnlocked
 from grid_universe.plugins.doorkey.intents import UnlockIntent
 from grid_universe.plugins.inventory.components import Inventory
 from grid_universe.plugins.inventory.intents import (
     RemoveInventoryItemIntent,
 )
 from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.metadata.commands import (
+from grid_universe.plugins.metadata.ops import (
     add_tag,
     publish_entity_state,
     remove_group,
     remove_tag,
     set_group,
 )
-from grid_universe.plugins.pickup.events import ItemCollected
+from grid_universe.plugins.pickup.messages import ItemCollected
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.queries import entities_with_components_at
+
+COLLECT_KEYS_READER = "grid.doorkey.collect_keys"
 
 
 def _key_with_id(
@@ -40,11 +42,11 @@ def _key_with_id(
 
 
 def collect_keys_system(world: World) -> None:
-    for event in world.events.read(ItemCollected, "grid.doorkey.collect_keys"):
-        if not world.has(event.item_id, Key):
+    for message in world.messages.read(ItemCollected, COLLECT_KEYS_READER):
+        if not world.has(message.item_id, Key):
             continue
-        if world.get(event.collector_id, Inventory) is None:
-            world.intents.emit(RemoveEntityIntent(event.item_id))
+        if world.get(message.collector_id, Inventory) is None:
+            world.intents.emit(RemoveEntityIntent(message.item_id))
 
 
 def collect_unlock_intents_system(world: World) -> None:
@@ -69,14 +71,14 @@ def collect_unlock_intents_system(world: World) -> None:
 
 def unlock_system(world: World) -> None:
     for intent in world.intents.drain(UnlockIntent):
-        world.remove_component(intent.locked_id, Locked)
-        world.remove_component(intent.key_id, Key)
+        world.commands.remove_component(intent.locked_id, Locked)
+        world.commands.remove_component(intent.key_id, Key)
         remove_tag(world, intent.locked_id, "locked")
         remove_group(world, intent.locked_id, "key")
         world.intents.emit(RemoveBlockingIntent(intent.locked_id))
         world.intents.emit(RemoveInventoryItemIntent(intent.agent_id, intent.key_id))
         world.intents.emit(RemoveEntityIntent(intent.key_id))
-        world.events.emit(EntityUnlocked(intent.locked_id, intent.key_id))
+        world.messages.emit(EntityUnlocked(intent.locked_id, intent.key_id))
 
 
 def publish_metadata_system(world: World) -> None:
