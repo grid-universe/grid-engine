@@ -23,6 +23,17 @@ def test_add_tag_merges_existing_tags() -> None:
     assert world.get(entity_id, Tags) == Tags(frozenset({"locked", "required"}))
 
 
+def test_add_tag_keeps_existing_tag_component() -> None:
+    world = World()
+    entity_id = world.create_entity()
+    tags = Tags(frozenset({"locked"}))
+    world.add_component(entity_id, tags)
+
+    add_tag(world, entity_id, "locked")
+
+    assert world.get(entity_id, Tags) is tags
+
+
 def test_set_group_replaces_group_membership() -> None:
     world = World()
     entity_id = world.create_entity()

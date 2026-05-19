@@ -64,7 +64,8 @@ def grant_effects_system(world: World) -> None:
 def effect_cleanup_system(world: World) -> None:
     time_limits = world.components(TimeLimit)
     usage_limits = world.components(UsageLimit)
-    for entity_id, status in list(world.components(Status).items()):
+    statuses = world.components(Status)
+    for entity_id, status in list(statuses.items()):
         effect_ids = set(status.effect_ids)
         removed: set[int] = set()
         for effect_id in list(effect_ids):
@@ -78,7 +79,9 @@ def effect_cleanup_system(world: World) -> None:
             if orphaned or expired:
                 effect_ids.remove(effect_id)
                 removed.add(effect_id)
-        world.components(Status)[entity_id] = Status(effect_ids)
+        if not removed:
+            continue
+        statuses[entity_id] = Status(effect_ids)
         for effect_id in removed:
             world.intents.emit(RemoveEntityIntent(effect_id))
 

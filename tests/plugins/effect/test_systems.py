@@ -112,3 +112,15 @@ def test_effect_cleanup_system_removes_expired_and_orphaned_effects() -> None:
         RemoveEntityIntent(expired_id),
         RemoveEntityIntent(orphaned_id),
     }
+
+
+def test_effect_cleanup_system_keeps_unchanged_status_component() -> None:
+    world = make_world()
+    effect_id = add_entity(world, None, SampleEffect(), TimeLimit(1))
+    status = Status({effect_id})
+    holder_id = add_entity(world, None, status)
+
+    effect_cleanup_system(world)
+
+    assert world.get(holder_id, Status) is status
+    assert world.intents.get(RemoveEntityIntent) == []

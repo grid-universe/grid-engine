@@ -6,9 +6,11 @@ from grid_universe.plugins.metadata.resources import WorldPublishedState
 
 def add_tag(world: World, entity_id: EntityID, value: str) -> None:
     current = world.get(entity_id, Tags)
-    values = set(current.values) if current is not None else set()
-    values.add(value)
-    world.set_component(entity_id, Tags, Tags(frozenset(values)))
+    if current is not None and value in current.values:
+        return
+
+    values = frozenset({value}) if current is None else current.values | {value}
+    world.set_component(entity_id, Tags, Tags(values))
 
 
 def remove_tag(world: World, entity_id: EntityID, value: str) -> None:
