@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -21,7 +20,6 @@ from grid_universe.plugins.overlap.plugin import OverlapPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
 
 
-@dataclass(frozen=True)
 class BlockingPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         MovementPlugin,

@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -21,7 +20,6 @@ from grid_universe.plugins.terminal.systems import (
 from grid_universe.plugins.terminal.resources import TerminalState
 
 
-@dataclass(frozen=True)
 class TerminalPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,

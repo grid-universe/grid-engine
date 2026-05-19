@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType
@@ -11,7 +10,6 @@ from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
 
 
-@dataclass(frozen=True)
 class AppearancePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin, MovementPlugin)
 

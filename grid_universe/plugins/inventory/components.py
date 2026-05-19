@@ -1,11 +1,11 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from grid_universe.core.entity import EntityID
 
 
-@dataclass(frozen=True)
+@dataclass
 class Inventory:
-    item_ids: set[EntityID]
+    item_ids: set[EntityID] = field(default_factory=set)
 
 
 @dataclass(frozen=True)

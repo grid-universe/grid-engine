@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType
@@ -13,7 +12,6 @@ from grid_universe.plugins.ai_path_chase.systems import (
 )
 
 
-@dataclass(frozen=True)
 class PathChaseAIPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         BlockingPlugin,

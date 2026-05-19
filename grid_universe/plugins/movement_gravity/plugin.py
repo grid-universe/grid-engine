@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -18,7 +17,6 @@ from grid_universe.plugins.movement_gravity.systems import (
 from grid_universe.plugins.position.plugin import PositionPlugin
 
 
-@dataclass(frozen=True)
 class GravityMovementPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,

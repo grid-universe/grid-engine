@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -18,7 +17,6 @@ from grid_universe.plugins.ai_patrol.systems import (
 )
 
 
-@dataclass(frozen=True)
 class PatrolAIPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         BlockingPlugin,

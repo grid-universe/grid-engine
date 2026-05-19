@@ -201,14 +201,15 @@ def load_gridstate(world: World, gridstate: GridState) -> World:
                     name: items for name, items in obj.iter_nested_objects()
                 }
                 if "inventory_list" in nested_lists:
-                    inventory = world.get(entity_id, Inventory) or Inventory(set())
+                    inventory = world.get(entity_id, Inventory)
+                    if inventory is None:
+                        inventory = Inventory()
+                        world.set_component(entity_id, Inventory, inventory)
                     item_ids = {
                         _alloc_from_obj(item, world, entity_ids)
                         for item in nested_lists["inventory_list"]
                     }
-                    world.set_component(
-                        entity_id, Inventory, Inventory(inventory.item_ids | item_ids)
-                    )
+                    inventory.item_ids.update(item_ids)
                 if "status_list" in nested_lists:
                     status = world.get(entity_id, Status) or Status(set())
                     effect_ids = {
@@ -270,7 +271,7 @@ def _entity_object_from_world(world: World, entity_id: EntityID) -> Entity:
         kwargs["inventory_list"] = [
             _entity_object_from_world(world, item_id) for item_id in inventory.item_ids
         ]
-        kwargs["inventory"] = Inventory(set())
+        kwargs["inventory"] = Inventory()
     else:
         kwargs["inventory_list"] = []
 

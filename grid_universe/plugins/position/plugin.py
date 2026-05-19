@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -25,7 +24,6 @@ from grid_universe.plugins.position.resources import (
 )
 
 
-@dataclass(frozen=True)
 class PositionPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         LifecyclePlugin,

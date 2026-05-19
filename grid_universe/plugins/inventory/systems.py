@@ -25,11 +25,7 @@ def add_inventory_items_system(world: World) -> None:
         inventory = world.get(intent.entity_id, Inventory)
         if inventory is None:
             continue
-        world.set_component(
-            intent.entity_id,
-            Inventory,
-            Inventory(inventory.item_ids | {intent.item_id}),
-        )
+        inventory.item_ids.add(intent.item_id)
 
 
 def remove_inventory_items_system(world: World) -> None:
@@ -37,11 +33,7 @@ def remove_inventory_items_system(world: World) -> None:
         inventory = world.get(intent.entity_id, Inventory)
         if inventory is None:
             continue
-        world.set_component(
-            intent.entity_id,
-            Inventory,
-            Inventory(inventory.item_ids - {intent.item_id}),
-        )
+        inventory.item_ids.discard(intent.item_id)
 
 
 def publish_state_system(world: World) -> None:

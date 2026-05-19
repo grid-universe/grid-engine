@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -16,7 +15,6 @@ from grid_universe.plugins.objective_unlock.systems import (
 )
 
 
-@dataclass(frozen=True)
 class UnlockObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         DoorKeyPlugin,

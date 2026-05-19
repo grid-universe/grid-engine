@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -23,7 +22,6 @@ from grid_universe.plugins.score.resources import Score, StepCost
 from grid_universe.plugins.terminal.plugin import TerminalPlugin
 
 
-@dataclass(frozen=True)
 class ScorePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,

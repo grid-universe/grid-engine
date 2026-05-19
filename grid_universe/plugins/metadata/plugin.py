@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -13,7 +12,6 @@ from grid_universe.plugins.metadata.systems import (
 )
 
 
-@dataclass(frozen=True)
 class MetadataPlugin(DeclarativePlugin):
     resources: ClassVar[tuple[ResourceType, ...]] = (WorldPublishedState,)
 

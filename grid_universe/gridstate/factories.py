@@ -40,7 +40,7 @@ def create_agent(health: int = 5) -> Entity:
         appearance=Appearance(name="human", priority=0),
         health=Health(current=health, max=health),
         body=Body(),
-        inventory=Inventory(set()),
+        inventory=Inventory(),
         status=Status(set()),
     )
 

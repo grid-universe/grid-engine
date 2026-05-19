@@ -51,7 +51,6 @@ def test_declarative_plugin_registers_resources_and_systems() -> None:
     def increment_counter(world: World) -> None:
         world.resources.get(CounterResource).value += 1
 
-    @dataclass(frozen=True)
     class ExampleDeclarativePlugin(DeclarativePlugin):
         resources: ClassVar[tuple[ResourceType, ...]] = (CounterResource,)
         systems: ClassVar[tuple[SystemSpec, ...]] = (
@@ -82,7 +81,6 @@ def test_declarative_plugin_preserves_system_ordering_edges() -> None:
     def second(world: World) -> None:
         calls.append("second")
 
-    @dataclass(frozen=True)
     class OrderedDeclarativePlugin(DeclarativePlugin):
         systems: ClassVar[tuple[SystemSpec, ...]] = (
             SystemSpec(

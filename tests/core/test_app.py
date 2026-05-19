@@ -41,14 +41,12 @@ def test_app_add_plugin_rejects_non_plugin_objects() -> None:
 def test_app_add_plugin_registers_dependencies_first() -> None:
     calls: list[str] = []
 
-    @dataclass(frozen=True)
     class DependencyPlugin(Plugin):
         dependencies: ClassVar[tuple[PluginType, ...]] = ()
 
         def build(self, app: App) -> None:
             calls.append("dependency")
 
-    @dataclass(frozen=True)
     class DependentPlugin(Plugin):
         dependencies: ClassVar[tuple[PluginType, ...]] = (DependencyPlugin,)
 
@@ -76,14 +74,12 @@ def test_app_rejects_plugin_registration_after_finalize() -> None:
 
 
 def test_app_add_plugin_rejects_dependency_cycles() -> None:
-    @dataclass(frozen=True)
     class FirstPlugin(Plugin):
         dependencies: ClassVar[tuple[PluginType, ...]] = ()
 
         def build(self, app: App) -> None:
             pass
 
-    @dataclass(frozen=True)
     class SecondPlugin(Plugin):
         dependencies: ClassVar[tuple[PluginType, ...]] = (FirstPlugin,)
 
@@ -101,7 +97,6 @@ def test_app_reset_ensures_and_configures_resources() -> None:
     class CounterResource:
         value: int = 0
 
-    @dataclass(frozen=True)
     class CounterPlugin(Plugin):
         dependencies: ClassVar[tuple[PluginType, ...]] = ()
 

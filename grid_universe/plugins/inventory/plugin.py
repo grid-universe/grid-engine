@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType
@@ -13,7 +12,6 @@ from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.pickup.plugin import PickupPlugin
 
 
-@dataclass(frozen=True)
 class InventoryPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin, PickupPlugin)
 

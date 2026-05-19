@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType
@@ -9,7 +8,6 @@ from grid_universe.plugins.pickup.systems import pickup_system, publish_metadata
 from grid_universe.plugins.position.plugin import PositionPlugin
 
 
-@dataclass(frozen=True)
 class PickupPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,

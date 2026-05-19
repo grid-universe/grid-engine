@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType
@@ -18,7 +17,6 @@ from grid_universe.plugins.pickup.plugin import PickupPlugin
 from grid_universe.plugins.position.plugin import PositionPlugin
 
 
-@dataclass(frozen=True)
 class DoorKeyPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         AgentPlugin,

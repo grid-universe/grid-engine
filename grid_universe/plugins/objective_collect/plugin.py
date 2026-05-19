@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -16,7 +15,6 @@ from grid_universe.plugins.objective_collect.systems import (
 from grid_universe.plugins.pickup.plugin import PickupPlugin
 
 
-@dataclass(frozen=True)
 class CollectObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         ObjectivePlugin,

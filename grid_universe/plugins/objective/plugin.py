@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType, ResourceType
@@ -12,7 +11,6 @@ from grid_universe.plugins.objective.systems import (
 from grid_universe.plugins.terminal.plugin import TerminalPlugin
 
 
-@dataclass(frozen=True)
 class ObjectivePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         MetadataPlugin,

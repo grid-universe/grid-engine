@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -19,7 +18,6 @@ from grid_universe.plugins.metadata.plugin import MetadataPlugin
 from grid_universe.plugins.overlap.plugin import OverlapPlugin
 
 
-@dataclass(frozen=True)
 class DamagePlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin, OverlapPlugin)
 

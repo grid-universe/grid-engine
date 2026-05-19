@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import DeclarativePlugin, PluginType
@@ -13,7 +12,6 @@ from grid_universe.plugins.push.systems import (
 )
 
 
-@dataclass(frozen=True)
 class PushPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
         BlockingPlugin,

@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from typing import ClassVar
 
 from grid_universe.core.plugin import (
@@ -12,7 +11,6 @@ from grid_universe.plugins.observation_info.resources import ObservationInfo
 from grid_universe.plugins.observation_info.systems import build_observation_info_system
 
 
-@dataclass(frozen=True)
 class ObservationInfoPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin,)
 
