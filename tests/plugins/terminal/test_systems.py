@@ -7,6 +7,7 @@ from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.clock.events import TurnLimitReached
 from grid_universe.plugins.damage.components import Dead
 from grid_universe.plugins.damage.events import EntityDied
+from grid_universe.plugins.movement.intents import CancelMoveContinuationIntent
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.terminal.intents import LoseIntent, WinIntent
 from grid_universe.plugins.terminal.resources import TerminalState
@@ -89,6 +90,9 @@ def test_apply_terminal_intents_system_updates_terminal_state() -> None:
     apply_terminal_intents_system(world)
 
     assert world.resources.get(TerminalState).win
+    assert world.intents.get(CancelMoveContinuationIntent) == [
+        CancelMoveContinuationIntent()
+    ]
 
 
 def test_apply_terminal_intents_system_prefers_loss_over_win() -> None:
@@ -100,3 +104,6 @@ def test_apply_terminal_intents_system_prefers_loss_over_win() -> None:
 
     assert world.resources.get(TerminalState).lose
     assert not world.resources.get(TerminalState).win
+    assert world.intents.get(CancelMoveContinuationIntent) == [
+        CancelMoveContinuationIntent()
+    ]

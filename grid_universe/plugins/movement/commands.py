@@ -1,14 +1,17 @@
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Protocol, TypeVar
+from collections.abc import Callable, MutableMapping
+from typing import Any, Protocol, TypeVar
 
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
-from grid_universe.plugins.movement.intents import MoveIntent
+from grid_universe.plugins.movement.intents import (
+    CancelMoveContinuationIntent,
+    MoveIntent,
+)
 from grid_universe.plugins.movement.resources import MoveBudget
 from grid_universe.plugins.position.components import Position
 
@@ -30,6 +33,15 @@ class StepMoveState(Protocol[MoveT]):
 
 StepTarget = Callable[[World, MoveAction, Position], Position]
 StepMoveFactory = Callable[[MoveAction, int], MoveT]
+
+
+def cancel_move_continuations(
+    world: World, pending: MutableMapping[EntityID, Any]
+) -> bool:
+    if not world.intents.drain(CancelMoveContinuationIntent):
+        return False
+    pending.clear()
+    return True
 
 
 def start_step_moves(
@@ -70,6 +82,8 @@ def continue_step_moves(
     blocked_reader_id: str,
 ) -> None:
     state = world.resources.get(state_type)
+    if cancel_move_continuations(world, state.pending):
+        return
 
     for event in world.events.read(MoveSucceeded, move_reader_id):
         move = state.pending.pop(event.entity_id, None)

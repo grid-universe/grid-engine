@@ -57,6 +57,13 @@ class BlockingPlugin(DeclarativePlugin):
             before={"grid.overlap.detect"},
         ),
         SystemSpec(
+            "grid.blocking.occupancy_after_reactions",
+            sync_occupancy_index_system,
+            Schedule.RESOLVE,
+            after={"grid.position.apply_reactions"},
+            before={"grid.position.snapshot"},
+        ),
+        SystemSpec(
             "grid.blocking.block_move_intents",
             block_move_intents_system,
             Schedule.RESOLVE,

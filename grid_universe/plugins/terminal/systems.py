@@ -7,6 +7,7 @@ from grid_universe.plugins.damage.events import EntityDied
 from grid_universe.plugins.metadata.commands import (
     publish_world_state,
 )
+from grid_universe.plugins.movement.intents import CancelMoveContinuationIntent
 from grid_universe.plugins.terminal.intents import LoseIntent, WinIntent
 from grid_universe.plugins.terminal.resources import TerminalState
 
@@ -47,6 +48,8 @@ def apply_terminal_intents_system(world: World) -> None:
         terminal.lose = True
     if win and not terminal.lose:
         terminal.win = True
+    if lose or win:
+        world.intents.emit(CancelMoveContinuationIntent())
 
 
 def publish_state_system(world: World) -> None:

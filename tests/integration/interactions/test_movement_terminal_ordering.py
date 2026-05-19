@@ -5,6 +5,7 @@ from grid_universe.gridstate.factories import (
     create_agent,
     create_exit,
     create_hazard,
+    create_speed_boost_effect,
 )
 
 from tests.integration.helpers import (
@@ -61,3 +62,19 @@ def test_lethal_hazard_on_windy_drift_uses_final_position(
 
     assert position_of(world, agent) == (2, 2)
     assert terminal_state(world).lose
+
+
+def test_terminal_win_cancels_remaining_speed_boost_movement() -> None:
+    gridstate = grid(3, 1, objectives=("exit",))
+    agent = create_agent()
+    speed_boost = create_speed_boost_effect(move_budget=2, usage=1)
+    exit_tile = create_exit()
+    gridstate.add((0, 0), agent)
+    gridstate.add((0, 0), speed_boost)
+    gridstate.add((1, 0), exit_tile)
+
+    world = step_agent(world_from(gridstate), agent, Action.PICK_UP)
+    world = step_agent(world, agent, Action.RIGHT)
+
+    assert position_of(world, agent) == (1, 0)
+    assert terminal_state(world).win

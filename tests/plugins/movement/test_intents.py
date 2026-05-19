@@ -1,6 +1,7 @@
 from grid_universe.plugins.movement.intents import (
     BlockMoveIntent,
     BypassMoveIntent,
+    CancelMoveContinuationIntent,
     MoveIntent,
     OverrideMoveBudgetIntent,
 )
@@ -30,3 +31,7 @@ def test_bypass_move_intent_targets_entity() -> None:
 
 def test_override_move_budget_intent_stores_value() -> None:
     assert OverrideMoveBudgetIntent(value=3).value == 3
+
+
+def test_cancel_move_continuation_intent_is_value_object() -> None:
+    assert CancelMoveContinuationIntent() == CancelMoveContinuationIntent()

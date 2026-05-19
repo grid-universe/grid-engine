@@ -4,6 +4,7 @@ from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.blocking.queries import is_position_blocked_for_entity
 from grid_universe.plugins.blocking.resources import OccupancyIndex
 from grid_universe.plugins.movement.actions import MoveAction, action_delta
+from grid_universe.plugins.movement.commands import cancel_move_continuations
 from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
@@ -34,6 +35,8 @@ def start_gravity_moves_system(world: World) -> None:
 
 def continue_gravity_moves_system(world: World) -> None:
     state = world.resources.get(GravityMoveState)
+    if cancel_move_continuations(world, state.pending):
+        return
 
     for event in world.events.read(
         MoveSucceeded, "grid.movement_gravity.continue_moves"

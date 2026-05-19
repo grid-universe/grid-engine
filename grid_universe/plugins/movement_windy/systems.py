@@ -5,6 +5,7 @@ from grid_universe.core.world import World
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.clock.resources import Clock
 from grid_universe.plugins.movement.actions import MoveAction, action_delta
+from grid_universe.plugins.movement.commands import cancel_move_continuations
 from grid_universe.plugins.movement.events import MoveBlocked, MoveSucceeded
 from grid_universe.plugins.movement.intents import MoveIntent
 from grid_universe.plugins.movement.resources import (
@@ -32,6 +33,8 @@ def start_windy_moves_system(world: World) -> None:
 
 def continue_windy_moves_system(world: World) -> None:
     state = world.resources.get(WindyMoveState)
+    if cancel_move_continuations(world, state.pending):
+        return
 
     for event in world.events.read(MoveSucceeded, "grid.movement_windy.continue_moves"):
         move = state.pending.get(event.entity_id)

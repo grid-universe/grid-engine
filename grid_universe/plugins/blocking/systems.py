@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.blocking.components import Blocking
@@ -10,7 +12,10 @@ from grid_universe.plugins.movement.resources import MoveBypasses
 from grid_universe.plugins.overlap.components import Body
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.position.events import PositionChanged
-from grid_universe.plugins.position.resources import PositionIndex
+from grid_universe.plugins.position.queries import in_bounds
+from grid_universe.plugins.position.resources import GridConfig, PositionIndex
+
+MoveKey = tuple[EntityID, Position]
 
 
 def rebuild_occupancy_index_system(world: World) -> None:
@@ -55,17 +60,108 @@ def sync_occupancy_index_system(world: World) -> None:
 
 
 def block_move_intents_system(world: World) -> None:
-    bypasses = world.resources.get(MoveBypasses)
+    move_intents = world.intents.get(MoveIntent)
+    bypassed_entity_ids = world.resources.get(MoveBypasses).entity_ids
     occupancy = world.resources.get(OccupancyIndex)
-    moving_entities = {intent.entity_id for intent in world.intents.get(MoveIntent)}
+    position_index = world.resources.get(PositionIndex)
+    positions = world.components(Position)
+    grid = world.resources.get(GridConfig)
 
-    for intent in world.intents.get(MoveIntent):
-        if intent.entity_id in bypasses.entity_ids:
-            continue
-        if is_position_blocked_for_entity(
-            occupancy, intent.entity_id, intent.to_position, moving_entities
-        ):
+    active_intents = [
+        intent for intent in move_intents if intent.entity_id not in bypassed_entity_ids
+    ]
+    active_entity_ids = {intent.entity_id for intent in active_intents}
+    moves_by_entity: dict[EntityID, list[MoveIntent]] = defaultdict(list)
+    for intent in move_intents:
+        moves_by_entity[intent.entity_id].append(intent)
+
+    blocked_moves: set[MoveKey] = {
+        _move_key(intent)
+        for intent in move_intents
+        if not in_bounds(grid, intent.to_position)
+    }
+
+    while True:
+        previous_count = len(blocked_moves)
+
+        intents_by_target: dict[Position, list[MoveIntent]] = defaultdict(list)
+        for intent in active_intents:
+            key = _move_key(intent)
+            if key not in blocked_moves:
+                intents_by_target[intent.to_position].append(intent)
+
+        for target_intents in intents_by_target.values():
+            entity_ids = {intent.entity_id for intent in target_intents}
+            if len(entity_ids) < 2 or occupancy.blocking_entity_ids.isdisjoint(
+                entity_ids
+            ):
+                continue
+            winner = min(
+                target_intents,
+                key=lambda intent: _position_priority(positions, intent.entity_id),
+            )
+            winner_key = _move_key(winner)
+            blocked_moves.update(
+                _move_key(intent)
+                for intent in target_intents
+                if _move_key(intent) != winner_key
+            )
+
+        for intent in active_intents:
+            key = _move_key(intent)
+            if key in blocked_moves:
+                continue
+            from_position = positions[intent.entity_id]
+            for entity_id in position_index.index.get(intent.to_position, ()):
+                if entity_id not in active_entity_ids or entity_id == intent.entity_id:
+                    continue
+                if occupancy.blocking_entity_ids.isdisjoint(
+                    {intent.entity_id, entity_id}
+                ):
+                    continue
+                for other_intent in moves_by_entity[entity_id]:
+                    other_key = _move_key(other_intent)
+                    if (
+                        other_key not in blocked_moves
+                        and other_intent.to_position == from_position
+                    ):
+                        blocked_moves.update({key, other_key})
+
+        for intent in active_intents:
+            key = _move_key(intent)
+            if key in blocked_moves:
+                continue
+            vacating_entities = {
+                entity_id
+                for entity_id in position_index.index.get(intent.to_position, ())
+                if any(
+                    entity_intent.to_position != intent.to_position
+                    and _move_key(entity_intent) not in blocked_moves
+                    for entity_intent in moves_by_entity.get(entity_id, ())
+                )
+            }
+            if is_position_blocked_for_entity(
+                occupancy, intent.entity_id, intent.to_position, vacating_entities
+            ):
+                blocked_moves.add(key)
+
+        if len(blocked_moves) == previous_count:
+            break
+
+    for intent in active_intents:
+        if _move_key(intent) in blocked_moves:
             world.intents.emit(BlockMoveIntent(intent.entity_id, intent.to_position))
+
+
+def _move_key(intent: MoveIntent) -> MoveKey:
+    return intent.entity_id, intent.to_position
+
+
+def _position_priority(
+    positions: dict[EntityID, Position], entity_id: EntityID
+) -> tuple[int, int, EntityID]:
+    position = positions[entity_id]
+    return (position.y, position.x, entity_id)
 
 
 def remove_blocking_system(world: World) -> None:

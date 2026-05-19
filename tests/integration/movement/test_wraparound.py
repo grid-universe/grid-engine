@@ -64,6 +64,19 @@ def test_wraparound_respects_blocked_destination_and_pushes_from_edge() -> None:
     assert position_of(world, box) == (1, 1)
 
 
+def test_wraparound_top_left_agent_pushes_top_right_box_by_moving_left() -> None:
+    gridstate = grid(5, 3, movement="wraparound")
+    agent = create_agent()
+    box = create_box()
+    gridstate.add((0, 0), agent)
+    gridstate.add((4, 0), box)
+
+    world = step_agent(world_from(gridstate), agent, Action.LEFT)
+
+    assert position_of(world, agent) == (4, 0)
+    assert position_of(world, box) == (3, 0)
+
+
 def test_wraparound_exit_and_hazard_terminal_behavior() -> None:
     gridstate = grid(3, 3, movement="wraparound", objectives=("exit",))
     agent = create_agent()

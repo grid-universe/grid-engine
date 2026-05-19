@@ -35,3 +35,8 @@ class OverrideMoveBudgetIntent:
     schedule: ClassVar[Schedule] = Schedule.ACTION
 
     value: int
+
+
+@dataclass(frozen=True)
+class CancelMoveContinuationIntent:
+    schedule: ClassVar[Schedule] = Schedule.RESOLVE

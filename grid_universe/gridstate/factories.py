@@ -180,7 +180,6 @@ def create_hazard(
     """Static damaging (optionally lethal) tile-like hazard."""
     return Entity(
         appearance=Appearance(name=appearance, priority=priority),
-        body=Body(),
         damage=Damage(amount=damage),
         lethal_damage=LethalDamage() if lethal else None,
     )
