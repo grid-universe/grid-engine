@@ -50,8 +50,8 @@ from grid_universe.core.app import App
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
 from grid_universe.plugins.agent.actions import WaitAction
+from grid_universe.plugins.agent.commands import submit_agent_action
 from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.doorkey.actions import UseKeyAction
 from grid_universe.plugins.movement.actions import MoveAction
 from grid_universe.plugins.observation_grid.resources import GridObservation
@@ -314,9 +314,10 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         """
         assert self.state is not None and self.agent_id is not None
         prev_score = self.state.resources.get(Score).value
-        self.state.resources.set(
-            AgentAction,
-            AgentAction(to_plugin_action(self._coerce_action(action)), self.agent_id),
+        submit_agent_action(
+            self.state,
+            self.agent_id,
+            to_plugin_action(self._coerce_action(action)),
         )
         self._app.step(self.state)
         terminal = self.state.resources.get(TerminalState)

@@ -1,8 +1,8 @@
 from grid_universe.env import Action, to_plugin_action
 from grid_universe.core.entity import EntityID
 from grid_universe.core.world import World
+from grid_universe.plugins.agent.commands import submit_agent_action
 from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.gridstate.convert import to_world
 from grid_universe.gridstate.entity import BaseEntity
 from grid_universe.gridstate.gridstate import GridState, ObjectiveNames
@@ -61,7 +61,7 @@ def step_world(
     if agent_id is None:
         raise ValueError("World contains no agent")
 
-    world.resources.set(AgentAction, AgentAction(to_plugin_action(action), agent_id))
+    submit_agent_action(world, agent_id, to_plugin_action(action))
     default_app_for_world(world).step(world)
     return world
 
