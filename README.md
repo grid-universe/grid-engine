@@ -25,12 +25,54 @@ objective registries.
 
 ## Features
 
-- **Two state models**: use `GridState` for spatial state, `State` for ECS simulation
-- **Deterministic by design**: generation and rendering are driven by explicit seeds
-- **Gymnasium ready**: `Discrete(7)` actions with image or symbolic observations
-- **Composable mechanics**: components plus ordered systems, without inheritance-heavy game objects
-- **Built-in registries**: movements and objectives can be swapped per level
-- **Renderer included**: image maps, grouped recoloring, corner icons, and movement glyphs
+- **ECS core** – Fast component stores with explicit clone or in-place stepping
+- **Deterministic** – Procedural generation and rendering derive randomness from explicit seeds
+- **Fast iteration** – Direct ECS stepping with optional builder helpers
+- **Rich mechanics** – Portals, keys/doors, pushables, hazards, enemies, powerups (speed, immunity, phasing)
+- **RL ready** – Gymnasium env with image obs, structured info, 7-action discrete space
+- **Procedural** – Maze generator with configurable density
+- **Extensible** – Add or replace mechanics through focused plugins
+
+---
+
+## Contents
+
+[Hello World](#hello-world) • [Installation](#installation) • [Quick Start](#quick-start) • [ECS Tick Order](#ecs-tick-order) • [Extending](#extending) • [Development](#development)
+
+---
+
+## Hello World
+
+Minimal procedural usage:
+
+```python
+from grid_universe.examples.maze import generate
+from grid_universe.env import Action, to_plugin_action
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.plugins.clock.resources import Clock
+from grid_universe.plugins.score.resources import Score
+from grid_universe.plugins.terminal.resources import TerminalState
+from grid_universe.builder import AppBuilder, default_bundles
+
+world = generate(width=6, height=6, seed=0)
+agent_id = next(iter(world.components(Agent)))
+app = AppBuilder().use(*default_bundles()).build()
+app.reset(world)
+
+for action in [Action.RIGHT, Action.DOWN, Action.PICK_UP]:
+    world.resources.set(AgentAction, AgentAction(to_plugin_action(action), agent_id))
+    app.step(world)
+
+score = world.resources.get(Score).value
+turn = world.resources.get(Clock).turn
+terminal = world.resources.get(TerminalState)
+print(score, turn, terminal.win, terminal.lose)
+```
+
+More examples below. Full API documentation is available at https://grid-universe.github.io/grid-universe/.
+
+---
 
 ## Installation
 
@@ -47,39 +89,35 @@ pip install -e ".[doc]"
 Run a procedural maze directly through the simulation step function:
 
 ```python
-from grid_universe.actions import Action
 from grid_universe.examples.maze import generate
-from grid_universe.step import step
+from grid_universe.env import Action, to_plugin_action
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.builder import AppBuilder, default_bundles
 
-state = generate(width=7, height=7, seed=42)
-state = step(state, Action.RIGHT)
-state = step(state, Action.DOWN)
-state = step(state, Action.PICK_UP)
-
-print(state.score, state.turn, state.win, state.lose)
+world = generate(width=7, height=7, seed=42)
+agent_id = next(iter(world.components(Agent)))
+world.resources.set(AgentAction, AgentAction(to_plugin_action(Action.UP), agent_id))
+app = AppBuilder().use(*default_bundles()).build()
+app.reset(world)
+app.step(world)
 ```
 
-Build a small grid state, then convert it to ECS state:
-
+**Manual World**
 ```python
-from grid_universe.grid.convert import to_state
-from grid_universe.grid.factories import create_agent, create_exit
-from grid_universe.grid.gridstate import GridState
-from grid_universe.movements import CardinalMovement
-from grid_universe.objectives import ExitObjective
+from grid_universe.builder import AppBuilder, WorldBuilder, movement, objectives, score
 
-grid = GridState(
-    width=5,
-    height=5,
-    movement=CardinalMovement(),
-    objective=ExitObjective(),
-    seed=123,
-    step_cost=1,
+world = (
+  WorldBuilder(5, 5)
+  .with_seed(123)
+  .with_step_cost(1)
+  .add_agent((1, 1))
+  .add_exit((3, 3))
+  .build()
 )
-grid.add((1, 1), create_agent())
-grid.add((3, 3), create_exit())
 
-state = to_state(grid)
+app = AppBuilder().use(movement("cardinal"), objectives("exit"), score()).build()
+app.reset(world)
 ```
 
 Use the Gymnasium wrapper for RL-style loops:
@@ -102,45 +140,60 @@ an RGBA image observation.
 mutate `State` and a per-step `StepContext`, keeping the reverse position index
 in sync through `set_position_component` and `remove_position_component`.
 
-`step()` clones by default. Use `step(..., in_place=True)` only when the caller
-owns the input state and wants to avoid clone allocation.
+`App.step(world)` advances a world in place. Consumers that need immutable
+snapshots should clone the world before stepping it.
 
-The step pipeline is:
+The action pipeline runs in this order:
 
-1. Snapshot positions and statuses.
-2. Move autonomous `Moving` entities.
-3. Move pathfinding entities.
-4. Apply the requested action.
-5. For each movement substep: push, move, trail, portal, damage, tile reward, win/lose.
-6. Tick status timers, apply tile cost, increment turn, clean expired/removed entities.
+1. `STEP_START` – refresh indexes, reset per-step resources, and run terminal guards
+2. `ACTION` – inject agent input and AI intents
+3. `RESOLVE` – resolve movement, overlap, interaction, damage, objectives, and score
+4. `STEP_END` – tick clocks/status and evaluate end-of-step loss rules
+5. `CLEANUP` – remove entities marked for lifecycle cleanup
+6. `FINALIZE` – update observation resources for env/app consumers
 
-## Built-ins
+Entities are integer IDs, components live in typed stores, structural mutations flow through deferred commands, and plugins communicate through resources, intents, and messages.
 
-Actions: `UP`, `DOWN`, `LEFT`, `RIGHT`, `USE_KEY`, `PICK_UP`, `WAIT`.
+---
 
-Movements in `MOVEMENT_REGISTRY`: `cardinal`, `wrap-around`, `mirror`,
-`slippery`, `windy`, `gravity`.
+**Movements**: `cardinal`, `wraparound`, `slippery`, `windy`, `gravity`, `mirror`
 
-Objectives in `OBJECTIVE_REGISTRY`: `exit`, `collect`, `collect_exit`,
-`unlock`, `push`.
+**Objectives**: `exit`, `collect`, `unlock`, `push`. Pass multiple objectives, for example `("collect", "exit")`, to require all of them.
+
+**Loss Rules**: `loss_agent_death()` and `loss_turn_limit()` are explicit app bundles. `default_bundles()` installs both.
 
 Texture maps in `IMAGE_MAP_REGISTRY`: `imagen1`, `kenney`, `futurama`.
 
 ## Project Layout
 
-```text
+## Extending
+
+- **Movement**: Add a focused movement plugin that emits or resolves movement intents.
+- **Objective**: Add a focused objective plugin that maintains its own objective state; the base objective plugin aggregates enabled objectives into terminal win state.
+- **Loss**: Add a focused `loss_*` plugin that maps one failure condition into terminal loss.
+- **Component**: Keep plugin-owned component dataclasses in that plugin.
+- **System**: Register systems in the relevant schedule with explicit ordering.
+- **Observation**: Add or extend observation plugins that write resources during `FINALIZE`.
+
+**Rules**: derive randomness from explicit seeds; update positions through
+position intents/messages; no global state.
+
+
+
+---
+
+## Structure
+
+```
 grid_universe/
-  actions.py                  # action enum
-  state.py, runtime.py        # ECS state and per-step context
-  step.py                     # ordered simulation pipeline
-  movements.py, objectives.py # configurable registries
-  env.py                      # Gymnasium environment
-  components/                 # properties and effects
-  systems/                    # simulation systems
-  grid/                       # grid-centric representation and factories
-  renderer/                   # image renderer
-  utils/                      # shared ECS, grid, status, image, maze helpers
-  examples/                   # procedural and hand-built level suites
+  step.py                     # Thin world step wrapper
+  actions.py                  # Action enum
+  core/                       # App, scheduler, world, commands, resources, messages, intents
+  env.py                      # Gymnasium wrapper
+  plugins/                    # Self-contained gameplay and observation plugins
+  examples/                   # maze.py, gameplay_worlds.py, cipher_objective_worlds.py
+  assets/                     # Texture packs
+tests/, docs/, scripts/
 ```
 
 ## Development
@@ -153,8 +206,9 @@ pytest
 mkdocs serve
 ```
 
-Docs are built with MkDocs Material and mkdocstrings. The API reference is under
-`docs/api`.
+**Principles**: determinism, composable plugins, explicit dependencies, clear state-update boundaries.
+
+---
 
 ## License
 

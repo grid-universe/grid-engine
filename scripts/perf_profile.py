@@ -7,18 +7,35 @@ import cProfile
 import io
 import pstats
 import random
+import time
+from dataclasses import dataclass
 from typing import Iterator
 
-from grid_universe.actions import Action
+from grid_universe.builder import default_app
+from grid_universe.env import Action, to_plugin_action
 from grid_universe.examples.maze import generate
-from grid_universe.step import step
-from grid_universe.renderer.image import ImageRenderer
+from grid_universe.plugins.agent.components import Agent
+from grid_universe.plugins.agent.resources import AgentAction
+from grid_universe.plugins.observation_image import ImageRenderer
+from grid_universe.plugins.terminal.resources import TerminalState
 
 
 def _action_stream(rng: random.Random) -> Iterator[Action]:
     actions = list(Action)
     while True:
         yield rng.choice(actions)
+
+
+@dataclass(frozen=True)
+class EpisodeResult:
+    steps: int
+    terminal_resets: int
+
+
+def _episode_seed(seed: int | None, episode_index: int, reset_index: int) -> int | None:
+    if seed is None:
+        return None
+    return seed + episode_index + (reset_index * 1_000_000)
 
 
 def _run_episode(
@@ -28,24 +45,50 @@ def _run_episode(
     steps: int,
     seed: int | None,
     action_seed: int | None,
+    episode_index: int,
     render_every: int,
     renderer: ImageRenderer | None,
-) -> int:
-    state = generate(width=width, height=height, seed=seed)
-    rng = random.Random(action_seed if action_seed is not None else (seed or 0))
+) -> EpisodeResult:
+    reset_index = 0
+    state = generate(
+        width=width,
+        height=height,
+        seed=_episode_seed(seed, episode_index, reset_index),
+    )
+    app = default_app(objectives=("collect", "exit"))
+    app.reset(state)
+    agent_id = next(iter(state.components(Agent)))
+    rng = random.Random(
+        action_seed + episode_index if action_seed is not None else (seed or 0)
+    )
     actions = _action_stream(rng)
 
     step_count = 0
+    terminal_resets = 0
     for _ in range(steps):
         action = next(actions)
-        state = step(state, action)
+        state.resources.set(
+            AgentAction,
+            AgentAction(to_plugin_action(action), agent_id),
+        )
+        app.step(state)
         step_count += 1
         if render_every > 0 and (step_count % render_every == 0):
             if renderer is not None:
                 _ = renderer.render(state)
-        if state.win or state.lose:
-            break
-    return step_count
+        terminal = state.resources.get(TerminalState)
+        if terminal.win or terminal.lose:
+            terminal_resets += 1
+            reset_index += 1
+            state = generate(
+                width=width,
+                height=height,
+                seed=_episode_seed(seed, episode_index, reset_index),
+            )
+            app = default_app(objectives=("collect", "exit"))
+            app.reset(state)
+            agent_id = next(iter(state.components(Agent)))
+    return EpisodeResult(step_count, terminal_resets)
 
 
 def perf_profile(
@@ -63,20 +106,26 @@ def perf_profile(
     out: str,
 ) -> str:
     profiler = cProfile.Profile()
+    started_at = time.perf_counter()
     profiler.enable()
     renderer = ImageRenderer(resolution=render_resolution) if render_every > 0 else None
     total_steps = 0
+    terminal_resets = 0
     for i in range(episodes):
-        total_steps += _run_episode(
+        result = _run_episode(
             width=width,
             height=height,
             steps=steps,
-            seed=None if seed is None else seed + i,
+            seed=seed,
             action_seed=action_seed,
+            episode_index=i,
             render_every=render_every,
             renderer=renderer,
         )
+        total_steps += result.steps
+        terminal_resets += result.terminal_resets
     profiler.disable()
+    elapsed = time.perf_counter() - started_at
 
     profiler.dump_stats(out)
 
@@ -85,14 +134,21 @@ def perf_profile(
     stats.print_stats(top)
 
     summary = (
-        f"Episodes: {episodes}\nTotal steps: {total_steps}\nProfile saved to: {out}\n\n"
+        f"Episodes: {episodes}\n"
+        f"Steps per episode: {steps}\n"
+        f"Total steps: {total_steps}\n"
+        f"Terminal resets: {terminal_resets}\n"
+        f"Profiled wall time: {elapsed:.6f}s\n"
+        f"Profiled steps/sec: {total_steps / elapsed:.2f}\n"
+        f"Profiled usec/step: {elapsed / total_steps * 1_000_000:.2f}\n"
+        f"Profile saved to: {out}\n\n"
     )
     return summary + stream.getvalue()
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Profile Grid Universe step() to identify bottlenecks."
+        description="Profile Grid Universe App.step() to identify bottlenecks."
     )
     parser.add_argument("--width", type=int, default=15)
     parser.add_argument("--height", type=int, default=15)

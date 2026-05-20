@@ -1,3 +1,3 @@
-# Entity
+# Core Entity
 
-::: grid_universe.entity
+::: grid_universe.core.entity
