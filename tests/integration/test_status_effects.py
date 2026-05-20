@@ -1,9 +1,9 @@
-from grid_universe.env import Action
-from grid_universe.plugins.effect_immunity.components import Immunity
-from grid_universe.plugins.effect_phasing.components import Phasing
-from grid_universe.plugins.effect.components import TimeLimit, UsageLimit
-from grid_universe.plugins.appearance.components import Appearance
-from grid_universe.plugins.effect_immunity.components import GrantsImmunity
+from grid_engine.env import Action
+from grid_engine.plugins.effect_immunity.components import Immunity
+from grid_engine.plugins.effect_phasing.components import Phasing
+from grid_engine.plugins.effect.components import TimeLimit, UsageLimit
+from grid_engine.plugins.appearance.components import Appearance
+from grid_engine.plugins.effect_immunity.components import GrantsImmunity
 
 from tests.integration.helpers import (
     grid,

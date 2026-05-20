@@ -1,6 +1,6 @@
-from grid_universe.plugins.clock.messages import TurnLimitReached
-from grid_universe.plugins.clock.resources import Clock
-from grid_universe.plugins.clock.systems import advance_clock_system
+from grid_engine.plugins.clock.messages import TurnLimitReached
+from grid_engine.plugins.clock.resources import Clock
+from grid_engine.plugins.clock.systems import advance_clock_system
 from tests.plugins.helpers import make_world
 
 

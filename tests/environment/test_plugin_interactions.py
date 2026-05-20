@@ -1,13 +1,13 @@
 import pytest
 
-from grid_universe.env import Action
-from grid_universe.core.world import World
-from grid_universe.env import GridUniverseEnv
-from grid_universe.builder import WorldBuilder
-from grid_universe.plugins.doorkey.components import Locked
-from grid_universe.plugins.observation_grid.resources import GridObservation
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.push.components import Pushable
+from grid_engine.env import Action
+from grid_engine.core.world import World
+from grid_engine.env import GridEngineEnv
+from grid_engine.builder import WorldBuilder
+from grid_engine.plugins.doorkey.components import Locked
+from grid_engine.plugins.observation_grid.resources import GridObservation
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.push.components import Pushable
 
 from tests.environment.helpers import (
     assert_env_observation,
@@ -59,7 +59,7 @@ def _combined_plugin_world(seed: int = 1) -> World:
 
 
 def _assert_observation_info_contract(
-    env: GridUniverseEnv,
+    env: GridEngineEnv,
     obs: object,
     observation_type: str,
 ) -> None:
@@ -81,7 +81,7 @@ def _assert_observation_info_contract(
 
 @pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> None:
-    env = GridUniverseEnv(
+    env = GridEngineEnv(
         initial_state_fn=_combined_plugin_world,
         observation_type=observation_type,
         objectives=("collect", "exit"),

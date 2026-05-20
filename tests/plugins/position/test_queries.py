@@ -1,10 +1,10 @@
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.queries import (
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.queries import (
     build_position_index,
     entities_with_components_at,
     in_bounds,
 )
-from grid_universe.plugins.position.resources import GridConfig
+from grid_engine.plugins.position.resources import GridConfig
 from tests.plugins.helpers import add_entity, make_world
 
 

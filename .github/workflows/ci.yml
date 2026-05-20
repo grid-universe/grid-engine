@@ -17,7 +17,7 @@ jobs:
             - name: Set up Python
               uses: actions/setup-python@v5
               with:
-                  python-version: "3.11"
+                  python-version: "3.13"
 
             - name: Install dependencies
               run: |
@@ -31,7 +31,7 @@ jobs:
               run: ruff check .
 
             - name: Type check with mypy
-              run: mypy grid_universe
+              run: mypy grid_engine
 
             - name: Run tests
-              run: pytest --cov=grid_universe --cov-report=term-missing
+              run: pytest --cov=grid_engine --cov-report=term-missing

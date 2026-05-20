@@ -1,7 +1,7 @@
-from grid_universe.core.app import App
-from grid_universe.core.schedule import Schedule
-from grid_universe.core.world import World
-from grid_universe.plugins.metadata.plugin import MetadataPlugin
+from grid_engine.core.app import App
+from grid_engine.core.schedule import Schedule
+from grid_engine.core.world import World
+from grid_engine.plugins.metadata.plugin import MetadataPlugin
 
 
 def test_metadata_plugin_provides_ordering_barrier() -> None:

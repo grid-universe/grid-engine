@@ -1,18 +1,18 @@
-from grid_universe.plugins.movement.actions import MoveAction
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.movement.resources import MoveBudget
-from grid_universe.plugins.movement_gravity.resources import (
+from grid_engine.plugins.movement.actions import MoveAction
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.movement.messages import MoveBlocked, MoveSucceeded
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.movement.resources import MoveBudget
+from grid_engine.plugins.movement_gravity.resources import (
     GravityMove,
     GravityMoveState,
 )
-from grid_universe.plugins.movement_gravity.systems import (
+from grid_engine.plugins.movement_gravity.systems import (
     continue_gravity_moves_system,
     start_gravity_moves_system,
 )
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

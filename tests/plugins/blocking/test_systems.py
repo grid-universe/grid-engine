@@ -1,18 +1,18 @@
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.blocking.intents import RemoveBlockingIntent
-from grid_universe.plugins.blocking.resources import OccupancyIndex
-from grid_universe.plugins.blocking.systems import (
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.blocking.intents import RemoveBlockingIntent
+from grid_engine.plugins.blocking.resources import OccupancyIndex
+from grid_engine.plugins.blocking.systems import (
     block_move_intents_system,
     remove_occupancy_for_removed_entities_system,
     rebuild_occupancy_index_system,
     remove_blocking_system,
     sync_occupancy_index_system,
 )
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.movement.intents import BlockMoveIntent, MoveIntent
-from grid_universe.plugins.overlap.components import Body
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.messages import PositionChanged
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.movement.intents import BlockMoveIntent, MoveIntent
+from grid_engine.plugins.overlap.components import Body
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.messages import PositionChanged
 from tests.plugins.helpers import add_entity, make_world
 
 

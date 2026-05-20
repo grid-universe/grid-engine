@@ -1,16 +1,16 @@
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.messages import PositionChanged
-from grid_universe.plugins.position.intents import (
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.messages import PositionChanged
+from grid_engine.plugins.position.intents import (
     RemovePositionIntent,
     SetPositionIntent,
 )
-from grid_universe.plugins.position.resources import (
+from grid_engine.plugins.position.resources import (
     PositionMotion,
     PositionIndex,
     PositionSnapshot,
 )
-from grid_universe.plugins.position.systems import (
+from grid_engine.plugins.position.systems import (
     apply_position_action_intents_system,
     apply_position_resolve_intents_system,
     initialize_position_system,

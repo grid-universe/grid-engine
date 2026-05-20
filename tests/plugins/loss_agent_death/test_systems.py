@@ -1,18 +1,18 @@
 import pytest
 
-from grid_universe.core.schedule import StopStep
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.damage.components import Dead
-from grid_universe.plugins.damage.messages import EntityDied
-from grid_universe.plugins.loss_agent_death.systems import (
+from grid_engine.core.schedule import StopStep
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.damage.components import Dead
+from grid_engine.plugins.damage.messages import EntityDied
+from grid_engine.plugins.loss_agent_death.systems import (
     guard_dead_agent_system,
     lose_on_agent_death_system,
 )
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.terminal.intents import LoseIntent
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.terminal.intents import LoseIntent
+from grid_engine.plugins.terminal.resources import TerminalState
 from tests.plugins.helpers import add_entity, make_world
 
 

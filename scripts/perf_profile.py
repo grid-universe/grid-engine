@@ -11,13 +11,13 @@ import time
 from dataclasses import dataclass
 from typing import Iterator
 
-from grid_universe.builder import default_app
-from grid_universe.env import Action, to_plugin_action
-from grid_universe.examples.maze import generate
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.observation_image import ImageRenderer
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.builder import default_app
+from grid_engine.env import Action, to_plugin_action
+from grid_engine.examples.maze import generate
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.observation_image import ImageRenderer
+from grid_engine.plugins.terminal.resources import TerminalState
 
 
 def _action_stream(rng: random.Random) -> Iterator[Action]:
@@ -148,7 +148,7 @@ def perf_profile(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Profile Grid Universe App.step() to identify bottlenecks."
+        description="Profile Grid Engine App.step() to identify bottlenecks."
     )
     parser.add_argument("--width", type=int, default=15)
     parser.add_argument("--height", type=int, default=15)

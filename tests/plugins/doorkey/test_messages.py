@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.doorkey.messages import EntityUnlocked
+from grid_engine.plugins.doorkey.messages import EntityUnlocked
 
 
 def test_entity_unlocked_message_is_frozen_value_object() -> None:

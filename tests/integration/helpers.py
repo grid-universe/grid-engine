@@ -1,20 +1,20 @@
-from grid_universe.env import Action, to_plugin_action
-from grid_universe.core.entity import EntityID
-from grid_universe.core.world import World
-from grid_universe.builder import (
+from grid_engine.env import Action, to_plugin_action
+from grid_engine.core.entity import EntityID
+from grid_engine.core.world import World
+from grid_engine.builder import (
     MovementName,
     ObjectiveNames,
     WorldBuilder,
     default_app,
 )
-from grid_universe.plugins.agent.api import submit_agent_action
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.damage.components import Health
-from grid_universe.plugins.inventory.components import Inventory
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.score.resources import Score
-from grid_universe.plugins.effect.components import Status
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.plugins.agent.api import submit_agent_action
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.damage.components import Health
+from grid_engine.plugins.inventory.components import Inventory
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.score.resources import Score
+from grid_engine.plugins.effect.components import Status
+from grid_engine.plugins.terminal.resources import TerminalState
 
 
 class RuntimeWorldBuilder:

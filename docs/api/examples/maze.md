@@ -1,3 +1,3 @@
 # Examples: maze
 
-::: grid_universe.examples.maze
+::: grid_engine.examples.maze

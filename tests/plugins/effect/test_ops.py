@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 
-from grid_universe.plugins.effect.ops import spawn_effect, use_effect
-from grid_universe.plugins.effect.components import Status, TimeLimit, UsageLimit
-from grid_universe.plugins.effect.intents import UseEffectIntent
+from grid_engine.plugins.effect.ops import spawn_effect, use_effect
+from grid_engine.plugins.effect.components import Status, TimeLimit, UsageLimit
+from grid_engine.plugins.effect.intents import UseEffectIntent
 from tests.plugins.helpers import add_entity, make_world
 
 

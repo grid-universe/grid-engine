@@ -1,14 +1,14 @@
-from grid_universe.core.app import App
-from grid_universe.core.world import World
-from grid_universe.plugins.appearance.plugin import AppearancePlugin
-from grid_universe.plugins.metadata.plugin import MetadataPlugin
-from grid_universe.plugins.observation_image.plugin import ObservationImagePlugin
-from grid_universe.plugins.observation_image.resources import (
+from grid_engine.core.app import App
+from grid_engine.core.world import World
+from grid_engine.plugins.appearance.plugin import AppearancePlugin
+from grid_engine.plugins.metadata.plugin import MetadataPlugin
+from grid_engine.plugins.observation_image.plugin import ObservationImagePlugin
+from grid_engine.plugins.observation_image.resources import (
     ImageObservationConfig,
     ImageRenderCache,
     RenderedImage,
 )
-from grid_universe.plugins.position.resources import GridConfig
+from grid_engine.plugins.position.resources import GridConfig
 
 
 def test_observation_image_plugin_registers_dependencies_and_resources() -> None:

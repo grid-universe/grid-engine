@@ -1,13 +1,13 @@
-from grid_universe.examples.gameplay_worlds import build_basic_movement
-from grid_universe.plugins.appearance.components import Appearance, DirectionIndicator
-from grid_universe.plugins.metadata.ops import add_tag, set_group
-from grid_universe.plugins.metadata.components import Tags
-from grid_universe.plugins.observation_image.renderer import (
+from grid_engine.examples.gameplay_worlds import build_basic_movement
+from grid_engine.plugins.appearance.components import Appearance, DirectionIndicator
+from grid_engine.plugins.metadata.ops import add_tag, set_group
+from grid_engine.plugins.metadata.components import Tags
+from grid_engine.plugins.observation_image.renderer import (
     ImageRenderer,
     get_visible_groups,
     get_object_renderings,
 )
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.position.components import Position
 
 
 def test_image_renderer_renders_state() -> None:

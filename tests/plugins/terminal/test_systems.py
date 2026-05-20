@@ -1,10 +1,10 @@
 import pytest
 
-from grid_universe.core.schedule import StopStep
-from grid_universe.plugins.movement.intents import CancelMoveContinuationIntent
-from grid_universe.plugins.terminal.intents import LoseIntent, WinIntent
-from grid_universe.plugins.terminal.resources import TerminalState
-from grid_universe.plugins.terminal.systems import (
+from grid_engine.core.schedule import StopStep
+from grid_engine.plugins.movement.intents import CancelMoveContinuationIntent
+from grid_engine.plugins.terminal.intents import LoseIntent, WinIntent
+from grid_engine.plugins.terminal.resources import TerminalState
+from grid_engine.plugins.terminal.systems import (
     apply_terminal_intents_system,
     guard_terminal_step_system,
 )

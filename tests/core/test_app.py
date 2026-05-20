@@ -3,10 +3,10 @@ from typing import ClassVar, cast
 
 import pytest
 
-from grid_universe.core.app import App, AppError
-from grid_universe.core.plugin import Plugin, PluginError, PluginType
-from grid_universe.core.schedule import Schedule, ScheduleError, StopStep
-from grid_universe.core.world import World
+from grid_engine.core.app import App, AppError
+from grid_engine.core.plugin import Plugin, PluginError, PluginType
+from grid_engine.core.schedule import Schedule, ScheduleError, StopStep
+from grid_engine.core.world import World
 
 
 @dataclass(frozen=True)

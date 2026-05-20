@@ -1,5 +1,5 @@
-from grid_universe.core.world import World
-from grid_universe.plugins.metadata.ops import (
+from grid_engine.core.world import World
+from grid_engine.plugins.metadata.ops import (
     add_tag,
     publish_entity_state,
     publish_entity_state_default,
@@ -9,8 +9,8 @@ from grid_universe.plugins.metadata.ops import (
     remove_tag,
     set_group,
 )
-from grid_universe.plugins.metadata.components import EntityPublishedState, Group, Tags
-from grid_universe.plugins.metadata.resources import WorldPublishedState
+from grid_engine.plugins.metadata.components import EntityPublishedState, Group, Tags
+from grid_engine.plugins.metadata.resources import WorldPublishedState
 
 
 def test_add_tag_merges_existing_tags() -> None:

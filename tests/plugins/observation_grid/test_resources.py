@@ -1,4 +1,4 @@
-from grid_universe.plugins.observation_grid.resources import GridObservation
+from grid_engine.plugins.observation_grid.resources import GridObservation
 
 
 def test_grid_observation_starts_empty() -> None:

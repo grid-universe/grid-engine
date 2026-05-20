@@ -1,6 +1,6 @@
-from grid_universe.plugins.clock.messages import TurnLimitReached
-from grid_universe.plugins.loss_turn_limit.systems import lose_on_turn_limit_system
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.plugins.clock.messages import TurnLimitReached
+from grid_engine.plugins.loss_turn_limit.systems import lose_on_turn_limit_system
+from grid_engine.plugins.terminal.resources import TerminalState
 from tests.plugins.helpers import make_world
 
 

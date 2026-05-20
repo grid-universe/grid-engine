@@ -1,18 +1,18 @@
 import warnings
 from typing import cast
 
-from grid_universe.core.world import World
-from grid_universe.env import (
+from grid_engine.core.world import World
+from grid_engine.env import (
     EnvObservationName,
-    GridUniverseEnv,
+    GridEngineEnv,
     ImageObservation,
     StateInfo,
 )
-from grid_universe.builder import MovementName, ObjectiveNames, WorldBuilder
-from grid_universe.plugins.observation_info import InfoEntity, InfoWorld
-from grid_universe.plugins.damage.components import Health
-from grid_universe.plugins.observation_grid.resources import GridObservation
-from grid_universe.plugins.position.components import Position
+from grid_engine.builder import MovementName, ObjectiveNames, WorldBuilder
+from grid_engine.plugins.observation_info import InfoEntity, InfoWorld
+from grid_engine.plugins.damage.components import Health
+from grid_engine.plugins.observation_grid.resources import GridObservation
+from grid_engine.plugins.position.components import Position
 
 
 def env_from_builder(
@@ -21,8 +21,8 @@ def env_from_builder(
     *,
     movement: MovementName = "cardinal",
     objectives: ObjectiveNames = ("exit",),
-) -> GridUniverseEnv:
-    return GridUniverseEnv(
+) -> GridEngineEnv:
+    return GridEngineEnv(
         initial_state_fn=lambda seed=0: builder.build(),
         observation_type=cast(EnvObservationName, observation_type),
         movement=movement,
@@ -31,32 +31,32 @@ def env_from_builder(
     )
 
 
-def env_world(env: GridUniverseEnv) -> World:
+def env_world(env: GridEngineEnv) -> World:
     assert env.state is not None
     return env.state
 
 
-def env_agent_position(env: GridUniverseEnv) -> Position:
+def env_agent_position(env: GridEngineEnv) -> Position:
     assert env.agent_id is not None
     position = env_world(env).get(env.agent_id, Position)
     assert position is not None
     return position
 
 
-def env_agent_health(env: GridUniverseEnv) -> Health:
+def env_agent_health(env: GridEngineEnv) -> Health:
     assert env.agent_id is not None
     health = env_world(env).get(env.agent_id, Health)
     assert health is not None
     return health
 
 
-def observed_world(env: GridUniverseEnv, obs: object) -> InfoWorld:
+def observed_world(env: GridEngineEnv, obs: object) -> InfoWorld:
     if isinstance(obs, GridObservation):
         return obs.world
     return assert_image_observation(env, obs)["info"]["world"]
 
 
-def observed_agent(env: GridUniverseEnv, obs: object) -> InfoEntity:
+def observed_agent(env: GridEngineEnv, obs: object) -> InfoEntity:
     if isinstance(obs, GridObservation):
         assert env.agent_id is not None
         return _grid_entity(obs, env.agent_id)
@@ -68,7 +68,7 @@ def info_world(info: StateInfo) -> InfoWorld:
 
 
 def assert_image_observation(
-    env: GridUniverseEnv,
+    env: GridEngineEnv,
     obs: object,
 ) -> ImageObservation:
     assert isinstance(obs, dict)
@@ -80,7 +80,7 @@ def assert_image_observation(
 
 
 def assert_env_observation(
-    env: GridUniverseEnv,
+    env: GridEngineEnv,
     obs: object,
     observation_type: str,
 ) -> None:

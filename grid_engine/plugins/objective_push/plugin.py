@@ -1,0 +1,43 @@
+from typing import ClassVar
+
+from grid_engine.core.plugin import (
+    DeclarativePlugin,
+    PluginType,
+    ResourceType,
+)
+from grid_engine.core.schedule import Schedule, SystemSpec
+from grid_engine.plugins.objective.plugin import ObjectivePlugin
+from grid_engine.plugins.objective_push.resources import PushObjectiveState
+from grid_engine.plugins.objective_push.systems import (
+    evaluate_push_objective_system,
+    publish_state_system,
+)
+from grid_engine.plugins.position.plugin import PositionPlugin
+from grid_engine.plugins.push.plugin import PushPlugin
+
+
+class PushObjectivePlugin(DeclarativePlugin):
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        ObjectivePlugin,
+        PositionPlugin,
+        PushPlugin,
+    )
+
+    resources: ClassVar[tuple[ResourceType, ...]] = (PushObjectiveState,)
+
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
+            "grid.objective.push",
+            evaluate_push_objective_system,
+            Schedule.RESOLVE,
+            after={"grid.position.apply_reactions"},
+            before={"grid.objective.evaluate", "grid.position.snapshot"},
+        ),
+        SystemSpec(
+            "grid.objective_push.publish_state",
+            publish_state_system,
+            Schedule.INIT,
+            after={"grid.metadata.prepare_published_state"},
+            before={"grid.objective.publish_state"},
+        ),
+    )

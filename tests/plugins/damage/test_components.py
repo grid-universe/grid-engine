@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.damage.components import Damage, Dead, Health, LethalDamage
+from grid_engine.plugins.damage.components import Damage, Dead, Health, LethalDamage
 
 
 def test_damage_components_store_expected_values() -> None:

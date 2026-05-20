@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.pickup.messages import ItemCollected
 
 
 def test_item_collected_message_is_frozen_value_object() -> None:

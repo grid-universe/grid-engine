@@ -3,11 +3,11 @@ from typing import cast
 
 import pytest
 
-from grid_universe.env import Action
-from grid_universe.core.world import World
-from grid_universe.env import GridUniverseEnv
-from grid_universe.builder import MovementName, WorldBuilder
-from grid_universe.plugins.position.components import Position
+from grid_engine.env import Action
+from grid_engine.core.world import World
+from grid_engine.env import GridEngineEnv
+from grid_engine.builder import MovementName, WorldBuilder
+from grid_engine.plugins.position.components import Position
 
 from tests.environment.helpers import assert_env_observation, env_agent_position
 
@@ -51,7 +51,7 @@ def test_env_movement_variant_playthroughs(
     height: int,
     walls: tuple[tuple[int, int], ...],
 ) -> None:
-    env = GridUniverseEnv(
+    env = GridEngineEnv(
         initial_state_fn=_movement_world(
             start,
             width=width,
@@ -77,14 +77,14 @@ def test_env_windy_movement_playthrough_uses_deterministic_wind(
     observation_type: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from grid_universe.plugins.movement_windy import systems
+    from grid_engine.plugins.movement_windy import systems
 
     monkeypatch.setattr(
         systems,
         "_wind_position",
         lambda world, position: Position(position.x + 1, position.y),
     )
-    env = GridUniverseEnv(
+    env = GridEngineEnv(
         initial_state_fn=_movement_world(
             (1, 1),
             width=4,

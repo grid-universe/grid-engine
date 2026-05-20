@@ -1,8 +1,8 @@
-from grid_universe.env import Action, to_plugin_action
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.doorkey.actions import UseKeyAction
-from grid_universe.plugins.movement.actions import MoveAction
-from grid_universe.plugins.pickup.actions import PickupAction
+from grid_engine.env import Action, to_plugin_action
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.plugins.doorkey.actions import UseKeyAction
+from grid_engine.plugins.movement.actions import MoveAction
+from grid_engine.plugins.pickup.actions import PickupAction
 
 
 def test_to_plugin_action_maps_public_actions_to_plugin_actions() -> None:

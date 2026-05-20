@@ -1,11 +1,11 @@
 import pytest
 
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.core.schedule import StopStep
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.agent.systems import validate_action_agent_system
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.core.schedule import StopStep
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.agent.systems import validate_action_agent_system
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

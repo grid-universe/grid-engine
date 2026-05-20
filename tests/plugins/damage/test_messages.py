@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.damage.messages import EntityDied
+from grid_engine.plugins.damage.messages import EntityDied
 
 
 def test_entity_died_message_is_frozen_value_object() -> None:

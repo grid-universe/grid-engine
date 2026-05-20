@@ -1,22 +1,22 @@
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.movement.intents import OverrideMoveBudgetIntent
-from grid_universe.plugins.movement.resources import (
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.movement.messages import MoveBlocked, MoveSucceeded
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.movement.intents import OverrideMoveBudgetIntent
+from grid_engine.plugins.movement.resources import (
     MoveBlocks,
     MoveBudget,
     MoveBypasses,
 )
-from grid_universe.plugins.movement.systems import (
+from grid_engine.plugins.movement.systems import (
     apply_move_block_intents_system,
     apply_move_budget_overrides_system,
     reset_move_resources_system,
     resolve_move_intents_system,
 )
-from grid_universe.plugins.blocking.systems import block_move_intents_system
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
+from grid_engine.plugins.blocking.systems import block_move_intents_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.systems import apply_position_resolve_intents_system
 from tests.plugins.helpers import add_entity, make_world
 
 

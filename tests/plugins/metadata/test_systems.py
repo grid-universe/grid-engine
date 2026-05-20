@@ -1,7 +1,7 @@
-from grid_universe.core.world import World
-from grid_universe.plugins.metadata.components import EntityPublishedState, Group, Tags
-from grid_universe.plugins.metadata.resources import WorldPublishedState
-from grid_universe.plugins.metadata.systems import (
+from grid_engine.core.world import World
+from grid_engine.plugins.metadata.components import EntityPublishedState, Group, Tags
+from grid_engine.plugins.metadata.resources import WorldPublishedState
+from grid_engine.plugins.metadata.systems import (
     metadata_ready_system,
     prepare_published_state_system,
 )

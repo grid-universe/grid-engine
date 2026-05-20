@@ -1,4 +1,4 @@
-from grid_universe.plugins.damage.intents import DamageIntent, MitigateDamageIntent
+from grid_engine.plugins.damage.intents import DamageIntent, MitigateDamageIntent
 
 
 def test_damage_intent_defaults_to_non_lethal() -> None:

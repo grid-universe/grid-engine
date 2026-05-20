@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from grid_universe.core.intents import IntentBus
-from grid_universe.core.schedule import Schedule
+from grid_engine.core.intents import IntentBus
+from grid_engine.core.schedule import Schedule
 
 
 @dataclass(frozen=True)

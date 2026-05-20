@@ -1,6 +1,6 @@
-from grid_universe.env import Action
-from grid_universe.plugins.damage.components import Dead
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.env import Action
+from grid_engine.plugins.damage.components import Dead
+from grid_engine.plugins.terminal.resources import TerminalState
 
 from tests.integration.helpers import (
     grid,

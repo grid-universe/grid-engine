@@ -1,5 +1,5 @@
-from grid_universe.core.query import has_component_pair
-from grid_universe.core.world import World
+from grid_engine.core.query import has_component_pair
+from grid_engine.core.world import World
 
 
 class First:

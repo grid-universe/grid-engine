@@ -1,3 +1,3 @@
 # Observation Image Renderer
 
-::: grid_universe.plugins.observation_image.renderer
+::: grid_engine.plugins.observation_image.renderer

@@ -1,4 +1,4 @@
-from grid_universe.plugins.clock.resources import Clock
+from grid_engine.plugins.clock.resources import Clock
 
 
 def test_clock_defaults_to_first_turn_without_limit() -> None:

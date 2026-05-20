@@ -1,6 +1,6 @@
-from grid_universe.plugins.doorkey.components import Locked
-from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveState
-from grid_universe.plugins.objective_unlock.systems import (
+from grid_engine.plugins.doorkey.components import Locked
+from grid_engine.plugins.objective_unlock.resources import UnlockObjectiveState
+from grid_engine.plugins.objective_unlock.systems import (
     evaluate_unlock_objective_system,
 )
 from tests.plugins.helpers import add_entity, make_world

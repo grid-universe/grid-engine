@@ -1,5 +1,5 @@
-from grid_universe.plugins.blocking.resources import OccupancyIndex
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.blocking.resources import OccupancyIndex
+from grid_engine.plugins.position.components import Position
 
 
 def test_occupancy_index_defaults_to_independent_sets() -> None:

@@ -1,4 +1,4 @@
-from grid_universe.plugins.blocking.intents import RemoveBlockingIntent
+from grid_engine.plugins.blocking.intents import RemoveBlockingIntent
 
 
 def test_remove_blocking_intent_stores_entity_id() -> None:

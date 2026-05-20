@@ -1,17 +1,17 @@
-from grid_universe.core.world import World
-from grid_universe.examples.gameplay_worlds import build_basic_movement
-from grid_universe.core.app import App
-from grid_universe.plugins.metadata.ops import (
+from grid_engine.core.world import World
+from grid_engine.examples.gameplay_worlds import build_basic_movement
+from grid_engine.core.app import App
+from grid_engine.plugins.metadata.ops import (
     publish_entity_state,
     publish_world_state,
 )
-from grid_universe.plugins.metadata.components import EntityRef
-from grid_universe.plugins.metadata.resources import WorldPublishedState
-from grid_universe.plugins.observation_grid.resources import GridObservation
-from grid_universe.plugins.observation_grid.systems import build_grid_observation_system
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.resources import GridConfig
-from grid_universe.builder import AppBuilder, movement, objectives, observation
+from grid_engine.plugins.metadata.components import EntityRef
+from grid_engine.plugins.metadata.resources import WorldPublishedState
+from grid_engine.plugins.observation_grid.resources import GridObservation
+from grid_engine.plugins.observation_grid.systems import build_grid_observation_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.resources import GridConfig
+from grid_engine.builder import AppBuilder, movement, objectives, observation
 
 
 def _environment_app() -> App:

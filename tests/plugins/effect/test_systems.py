@@ -1,13 +1,13 @@
 from dataclasses import dataclass
 
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.effect.components import Status, TimeLimit, UsageLimit
-from grid_universe.plugins.effect.intents import (
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.effect.components import Status, TimeLimit, UsageLimit
+from grid_engine.plugins.effect.intents import (
     GrantEffectIntent,
     UseEffectIntent,
 )
-from grid_universe.plugins.effect.resources import PreviousStatuses, EffectUses
-from grid_universe.plugins.effect.systems import (
+from grid_engine.plugins.effect.resources import PreviousStatuses, EffectUses
+from grid_engine.plugins.effect.systems import (
     apply_effect_uses_system,
     grant_effects_system,
     prepare_effect_uses_system,

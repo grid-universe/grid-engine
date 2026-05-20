@@ -1,5 +1,5 @@
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.intents import (
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.intents import (
     RemovePositionIntent,
     SetPositionIntent,
 )

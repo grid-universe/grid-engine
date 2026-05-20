@@ -1,4 +1,4 @@
-from grid_universe.plugins.movement.resources import (
+from grid_engine.plugins.movement.resources import (
     MoveBudget,
     ActiveMovementRule,
 )

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from grid_universe.core.resources import ResourceError, Resources
+from grid_engine.core.resources import ResourceError, Resources
 
 
 @dataclass

@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from grid_universe.core.commands import Command
-from grid_universe.core.world import World
+from grid_engine.core.commands import Command
+from grid_engine.core.world import World
 
 
 @dataclass(frozen=True)

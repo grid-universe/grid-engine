@@ -1,6 +1,6 @@
-from grid_universe.env import Action
-from grid_universe.plugins.effect_phasing.components import Phasing
-from grid_universe.plugins.position.components import Position
+from grid_engine.env import Action
+from grid_engine.plugins.effect_phasing.components import Phasing
+from grid_engine.plugins.position.components import Position
 
 from tests.integration.helpers import (
     grid,

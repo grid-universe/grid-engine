@@ -1,8 +1,8 @@
-from grid_universe.core.world import World
-from grid_universe.plugins.appearance.components import DirectionIndicator
-from grid_universe.plugins.appearance.systems import update_direction_indicators_system
-from grid_universe.plugins.movement.messages import MoveSucceeded
-from grid_universe.plugins.position.components import Position
+from grid_engine.core.world import World
+from grid_engine.plugins.appearance.components import DirectionIndicator
+from grid_engine.plugins.appearance.systems import update_direction_indicators_system
+from grid_engine.plugins.movement.messages import MoveSucceeded
+from grid_engine.plugins.position.components import Position
 
 
 def test_update_direction_indicators_uses_latest_move_messages() -> None:

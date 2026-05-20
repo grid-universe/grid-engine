@@ -1,17 +1,17 @@
 import pytest
 
-from grid_universe.builder import WorldBuilder
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.ai_path_chase.components import PathChase
-from grid_universe.plugins.clock.resources import Clock
-from grid_universe.plugins.doorkey.components import Key
-from grid_universe.plugins.effect.components import Status, TimeLimit
-from grid_universe.plugins.effect_phasing.components import GrantsPhasing
-from grid_universe.plugins.inventory.components import Inventory
-from grid_universe.plugins.portal.components import Portal
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.score.resources import Score, StepCost
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.builder import WorldBuilder
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.ai_path_chase.components import PathChase
+from grid_engine.plugins.clock.resources import Clock
+from grid_engine.plugins.doorkey.components import Key
+from grid_engine.plugins.effect.components import Status, TimeLimit
+from grid_engine.plugins.effect_phasing.components import GrantsPhasing
+from grid_engine.plugins.inventory.components import Inventory
+from grid_engine.plugins.portal.components import Portal
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.score.resources import Score, StepCost
+from grid_engine.plugins.terminal.resources import TerminalState
 
 
 def test_builder_allocates_entity_ids() -> None:

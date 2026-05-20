@@ -1,9 +1,9 @@
-from grid_universe.env import Action
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.inventory.components import InventoryItem
-from grid_universe.plugins.pickup.components import Collectible
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.doorkey.components import Locked
+from grid_engine.env import Action
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.inventory.components import InventoryItem
+from grid_engine.plugins.pickup.components import Collectible
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.doorkey.components import Locked
 
 from tests.integration.helpers import (
     grid,

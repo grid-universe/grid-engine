@@ -1,4 +1,4 @@
-from grid_universe.plugins.score.resources import Score, StepCost
+from grid_engine.plugins.score.resources import Score, StepCost
 
 
 def test_score_defaults_to_zero() -> None:

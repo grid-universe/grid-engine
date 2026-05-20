@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from grid_universe.core.schedule import Schedule
-from grid_universe.core.world import World
+from grid_engine.core.schedule import Schedule
+from grid_engine.core.world import World
 
 
 @dataclass(frozen=True)

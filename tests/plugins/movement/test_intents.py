@@ -1,11 +1,11 @@
-from grid_universe.plugins.movement.intents import (
+from grid_engine.plugins.movement.intents import (
     BlockMoveIntent,
     BypassMoveIntent,
     CancelMoveContinuationIntent,
     MoveIntent,
     OverrideMoveBudgetIntent,
 )
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.position.components import Position
 
 
 def test_move_intent_defaults_to_not_requiring_agent() -> None:

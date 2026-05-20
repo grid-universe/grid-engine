@@ -1,13 +1,13 @@
-from grid_universe.plugins.damage.intents import DamageIntent, MitigateDamageIntent
-from grid_universe.plugins.effect_immunity.components import GrantsImmunity, Immunity
-from grid_universe.plugins.effect_immunity.systems import (
+from grid_engine.plugins.damage.intents import DamageIntent, MitigateDamageIntent
+from grid_engine.plugins.effect_immunity.components import GrantsImmunity, Immunity
+from grid_engine.plugins.effect_immunity.systems import (
     collect_immunity_powerups_system,
     mitigate_immune_damage_system,
 )
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.pickup.messages import ItemCollected
-from grid_universe.plugins.effect.components import Status, TimeLimit
-from grid_universe.plugins.effect.intents import GrantEffectIntent
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.effect.components import Status, TimeLimit
+from grid_engine.plugins.effect.intents import GrantEffectIntent
 from tests.plugins.helpers import add_entity, make_world
 
 

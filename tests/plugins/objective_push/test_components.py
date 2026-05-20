@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.objective_push.components import PushGoal
+from grid_engine.plugins.objective_push.components import PushGoal
 
 
 def test_push_goal_is_frozen_marker_component() -> None:

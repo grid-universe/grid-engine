@@ -1,12 +1,12 @@
-from grid_universe.env import Action
-from grid_universe.core.world import World
-from grid_universe.env import GridUniverseEnv
-from grid_universe.builder import WorldBuilder
-from grid_universe.plugins.observation_grid.resources import GridObservation
-from grid_universe.plugins.ai_greedy_chase.components import GreedyChase
-from grid_universe.plugins.ai_path_chase.components import PathChase
-from grid_universe.plugins.ai_patrol.components import Patrol
-from grid_universe.plugins.position.components import Position
+from grid_engine.env import Action
+from grid_engine.core.world import World
+from grid_engine.env import GridEngineEnv
+from grid_engine.builder import WorldBuilder
+from grid_engine.plugins.observation_grid.resources import GridObservation
+from grid_engine.plugins.ai_greedy_chase.components import GreedyChase
+from grid_engine.plugins.ai_path_chase.components import PathChase
+from grid_engine.plugins.ai_patrol.components import Patrol
+from grid_engine.plugins.position.components import Position
 
 from tests.environment.helpers import env_world
 
@@ -23,7 +23,7 @@ def _ai_world(seed: int = 3) -> World:
 
 
 def test_grid_env_ai_plugins_move_on_wait() -> None:
-    env = GridUniverseEnv(initial_state_fn=_ai_world, observation_type="grid")
+    env = GridEngineEnv(initial_state_fn=_ai_world, observation_type="grid")
     env.reset()
 
     obs, reward, terminated, truncated, _ = env.step(Action.WAIT)

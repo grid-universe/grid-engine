@@ -1,4 +1,4 @@
-from grid_universe.plugins.metadata.components import (
+from grid_engine.plugins.metadata.components import (
     EntityPublishedState,
     EntityRef,
     EntityRefs,

@@ -1,5 +1,5 @@
 [project]
-name = "grid-universe"
+name = "grid-engine"
 version = "0.1.0"
 description = "A modular, extensible, entity-component-system (ECS) gridworld environment"
 authors = [{ name = "Muhammad Rizki Maulana", email = "rizki@rizkiarm.com" }]
@@ -19,26 +19,26 @@ doc = ["mkdocs", "mkdocs-material", "mkdocstrings", "mkdocstrings-python"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["grid_universe*"]
+include = ["grid_engine*"]
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.package-data]
-"grid_universe" = ["assets/**"]
+"grid_engine" = ["assets/**"]
 
 [build-system]
 requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.pytest.ini_options]
-addopts = "--import-mode=importlib --cov=grid_universe --cov-report=term-missing"
+addopts = "--import-mode=importlib --cov=grid_engine --cov-report=term-missing"
 testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.coverage.run]
 branch = true
-source = ["grid_universe"]
+source = ["grid_engine"]
 
 [tool.coverage.report]
 show_missing = true
@@ -50,6 +50,6 @@ target-version = "py313"
 
 [tool.mypy]
 python_version = "3.13"
-files = "grid_universe"
+files = "grid_engine"
 strict = true
 pretty = true

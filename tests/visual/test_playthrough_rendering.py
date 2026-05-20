@@ -6,10 +6,10 @@ import numpy as np
 from numpy.typing import NDArray
 from PIL import Image
 
-from grid_universe.env import Action
-from grid_universe.core.world import World
-from grid_universe.env import GridUniverseEnv, ImageObservation
-from grid_universe.builder import ObjectiveNames, WorldBuilder
+from grid_engine.env import Action
+from grid_engine.core.world import World
+from grid_engine.env import GridEngineEnv, ImageObservation
+from grid_engine.builder import ObjectiveNames, WorldBuilder
 
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures"
@@ -57,7 +57,7 @@ def _capture_frames(
     movement: str = "cardinal",
     objectives: ObjectiveNames = ("exit",),
 ) -> list[NDArray[np.uint8]]:
-    env = GridUniverseEnv(
+    env = GridEngineEnv(
         initial_state_fn=build_world,
         observation_type="image",
         movement=movement,

@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.objective_collect.components import Required
+from grid_engine.plugins.objective_collect.components import Required
 
 
 def test_required_is_frozen_marker_component() -> None:

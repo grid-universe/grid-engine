@@ -1,4 +1,4 @@
-from grid_universe.plugins.inventory.components import Inventory, InventoryItem
+from grid_engine.plugins.inventory.components import Inventory, InventoryItem
 
 
 def test_inventory_stores_item_ids() -> None:

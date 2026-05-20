@@ -1,20 +1,20 @@
-from grid_universe.plugins.ai_patrol.components import Patrol
-from grid_universe.plugins.ai_patrol.resources import PatrolMove, PatrolMoveState
-from grid_universe.plugins.ai_patrol.systems import (
+from grid_engine.plugins.ai_patrol.components import Patrol
+from grid_engine.plugins.ai_patrol.resources import PatrolMove, PatrolMoveState
+from grid_engine.plugins.ai_patrol.systems import (
     continue_patrol_moves_system,
     bounce_blocked_patrols_system,
     start_patrol_moves_system,
 )
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.blocking.systems import block_move_intents_system
-from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.movement.systems import (
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.blocking.systems import block_move_intents_system
+from grid_engine.plugins.movement.messages import MoveBlocked, MoveSucceeded
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.movement.systems import (
     apply_move_block_intents_system,
     resolve_move_intents_system,
 )
-from grid_universe.plugins.overlap.components import Body
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.overlap.components import Body
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

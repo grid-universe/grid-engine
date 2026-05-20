@@ -2,8 +2,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.movement.messages import MoveBlocked, MoveSucceeded
+from grid_engine.plugins.position.components import Position
 
 
 def test_movement_messages_are_frozen_value_objects() -> None:

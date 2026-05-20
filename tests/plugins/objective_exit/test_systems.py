@@ -1,9 +1,9 @@
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.objective_exit.components import Exit
-from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
-from grid_universe.plugins.objective_exit.systems import evaluate_exit_objective_system
-from grid_universe.plugins.overlap.systems import detect_overlap_system
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.objective_exit.components import Exit
+from grid_engine.plugins.objective_exit.resources import ExitObjectiveState
+from grid_engine.plugins.objective_exit.systems import evaluate_exit_objective_system
+from grid_engine.plugins.overlap.systems import detect_overlap_system
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

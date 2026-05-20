@@ -1,6 +1,6 @@
-from grid_universe.env import Action
-from grid_universe.plugins.inventory.components import InventoryItem
-from grid_universe.plugins.pickup.components import Collectible
+from grid_engine.env import Action
+from grid_engine.plugins.inventory.components import InventoryItem
+from grid_engine.plugins.pickup.components import Collectible
 
 from tests.integration.helpers import (
     grid,

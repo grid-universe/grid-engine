@@ -1,0 +1,34 @@
+from typing import ClassVar
+
+from grid_engine.core.plugin import (
+    DeclarativePlugin,
+    PluginType,
+    ResourceType,
+)
+from grid_engine.core.schedule import Schedule, SystemSpec
+from grid_engine.plugins.appearance.plugin import AppearancePlugin
+from grid_engine.plugins.metadata.plugin import MetadataPlugin
+from grid_engine.plugins.observation_grid.resources import GridObservation
+from grid_engine.plugins.observation_grid.systems import (
+    build_grid_observation_system,
+)
+from grid_engine.plugins.position.plugin import PositionPlugin
+
+
+class ObservationGridPlugin(DeclarativePlugin):
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        AppearancePlugin,
+        MetadataPlugin,
+        PositionPlugin,
+    )
+
+    resources: ClassVar[tuple[ResourceType, ...]] = (GridObservation,)
+
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
+            "grid.observation_grid.build",
+            build_grid_observation_system,
+            Schedule.FINALIZE,
+            after={"grid.metadata.ready"},
+        ),
+    )

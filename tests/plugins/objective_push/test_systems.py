@@ -1,8 +1,8 @@
-from grid_universe.plugins.objective_push.components import PushGoal
-from grid_universe.plugins.objective_push.resources import PushObjectiveState
-from grid_universe.plugins.objective_push.systems import evaluate_push_objective_system
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.push.components import Pushable
+from grid_engine.plugins.objective_push.components import PushGoal
+from grid_engine.plugins.objective_push.resources import PushObjectiveState
+from grid_engine.plugins.objective_push.systems import evaluate_push_objective_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.push.components import Pushable
 from tests.plugins.helpers import add_entity, make_world
 
 

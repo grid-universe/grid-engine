@@ -1,33 +1,33 @@
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.pickup.actions import PickupAction
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.effect_speed_boost.components import (
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.plugins.pickup.actions import PickupAction
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.effect_speed_boost.components import (
     GrantsSpeedBoost,
     SpeedBoost,
 )
-from grid_universe.plugins.effect_speed_boost.systems import (
+from grid_engine.plugins.effect_speed_boost.systems import (
     collect_speed_boost_powerups_system,
 )
-from grid_universe.plugins.inventory.components import Inventory
-from grid_universe.plugins.inventory.intents import AddInventoryItemIntent
-from grid_universe.plugins.inventory.systems import add_inventory_items_system
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.metadata.ops import add_tag, publish_entity_state
-from grid_universe.plugins.metadata.components import EntityPublishedState, Tags
-from grid_universe.plugins.pickup.components import Collectible
-from grid_universe.plugins.pickup.messages import ItemCollected
-from grid_universe.plugins.pickup.intents import CollectItemIntent
-from grid_universe.plugins.pickup.systems import (
+from grid_engine.plugins.inventory.components import Inventory
+from grid_engine.plugins.inventory.intents import AddInventoryItemIntent
+from grid_engine.plugins.inventory.systems import add_inventory_items_system
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.metadata.ops import add_tag, publish_entity_state
+from grid_engine.plugins.metadata.components import EntityPublishedState, Tags
+from grid_engine.plugins.pickup.components import Collectible
+from grid_engine.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.pickup.intents import CollectItemIntent
+from grid_engine.plugins.pickup.systems import (
     apply_pickup_intents_system,
     collect_pickup_intents_system,
 )
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_action_intents_system
-from grid_universe.plugins.score.components import Reward
-from grid_universe.plugins.score.resources import Score
-from grid_universe.plugins.score.systems import collected_reward_system
-from grid_universe.plugins.effect.components import Status, UsageLimit
-from grid_universe.plugins.effect.systems import grant_effects_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.systems import apply_position_action_intents_system
+from grid_engine.plugins.score.components import Reward
+from grid_engine.plugins.score.resources import Score
+from grid_engine.plugins.score.systems import collected_reward_system
+from grid_engine.plugins.effect.components import Status, UsageLimit
+from grid_engine.plugins.effect.systems import grant_effects_system
 from tests.plugins.helpers import add_entity, make_world
 
 

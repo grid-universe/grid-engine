@@ -1,4 +1,4 @@
-from grid_universe.plugins.damage.resources import DamageHit, DamageHitPairs
+from grid_engine.plugins.damage.resources import DamageHit, DamageHitPairs
 
 
 def test_damage_hits_default_to_independent_empty_sets() -> None:

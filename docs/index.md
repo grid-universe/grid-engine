@@ -1,4 +1,4 @@
-# Grid Universe
+# Grid Engine
 
 Grid Universe is a deterministic ECS gridworld engine with a Gymnasium wrapper,
 a grid-centric state representation, procedural examples, and an image renderer.
@@ -15,7 +15,4 @@ pip install -e .
 For development and documentation:
 
 ```bash
-pip install -e ".[dev]"
-pip install -e ".[doc]"
-```
 ```

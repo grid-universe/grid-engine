@@ -1,7 +1,7 @@
-from grid_universe.core.app import App
-from grid_universe.examples.gameplay_worlds import build_basic_movement
-from grid_universe.plugins.observation_image.plugin import ObservationImagePlugin
-from grid_universe.plugins.observation_image.resources import RenderedImage
+from grid_engine.core.app import App
+from grid_engine.examples.gameplay_worlds import build_basic_movement
+from grid_engine.plugins.observation_image.plugin import ObservationImagePlugin
+from grid_engine.plugins.observation_image.resources import RenderedImage
 
 
 def test_observation_image_plugin_renders_into_resource() -> None:

@@ -1,9 +1,9 @@
-from grid_universe.core.entity import EntityID
-from grid_universe.core.world import World
-from grid_universe.plugins.overlap.messages import EntityContacted, EntityOverlapped
-from grid_universe.plugins.overlap.systems import detect_overlap_system
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.resources import PositionDelta, PositionMotion
+from grid_engine.core.entity import EntityID
+from grid_engine.core.world import World
+from grid_engine.plugins.overlap.messages import EntityContacted, EntityOverlapped
+from grid_engine.plugins.overlap.systems import detect_overlap_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.resources import PositionDelta, PositionMotion
 from tests.plugins.helpers import add_entity, make_world, record_position_delta
 
 

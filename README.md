@@ -1,4 +1,4 @@
-# Grid Universe
+# Grid Engine
 
 > A deterministic Entity-Component-System gridworld for games, agents, and rapid
 > research prototypes.
@@ -46,14 +46,14 @@ objective registries.
 Minimal procedural usage:
 
 ```python
-from grid_universe.examples.maze import generate
-from grid_universe.env import Action, to_plugin_action
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.clock.resources import Clock
-from grid_universe.plugins.score.resources import Score
-from grid_universe.plugins.terminal.resources import TerminalState
-from grid_universe.builder import AppBuilder, default_bundles
+from grid_engine.examples.maze import generate
+from grid_engine.env import Action, to_plugin_action
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.clock.resources import Clock
+from grid_engine.plugins.score.resources import Score
+from grid_engine.plugins.terminal.resources import TerminalState
+from grid_engine.builder import AppBuilder, default_bundles
 
 world = generate(width=6, height=6, seed=0)
 agent_id = next(iter(world.components(Agent)))
@@ -70,7 +70,7 @@ terminal = world.resources.get(TerminalState)
 print(score, turn, terminal.win, terminal.lose)
 ```
 
-More examples below. Full API documentation is available at https://grid-universe.github.io/grid-universe/.
+More examples below. Full API documentation is available at https://grid-universe.github.io/grid-engine/.
 
 ---
 
@@ -89,11 +89,11 @@ pip install -e ".[doc]"
 Run a procedural maze directly through the simulation step function:
 
 ```python
-from grid_universe.examples.maze import generate
-from grid_universe.env import Action, to_plugin_action
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.builder import AppBuilder, default_bundles
+from grid_engine.examples.maze import generate
+from grid_engine.env import Action, to_plugin_action
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.builder import AppBuilder, default_bundles
 
 world = generate(width=7, height=7, seed=42)
 agent_id = next(iter(world.components(Agent)))
@@ -105,7 +105,7 @@ app.step(world)
 
 **Manual World**
 ```python
-from grid_universe.builder import AppBuilder, WorldBuilder, movement, objectives, score
+from grid_engine.builder import AppBuilder, WorldBuilder, movement, objectives, score
 
 world = (
   WorldBuilder(5, 5)
@@ -123,10 +123,10 @@ app.reset(world)
 Use the Gymnasium wrapper for RL-style loops:
 
 ```python
-from grid_universe.env import GridUniverseEnv
-from grid_universe.examples.maze import generate
+from grid_engine.env import GridEngineEnv
+from grid_engine.examples.maze import generate
 
-env = GridUniverseEnv(initial_state_fn=generate, width=7, height=7, seed=7)
+env = GridEngineEnv(initial_state_fn=generate, width=7, height=7, seed=7)
 obs, info = env.reset()
 obs, reward, terminated, truncated, info = env.step(0)  # Action.UP
 ```
@@ -185,7 +185,7 @@ position intents/messages; no global state.
 ## Structure
 
 ```
-grid_universe/
+grid_engine/
   step.py                     # Thin world step wrapper
   actions.py                  # Action enum
   core/                       # App, scheduler, world, commands, resources, messages, intents
@@ -199,11 +199,10 @@ tests/, docs/, scripts/
 ## Development
 
 ```bash
-ruff format .
-ruff check . --fix
-mypy
-pytest
-mkdocs serve
+pytest                    # tests
+ruff format . && ruff check . --fix  # lint
+mypy grid_engine        # types
+mkdocs serve              # docs at http://127.0.0.1:8000
 ```
 
 **Principles**: determinism, composable plugins, explicit dependencies, clear state-update boundaries.

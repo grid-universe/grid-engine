@@ -1,8 +1,8 @@
-from grid_universe.plugins.ai_path_chase.components import PathChase
-from grid_universe.plugins.ai_path_chase.systems import path_chase_system
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.ai_path_chase.components import PathChase
+from grid_engine.plugins.ai_path_chase.systems import path_chase_system
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

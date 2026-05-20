@@ -1,25 +1,25 @@
-from grid_universe.plugins.damage.intents import DamageIntent, MitigateDamageIntent
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.blocking.systems import block_move_intents_system
-from grid_universe.plugins.effect_phasing.components import GrantsPhasing, Phasing
-from grid_universe.plugins.effect_phasing.systems import (
+from grid_engine.plugins.damage.intents import DamageIntent, MitigateDamageIntent
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.blocking.systems import block_move_intents_system
+from grid_engine.plugins.effect_phasing.components import GrantsPhasing, Phasing
+from grid_engine.plugins.effect_phasing.systems import (
     collect_phasing_powerups_system,
     phase_damage_intents_system,
     phase_move_intents_system,
 )
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.movement.messages import MoveSucceeded
-from grid_universe.plugins.movement.intents import BypassMoveIntent, MoveIntent
-from grid_universe.plugins.movement.systems import (
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.movement.messages import MoveSucceeded
+from grid_engine.plugins.movement.intents import BypassMoveIntent, MoveIntent
+from grid_engine.plugins.movement.systems import (
     apply_move_block_intents_system,
     apply_move_bypass_intents_system,
     resolve_move_intents_system,
 )
-from grid_universe.plugins.pickup.messages import ItemCollected
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
-from grid_universe.plugins.effect.components import Status, UsageLimit
-from grid_universe.plugins.effect.intents import GrantEffectIntent
+from grid_engine.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.systems import apply_position_resolve_intents_system
+from grid_engine.plugins.effect.components import Status, UsageLimit
+from grid_engine.plugins.effect.intents import GrantEffectIntent
 from tests.plugins.helpers import add_entity, make_world
 
 

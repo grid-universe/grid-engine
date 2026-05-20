@@ -1,4 +1,4 @@
-from grid_universe.plugins.doorkey.intents import UnlockIntent
+from grid_engine.plugins.doorkey.intents import UnlockIntent
 
 
 def test_unlock_intent_targets_agent_locked_entity_and_key() -> None:

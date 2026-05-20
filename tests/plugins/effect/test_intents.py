@@ -1,4 +1,4 @@
-from grid_universe.plugins.effect.intents import (
+from grid_engine.plugins.effect.intents import (
     GrantEffectIntent,
     UseEffectIntent,
 )

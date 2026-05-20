@@ -1,4 +1,4 @@
-from grid_universe.plugins.pickup.intents import CollectItemIntent
+from grid_engine.plugins.pickup.intents import CollectItemIntent
 
 
 def test_collect_item_intent_targets_collector_and_item() -> None:

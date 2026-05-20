@@ -1,10 +1,10 @@
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.overlap.components import Body
-from grid_universe.plugins.overlap.systems import detect_overlap_system
-from grid_universe.plugins.portal.components import Portal
-from grid_universe.plugins.portal.systems import teleport_overlapping_entities_system
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.overlap.components import Body
+from grid_engine.plugins.overlap.systems import detect_overlap_system
+from grid_engine.plugins.portal.components import Portal
+from grid_engine.plugins.portal.systems import teleport_overlapping_entities_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.systems import apply_position_resolve_intents_system
 from tests.plugins.helpers import add_entity, make_world, record_position_delta
 
 

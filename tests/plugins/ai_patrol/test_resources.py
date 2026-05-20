@@ -1,4 +1,4 @@
-from grid_universe.plugins.ai_patrol.resources import PatrolMove, PatrolMoveState
+from grid_engine.plugins.ai_patrol.resources import PatrolMove, PatrolMoveState
 
 
 def test_patrol_move_state_defaults_to_independent_pending_maps() -> None:

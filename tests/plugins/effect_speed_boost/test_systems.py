@@ -1,27 +1,27 @@
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.movement.actions import MoveAction
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.effect_speed_boost.components import (
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.plugins.movement.actions import MoveAction
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.effect_speed_boost.components import (
     GrantsSpeedBoost,
     SpeedBoost,
 )
-from grid_universe.plugins.effect_speed_boost.systems import (
+from grid_engine.plugins.effect_speed_boost.systems import (
     collect_speed_boost_powerups_system,
     speed_boost_budget_system,
 )
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.movement.intents import OverrideMoveBudgetIntent
-from grid_universe.plugins.movement.resources import MoveBudget
-from grid_universe.plugins.movement.systems import apply_move_budget_overrides_system
-from grid_universe.plugins.pickup.messages import ItemCollected
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.effect.components import Status, UsageLimit
-from grid_universe.plugins.effect.intents import (
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.movement.intents import OverrideMoveBudgetIntent
+from grid_engine.plugins.movement.resources import MoveBudget
+from grid_engine.plugins.movement.systems import apply_move_budget_overrides_system
+from grid_engine.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.effect.components import Status, UsageLimit
+from grid_engine.plugins.effect.intents import (
     GrantEffectIntent,
     UseEffectIntent,
 )
-from grid_universe.plugins.effect.resources import EffectUses
-from grid_universe.plugins.effect.systems import apply_effect_uses_system
+from grid_engine.plugins.effect.resources import EffectUses
+from grid_engine.plugins.effect.systems import apply_effect_uses_system
 from tests.plugins.helpers import add_entity, make_world
 
 

@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.effect_speed_boost.components import (
+from grid_engine.plugins.effect_speed_boost.components import (
     GrantsSpeedBoost,
     SpeedBoost,
 )

@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.effect.components import (
+from grid_engine.plugins.effect.components import (
     Status,
     TimeLimit,
     UsageLimit,

@@ -1,14 +1,14 @@
-from grid_universe.plugins.movement.actions import MoveAction
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.movement.resources import MoveBudget
-from grid_universe.plugins.movement_mirror.resources import MirrorMove, MirrorMoveState
-from grid_universe.plugins.movement_mirror.systems import (
+from grid_engine.plugins.movement.actions import MoveAction
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.movement.messages import MoveBlocked, MoveSucceeded
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.movement.resources import MoveBudget
+from grid_engine.plugins.movement_mirror.resources import MirrorMove, MirrorMoveState
+from grid_engine.plugins.movement_mirror.systems import (
     continue_mirror_moves_system,
     start_mirror_moves_system,
 )
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

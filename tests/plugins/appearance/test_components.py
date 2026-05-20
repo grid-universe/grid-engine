@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.appearance.components import Appearance, DirectionIndicator
+from grid_engine.plugins.appearance.components import Appearance, DirectionIndicator
 
 
 def test_appearance_stores_rendering_metadata() -> None:

@@ -1,4 +1,4 @@
-from grid_universe.plugins.ai_patrol.components import Patrol
+from grid_engine.plugins.ai_patrol.components import Patrol
 
 
 def test_patrol_vectors_match_direction_semantics() -> None:

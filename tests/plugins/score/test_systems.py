@@ -1,17 +1,17 @@
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.pickup.components import Collectible
-from grid_universe.plugins.pickup.messages import ItemCollected
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.score.components import Cost, Reward
-from grid_universe.plugins.score.resources import Score, StepCost
-from grid_universe.plugins.score.systems import (
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.pickup.components import Collectible
+from grid_engine.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.score.components import Cost, Reward
+from grid_engine.plugins.score.resources import Score, StepCost
+from grid_engine.plugins.score.systems import (
     collected_reward_system,
     tile_cost_system,
     tile_reward_system,
 )
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.plugins.terminal.resources import TerminalState
 from tests.plugins.helpers import add_entity, make_world
 
 

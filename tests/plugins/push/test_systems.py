@@ -1,15 +1,15 @@
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.blocking.systems import block_move_intents_system
-from grid_universe.plugins.movement.messages import MoveBlocked
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.movement.systems import (
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.blocking.systems import block_move_intents_system
+from grid_engine.plugins.movement.messages import MoveBlocked
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.movement.systems import (
     apply_move_block_intents_system,
     resolve_move_intents_system,
 )
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import apply_position_resolve_intents_system
-from grid_universe.plugins.push.components import Pushable
-from grid_universe.plugins.push.systems import collect_push_intents_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.systems import apply_position_resolve_intents_system
+from grid_engine.plugins.push.components import Pushable
+from grid_engine.plugins.push.systems import collect_push_intents_system
 from tests.plugins.helpers import add_entity, make_world
 
 

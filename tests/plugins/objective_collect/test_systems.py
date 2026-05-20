@@ -1,9 +1,9 @@
-from grid_universe.plugins.objective_collect.components import Required
-from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
-from grid_universe.plugins.objective_collect.systems import (
+from grid_engine.plugins.objective_collect.components import Required
+from grid_engine.plugins.objective_collect.resources import CollectObjectiveState
+from grid_engine.plugins.objective_collect.systems import (
     evaluate_collect_objective_system,
 )
-from grid_universe.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.pickup.messages import ItemCollected
 from tests.plugins.helpers import add_entity, make_world
 
 

@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.portal.components import Portal
+from grid_engine.plugins.portal.components import Portal
 
 
 def test_portal_stores_pair_entity() -> None:

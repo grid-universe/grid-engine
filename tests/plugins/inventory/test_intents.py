@@ -1,4 +1,4 @@
-from grid_universe.plugins.inventory.intents import (
+from grid_engine.plugins.inventory.intents import (
     AddInventoryItemIntent,
     RemoveInventoryItemIntent,
 )

@@ -1,17 +1,17 @@
-from grid_universe.plugins.movement.actions import MoveAction
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.movement.messages import MoveBlocked, MoveSucceeded
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.movement_slippery.resources import (
+from grid_engine.plugins.movement.actions import MoveAction
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.movement.messages import MoveBlocked, MoveSucceeded
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.movement_slippery.resources import (
     SlipperyMove,
     SlipperyMoveState,
 )
-from grid_universe.plugins.movement_slippery.systems import (
+from grid_engine.plugins.movement_slippery.systems import (
     continue_slippery_moves_system,
     start_slippery_moves_system,
 )
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 
@@ -115,7 +115,7 @@ def test_slippery_planner_ignores_empty_budget_missing_position_and_boundary() -
     world.resources.get(SlipperyMoveState).pending[agent_id] = SlipperyMove(
         MoveAction("right")
     )
-    from grid_universe.plugins.movement.resources import MoveBudget
+    from grid_engine.plugins.movement.resources import MoveBudget
 
     world.resources.get(MoveBudget).count = 0
 

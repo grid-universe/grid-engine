@@ -2,10 +2,10 @@ from collections.abc import Callable
 
 import pytest
 
-from grid_universe.env import Action
-from grid_universe.core.world import World
-from grid_universe.env import GridUniverseEnv
-from grid_universe.examples import gameplay_worlds
+from grid_engine.env import Action
+from grid_engine.core.world import World
+from grid_engine.env import GridEngineEnv
+from grid_engine.examples import gameplay_worlds
 
 from tests.environment.helpers import (
     assert_env_observation,
@@ -60,7 +60,7 @@ def test_env_gameplay_world_suite_accepts_mixed_action_playthroughs(
     build_world: Callable[..., World],
     objectives: tuple[str, ...],
 ) -> None:
-    env = GridUniverseEnv(
+    env = GridEngineEnv(
         initial_state_fn=build_world,
         observation_type=observation_type,
         objectives=objectives,

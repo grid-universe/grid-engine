@@ -1,10 +1,10 @@
 import pytest
 
-from grid_universe.env import Action
-from grid_universe.core.world import World
-from grid_universe.env import GridUniverseEnv
-from grid_universe.builder import WorldBuilder
-from grid_universe.plugins.position.components import Position
+from grid_engine.env import Action
+from grid_engine.core.world import World
+from grid_engine.env import GridEngineEnv
+from grid_engine.builder import WorldBuilder
+from grid_engine.plugins.position.components import Position
 
 from tests.environment.helpers import (
     assert_env_observation,
@@ -29,7 +29,7 @@ def _phasing_image_world(seed: int = 2) -> World:
 def test_env_phasing_playthrough_observes_effect_and_win(
     observation_type: str,
 ) -> None:
-    env = GridUniverseEnv(
+    env = GridEngineEnv(
         initial_state_fn=_phasing_image_world,
         observation_type=observation_type,
         render_resolution=60,

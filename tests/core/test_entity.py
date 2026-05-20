@@ -1,4 +1,4 @@
-from grid_universe.core.entity import EntityAllocator
+from grid_engine.core.entity import EntityAllocator
 
 
 def test_entity_allocator_creates_monotonic_ids() -> None:

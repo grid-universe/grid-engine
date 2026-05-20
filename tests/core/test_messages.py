@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from grid_universe.core.messages import MessageBus
+from grid_engine.core.messages import MessageBus
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,45 @@
+from typing import ClassVar
+
+from grid_engine.core.plugin import (
+    DeclarativePlugin,
+    PluginType,
+    ResourceType,
+)
+from grid_engine.core.schedule import Schedule, SystemSpec
+from grid_engine.plugins.agent.plugin import AgentPlugin
+from grid_engine.plugins.objective.plugin import ObjectivePlugin
+from grid_engine.plugins.objective_exit.resources import ExitObjectiveState
+from grid_engine.plugins.objective_exit.systems import (
+    evaluate_exit_objective_system,
+    publish_state_system,
+)
+from grid_engine.plugins.overlap.plugin import OverlapPlugin
+from grid_engine.plugins.position.plugin import PositionPlugin
+
+
+class ExitObjectivePlugin(DeclarativePlugin):
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        AgentPlugin,
+        ObjectivePlugin,
+        OverlapPlugin,
+        PositionPlugin,
+    )
+
+    resources: ClassVar[tuple[ResourceType, ...]] = (ExitObjectiveState,)
+
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
+            "grid.objective.exit",
+            evaluate_exit_objective_system,
+            Schedule.RESOLVE,
+            after={"grid.overlap.detect", "grid.position.apply_reactions"},
+            before={"grid.objective.evaluate", "grid.position.snapshot"},
+        ),
+        SystemSpec(
+            "grid.objective_exit.publish_state",
+            publish_state_system,
+            Schedule.INIT,
+            after={"grid.metadata.prepare_published_state"},
+            before={"grid.objective.publish_state"},
+        ),
+    )

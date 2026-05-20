@@ -1,13 +1,13 @@
-from grid_universe.core.app import App
-from grid_universe.env import Action, to_plugin_action
-from grid_universe.examples.gameplay_worlds import build_basic_movement
-from grid_universe.plugins.agent.components import Agent
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.metadata.ops import publish_entity_state
-from grid_universe.plugins.metadata.components import EntityRef, EntityRefs
-from grid_universe.plugins.observation_info.resources import ObservationInfo
-from grid_universe.plugins.observation_info.systems import build_observation_info_system
-from grid_universe.builder import (
+from grid_engine.core.app import App
+from grid_engine.env import Action, to_plugin_action
+from grid_engine.examples.gameplay_worlds import build_basic_movement
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.metadata.ops import publish_entity_state
+from grid_engine.plugins.metadata.components import EntityRef, EntityRefs
+from grid_engine.plugins.observation_info.resources import ObservationInfo
+from grid_engine.plugins.observation_info.systems import build_observation_info_system
+from grid_engine.builder import (
     AppBuilder,
     damage,
     movement,

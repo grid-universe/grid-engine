@@ -1,7 +1,7 @@
-from grid_universe.plugins.ai_greedy_chase.components import GreedyChase
-from grid_universe.plugins.ai_greedy_chase.systems import greedy_chase_system
-from grid_universe.plugins.movement.intents import MoveIntent
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.ai_greedy_chase.components import GreedyChase
+from grid_engine.plugins.ai_greedy_chase.systems import greedy_chase_system
+from grid_engine.plugins.movement.intents import MoveIntent
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

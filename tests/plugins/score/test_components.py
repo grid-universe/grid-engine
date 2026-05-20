@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.score.components import Cost, Reward
+from grid_engine.plugins.score.components import Cost, Reward
 
 
 def test_score_components_store_amounts() -> None:

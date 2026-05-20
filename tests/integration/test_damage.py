@@ -1,8 +1,8 @@
 import pytest
 
-from grid_universe.env import Action
-from grid_universe.plugins.damage.components import Damage, Dead, Health
-from grid_universe.plugins.overlap.components import Body
+from grid_engine.env import Action
+from grid_engine.plugins.damage.components import Damage, Dead, Health
+from grid_engine.plugins.overlap.components import Body
 
 from tests.integration.helpers import (
     grid,

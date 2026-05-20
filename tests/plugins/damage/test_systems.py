@@ -1,21 +1,21 @@
 import pytest
 
-from grid_universe.core.world import World
-from grid_universe.plugins.damage.components import Damage, Dead, Health, LethalDamage
-from grid_universe.plugins.damage.messages import EntityDied
-from grid_universe.plugins.damage.intents import DamageIntent
-from grid_universe.plugins.damage.resources import DamageHitPairs
-from grid_universe.plugins.damage.systems import (
+from grid_engine.core.world import World
+from grid_engine.plugins.damage.components import Damage, Dead, Health, LethalDamage
+from grid_engine.plugins.damage.messages import EntityDied
+from grid_engine.plugins.damage.intents import DamageIntent
+from grid_engine.plugins.damage.resources import DamageHitPairs
+from grid_engine.plugins.damage.systems import (
     collect_damage_mitigation_intents_system,
     collect_damage_intents_system,
     apply_damage_intents_system,
     prepare_damage_system,
 )
-from grid_universe.plugins.effect_immunity.components import Immunity
-from grid_universe.plugins.effect_immunity.systems import mitigate_immune_damage_system
-from grid_universe.plugins.overlap.systems import detect_overlap_system
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.effect.components import Status
+from grid_engine.plugins.effect_immunity.components import Immunity
+from grid_engine.plugins.effect_immunity.systems import mitigate_immune_damage_system
+from grid_engine.plugins.overlap.systems import detect_overlap_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.effect.components import Status
 from tests.plugins.helpers import add_entity, make_world, record_position_delta
 
 

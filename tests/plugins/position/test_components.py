@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.position.components import Position
 
 
 def test_position_is_value_object_and_dict_key() -> None:

@@ -1,18 +1,18 @@
-from grid_universe.env import Action
-from grid_universe.core.world import World
-from grid_universe.builder import (
+from grid_engine.env import Action
+from grid_engine.core.world import World
+from grid_engine.builder import (
     MovementName,
     ObjectiveNames,
 )
-from grid_universe.plugins.movement import resources as movement_resources
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.clock.resources import Clock
-from grid_universe.plugins.doorkey.components import Locked
-from grid_universe.plugins.inventory.components import Inventory
-from grid_universe.plugins.movement.resources import ActiveMovementRule
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.score.resources import Score
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.plugins.movement import resources as movement_resources
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.clock.resources import Clock
+from grid_engine.plugins.doorkey.components import Locked
+from grid_engine.plugins.inventory.components import Inventory
+from grid_engine.plugins.movement.resources import ActiveMovementRule
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.score.resources import Score
+from grid_engine.plugins.terminal.resources import TerminalState
 from tests.integration.helpers import RuntimeWorldBuilder, grid, step_world, world_from
 
 

@@ -1,7 +1,7 @@
-from grid_universe.core.app import App
-from grid_universe.examples.gameplay_worlds import build_basic_movement
-from grid_universe.plugins.observation_info.plugin import ObservationInfoPlugin
-from grid_universe.plugins.observation_info.resources import ObservationInfo
+from grid_engine.core.app import App
+from grid_engine.examples.gameplay_worlds import build_basic_movement
+from grid_engine.plugins.observation_info.plugin import ObservationInfoPlugin
+from grid_engine.plugins.observation_info.resources import ObservationInfo
 
 
 def test_observation_info_plugin_registers_finalize_system() -> None:

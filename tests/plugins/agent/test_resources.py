@@ -1,5 +1,5 @@
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.agent.resources import AgentAction
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.plugins.agent.resources import AgentAction
 
 
 def test_action_context_stores_current_action_and_agent() -> None:

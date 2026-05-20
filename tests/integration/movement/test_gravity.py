@@ -1,4 +1,4 @@
-from grid_universe.env import Action
+from grid_engine.env import Action
 
 from tests.integration.helpers import (
     grid,

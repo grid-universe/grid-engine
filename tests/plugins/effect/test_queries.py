@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
-from grid_universe.plugins.effect.components import TimeLimit, UsageLimit
-from grid_universe.plugins.effect.intents import UseEffectIntent
-from grid_universe.plugins.effect.queries import first_effect, valid_effect
-from grid_universe.plugins.effect.resources import EffectUses
+from grid_engine.plugins.effect.components import TimeLimit, UsageLimit
+from grid_engine.plugins.effect.intents import UseEffectIntent
+from grid_engine.plugins.effect.queries import first_effect, valid_effect
+from grid_engine.plugins.effect.resources import EffectUses
 from tests.plugins.helpers import add_entity, make_world
 
 

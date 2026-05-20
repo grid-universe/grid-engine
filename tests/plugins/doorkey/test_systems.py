@@ -1,25 +1,25 @@
-from grid_universe.plugins.agent.actions import WaitAction
-from grid_universe.plugins.doorkey.actions import UseKeyAction
-from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.plugins.blocking.components import Blocking
-from grid_universe.plugins.blocking.intents import RemoveBlockingIntent
-from grid_universe.plugins.blocking.systems import remove_blocking_system
-from grid_universe.plugins.doorkey.components import Key, Locked
-from grid_universe.plugins.doorkey.messages import EntityUnlocked
-from grid_universe.plugins.doorkey.intents import UnlockIntent
-from grid_universe.plugins.doorkey.systems import (
+from grid_engine.plugins.agent.actions import WaitAction
+from grid_engine.plugins.doorkey.actions import UseKeyAction
+from grid_engine.plugins.agent.resources import AgentAction
+from grid_engine.plugins.blocking.components import Blocking
+from grid_engine.plugins.blocking.intents import RemoveBlockingIntent
+from grid_engine.plugins.blocking.systems import remove_blocking_system
+from grid_engine.plugins.doorkey.components import Key, Locked
+from grid_engine.plugins.doorkey.messages import EntityUnlocked
+from grid_engine.plugins.doorkey.intents import UnlockIntent
+from grid_engine.plugins.doorkey.systems import (
     collect_keys_system,
     collect_unlock_intents_system,
     unlock_system,
 )
-from grid_universe.plugins.inventory.components import Inventory
-from grid_universe.plugins.inventory.intents import (
+from grid_engine.plugins.inventory.components import Inventory
+from grid_engine.plugins.inventory.intents import (
     RemoveInventoryItemIntent,
 )
-from grid_universe.plugins.inventory.systems import remove_inventory_items_system
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.pickup.messages import ItemCollected
-from grid_universe.plugins.position.components import Position
+from grid_engine.plugins.inventory.systems import remove_inventory_items_system
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.position.components import Position
 from tests.plugins.helpers import add_entity, make_world
 
 

@@ -1,10 +1,10 @@
 # Include the license, readme, and type marker
 include LICENSE
 include README.md
-include grid_universe/py.typed
+include grid_engine/py.typed
 
 # Include the entire assets directory tree in the source distribution
-recursive-include grid_universe/assets *
+recursive-include grid_engine/assets *
 
 # Ensure no __pycache__ directories or compiled files are included
 prune **/__pycache__

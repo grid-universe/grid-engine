@@ -1,42 +1,42 @@
-from grid_universe.core.entity import EntityID
-from grid_universe.core.world import World
-from grid_universe.plugins.blocking.resources import OccupancyIndex
-from grid_universe.plugins.blocking.systems import rebuild_occupancy_index_system
-from grid_universe.plugins.clock.resources import Clock
-from grid_universe.plugins.movement.resources import (
+from grid_engine.core.entity import EntityID
+from grid_engine.core.world import World
+from grid_engine.plugins.blocking.resources import OccupancyIndex
+from grid_engine.plugins.blocking.systems import rebuild_occupancy_index_system
+from grid_engine.plugins.clock.resources import Clock
+from grid_engine.plugins.movement.resources import (
     MoveBlocks,
     MoveBudget,
     MoveBypasses,
     ActiveMovementRule,
 )
-from grid_universe.plugins.movement_cardinal.resources import CardinalMoveState
-from grid_universe.plugins.movement_gravity.resources import GravityMoveState
-from grid_universe.plugins.movement_mirror.resources import MirrorMoveState
-from grid_universe.plugins.movement_slippery.resources import SlipperyMoveState
-from grid_universe.plugins.movement_windy.resources import WindyMoveState
-from grid_universe.plugins.movement_wraparound.resources import WraparoundMoveState
-from grid_universe.plugins.ai_patrol.resources import PatrolMoveState
-from grid_universe.plugins.damage.resources import DamageHitPairs, DamageMitigationPairs
-from grid_universe.plugins.objective.resources import Objectives
-from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
-from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
-from grid_universe.plugins.objective_push.resources import PushObjectiveState
-from grid_universe.plugins.objective_unlock.resources import UnlockObjectiveState
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.queries import build_position_index
-from grid_universe.plugins.position.resources import (
+from grid_engine.plugins.movement_cardinal.resources import CardinalMoveState
+from grid_engine.plugins.movement_gravity.resources import GravityMoveState
+from grid_engine.plugins.movement_mirror.resources import MirrorMoveState
+from grid_engine.plugins.movement_slippery.resources import SlipperyMoveState
+from grid_engine.plugins.movement_windy.resources import WindyMoveState
+from grid_engine.plugins.movement_wraparound.resources import WraparoundMoveState
+from grid_engine.plugins.ai_patrol.resources import PatrolMoveState
+from grid_engine.plugins.damage.resources import DamageHitPairs, DamageMitigationPairs
+from grid_engine.plugins.objective.resources import Objectives
+from grid_engine.plugins.objective_collect.resources import CollectObjectiveState
+from grid_engine.plugins.objective_exit.resources import ExitObjectiveState
+from grid_engine.plugins.objective_push.resources import PushObjectiveState
+from grid_engine.plugins.objective_unlock.resources import UnlockObjectiveState
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.queries import build_position_index
+from grid_engine.plugins.position.resources import (
     GridConfig,
     PositionDelta,
     PositionIndex,
     PositionMotion,
     PositionSnapshot,
 )
-from grid_universe.plugins.score.resources import Score, StepCost
-from grid_universe.plugins.effect.resources import (
+from grid_engine.plugins.score.resources import Score, StepCost
+from grid_engine.plugins.effect.resources import (
     PreviousStatuses,
     EffectUses,
 )
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.plugins.terminal.resources import TerminalState
 
 
 def prepare_position_resources(world: World) -> None:

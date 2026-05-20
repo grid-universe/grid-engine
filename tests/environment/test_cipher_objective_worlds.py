@@ -1,11 +1,11 @@
-from grid_universe.env import GridUniverseEnv
-from grid_universe.examples.cipher_objective_worlds import (
+from grid_engine.env import GridEngineEnv
+from grid_engine.examples.cipher_objective_worlds import (
     generate,
     to_cipher_challenge,
 )
-from grid_universe.examples.maze import generate as generate_maze
-from grid_universe.plugins.observation_grid.resources import GridObservation
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_engine.examples.maze import generate as generate_maze
+from grid_engine.plugins.observation_grid.resources import GridObservation
+from grid_engine.plugins.terminal.resources import TerminalState
 
 
 def test_cipher_challenge_keeps_objectives_out_of_world_generation() -> None:
@@ -41,7 +41,7 @@ def test_cipher_challenge_objectives_are_installed_by_app() -> None:
         cipher_objective_pairs=[("collect the core", ("collect", "exit"))],
         seed=1,
     )
-    env = GridUniverseEnv(
+    env = GridEngineEnv(
         initial_state_fn=lambda: challenge.world,
         observation_type="grid",
         objectives=challenge.objectives,

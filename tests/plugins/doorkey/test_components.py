@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.doorkey.components import Key, Locked
+from grid_engine.plugins.doorkey.components import Key, Locked
 
 
 def test_doorkey_components_store_key_ids() -> None:

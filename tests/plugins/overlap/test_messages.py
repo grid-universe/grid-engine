@@ -1,4 +1,4 @@
-from grid_universe.plugins.overlap.messages import EntityContacted, EntityOverlapped
+from grid_engine.plugins.overlap.messages import EntityContacted, EntityOverlapped
 
 
 def test_entity_overlapped_stores_pair_ids() -> None:

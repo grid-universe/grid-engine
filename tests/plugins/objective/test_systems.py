@@ -1,12 +1,12 @@
-from grid_universe.plugins.metadata.resources import WorldPublishedState
-from grid_universe.plugins.objective.resources import Objectives
-from grid_universe.plugins.objective.systems import (
+from grid_engine.plugins.metadata.resources import WorldPublishedState
+from grid_engine.plugins.objective.resources import Objectives
+from grid_engine.plugins.objective.systems import (
     evaluate_objectives_system,
     publish_objectives_system,
 )
-from grid_universe.plugins.objective_collect.resources import CollectObjectiveState
-from grid_universe.plugins.objective_exit.resources import ExitObjectiveState
-from grid_universe.plugins.terminal.intents import WinIntent
+from grid_engine.plugins.objective_collect.resources import CollectObjectiveState
+from grid_engine.plugins.objective_exit.resources import ExitObjectiveState
+from grid_engine.plugins.terminal.intents import WinIntent
 from tests.plugins.helpers import make_world
 
 

@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.effect_immunity.components import GrantsImmunity, Immunity
+from grid_engine.plugins.effect_immunity.components import GrantsImmunity, Immunity
 
 
 def test_grants_immunity_is_frozen_marker_component() -> None:

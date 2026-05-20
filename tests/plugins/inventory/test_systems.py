@@ -1,14 +1,14 @@
-from grid_universe.plugins.inventory.components import Inventory, InventoryItem
-from grid_universe.plugins.inventory.intents import (
+from grid_engine.plugins.inventory.components import Inventory, InventoryItem
+from grid_engine.plugins.inventory.intents import (
     AddInventoryItemIntent,
     RemoveInventoryItemIntent,
 )
-from grid_universe.plugins.inventory.systems import (
+from grid_engine.plugins.inventory.systems import (
     add_inventory_items_system,
     collect_inventory_items_system,
     remove_inventory_items_system,
 )
-from grid_universe.plugins.pickup.messages import ItemCollected
+from grid_engine.plugins.pickup.messages import ItemCollected
 from tests.plugins.helpers import add_entity, make_world
 
 

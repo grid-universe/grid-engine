@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.effect_phasing.components import GrantsPhasing, Phasing
+from grid_engine.plugins.effect_phasing.components import GrantsPhasing, Phasing
 
 
 def test_grants_phasing_is_frozen_marker_component() -> None:

@@ -1,10 +1,10 @@
 import pytest
 
-from grid_universe.env import Action
-from grid_universe.builder import WorldBuilder
-from grid_universe.plugins.appearance.components import Appearance
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.score.components import Cost, Reward
+from grid_engine.env import Action
+from grid_engine.builder import WorldBuilder
+from grid_engine.plugins.appearance.components import Appearance
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.score.components import Cost, Reward
 
 from tests.environment.helpers import (
     assert_env_observation,

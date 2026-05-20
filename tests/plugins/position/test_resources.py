@@ -1,5 +1,5 @@
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.resources import (
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.resources import (
     GridConfig,
     PositionDelta,
     PositionMotion,

@@ -2,8 +2,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.messages import PositionChanged
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.messages import PositionChanged
 
 
 def test_position_changed_message_is_frozen_value_object() -> None:

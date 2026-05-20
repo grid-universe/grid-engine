@@ -2,7 +2,7 @@ from typing import ClassVar
 
 import pytest
 
-from grid_universe.builder import (
+from grid_engine.builder import (
     AppBuilder,
     ai,
     clock,
@@ -21,34 +21,34 @@ from grid_universe.builder import (
     pushing,
     score,
 )
-from grid_universe.builder import WorldBuilder
-from grid_universe.core.app import App
-from grid_universe.core.plugin import Plugin
-from grid_universe.plugins.appearance.plugin import AppearancePlugin
-from grid_universe.plugins.blocking.plugin import BlockingPlugin
-from grid_universe.plugins.clock.plugin import ClockPlugin
-from grid_universe.plugins.damage.plugin import DamagePlugin
-from grid_universe.plugins.doorkey.plugin import DoorKeyPlugin
-from grid_universe.plugins.effect_immunity.plugin import ImmunityPlugin
-from grid_universe.plugins.effect_phasing.plugin import PhasingPlugin
-from grid_universe.plugins.effect_speed_boost.plugin import SpeedBoostPlugin
-from grid_universe.plugins.inventory.plugin import InventoryPlugin
-from grid_universe.plugins.loss_agent_death.plugin import AgentDeathLossPlugin
-from grid_universe.plugins.loss_turn_limit.plugin import TurnLimitLossPlugin
-from grid_universe.plugins.movement_cardinal.plugin import CardinalMovementPlugin
-from grid_universe.plugins.movement_windy.plugin import WindyMovementPlugin
-from grid_universe.plugins.objective_collect.plugin import CollectObjectivePlugin
-from grid_universe.plugins.objective_exit.plugin import ExitObjectivePlugin
-from grid_universe.plugins.objective_unlock.plugin import UnlockObjectivePlugin
-from grid_universe.plugins.observation_grid.plugin import ObservationGridPlugin
-from grid_universe.plugins.observation_image.plugin import ObservationImagePlugin
-from grid_universe.plugins.observation_image.resources import ImageObservationConfig
-from grid_universe.plugins.observation_info.plugin import ObservationInfoPlugin
-from grid_universe.plugins.pickup.plugin import PickupPlugin
-from grid_universe.plugins.portal.plugin import PortalPlugin
-from grid_universe.plugins.score.plugin import PickupRewardPlugin, ScorePlugin
-from grid_universe.plugins.overlap.plugin import OverlapPlugin
-from grid_universe.plugins.push.plugin import PushPlugin
+from grid_engine.builder import WorldBuilder
+from grid_engine.core.app import App
+from grid_engine.core.plugin import Plugin
+from grid_engine.plugins.appearance.plugin import AppearancePlugin
+from grid_engine.plugins.blocking.plugin import BlockingPlugin
+from grid_engine.plugins.clock.plugin import ClockPlugin
+from grid_engine.plugins.damage.plugin import DamagePlugin
+from grid_engine.plugins.doorkey.plugin import DoorKeyPlugin
+from grid_engine.plugins.effect_immunity.plugin import ImmunityPlugin
+from grid_engine.plugins.effect_phasing.plugin import PhasingPlugin
+from grid_engine.plugins.effect_speed_boost.plugin import SpeedBoostPlugin
+from grid_engine.plugins.inventory.plugin import InventoryPlugin
+from grid_engine.plugins.loss_agent_death.plugin import AgentDeathLossPlugin
+from grid_engine.plugins.loss_turn_limit.plugin import TurnLimitLossPlugin
+from grid_engine.plugins.movement_cardinal.plugin import CardinalMovementPlugin
+from grid_engine.plugins.movement_windy.plugin import WindyMovementPlugin
+from grid_engine.plugins.objective_collect.plugin import CollectObjectivePlugin
+from grid_engine.plugins.objective_exit.plugin import ExitObjectivePlugin
+from grid_engine.plugins.objective_unlock.plugin import UnlockObjectivePlugin
+from grid_engine.plugins.observation_grid.plugin import ObservationGridPlugin
+from grid_engine.plugins.observation_image.plugin import ObservationImagePlugin
+from grid_engine.plugins.observation_image.resources import ImageObservationConfig
+from grid_engine.plugins.observation_info.plugin import ObservationInfoPlugin
+from grid_engine.plugins.pickup.plugin import PickupPlugin
+from grid_engine.plugins.portal.plugin import PortalPlugin
+from grid_engine.plugins.score.plugin import PickupRewardPlugin, ScorePlugin
+from grid_engine.plugins.overlap.plugin import OverlapPlugin
+from grid_engine.plugins.push.plugin import PushPlugin
 
 
 class CountingPlugin(Plugin):

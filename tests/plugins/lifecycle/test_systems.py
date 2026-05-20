@@ -1,7 +1,7 @@
-from grid_universe.plugins.lifecycle.intents import RemoveEntityIntent
-from grid_universe.plugins.lifecycle.systems import remove_entities_system
-from grid_universe.plugins.position.components import Position
-from grid_universe.plugins.position.systems import (
+from grid_engine.plugins.lifecycle.intents import RemoveEntityIntent
+from grid_engine.plugins.lifecycle.systems import remove_entities_system
+from grid_engine.plugins.position.components import Position
+from grid_engine.plugins.position.systems import (
     remove_positions_for_removed_entities_system,
 )
 from tests.plugins.helpers import add_entity, make_world

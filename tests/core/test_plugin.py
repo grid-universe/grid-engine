@@ -3,16 +3,16 @@ from typing import ClassVar
 
 import pytest
 
-from grid_universe.core.app import App
-from grid_universe.core.plugin import (
+from grid_engine.core.app import App
+from grid_engine.core.plugin import (
     DeclarativePlugin,
     Plugin,
     PluginType,
     ResourceType,
     plugin_dependencies,
 )
-from grid_universe.core.schedule import Schedule, SystemSpec
-from grid_universe.core.world import World
+from grid_engine.core.schedule import Schedule, SystemSpec
+from grid_engine.core.world import World
 
 
 @dataclass
