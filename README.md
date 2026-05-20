@@ -1,17 +1,15 @@
 # Grid Engine
 
-> A deterministic Entity-Component-System gridworld for games, agents, and rapid
-> research prototypes.
+> A deterministic, strongly typed ECS gridworld engine for puzzle games,
+> agent environments, and turn-based simulation prototypes.
 
-Grid Universe is a small, strongly typed Python engine for turn-based grid
-worlds. It combines an ECS simulation core, a grid-centric state representation,
-a Gymnasium environment wrapper, procedural examples, and a Pillow/NumPy
-renderer. Built-in mechanics include movement variants, portals, keys and
-doors, pushable boxes, hazards, enemies, power-ups, rewards, costs, and
-objective registries.
+Grid Engine is the engine package in Grid Universe. It combines a small
+Entity-Component-System runtime with composable, extensible plugins for
+gameplay mechanics and observations, procedural world builders, and a
+Gymnasium wrapper.
 
 <p align="center">
-  <a href="https://grid-universe.github.io/grid-universe/">Docs</a> |
+  <a href="docs/">Docs</a> |
   <a href="LICENSE">MIT License</a>
 </p>
 
@@ -25,189 +23,177 @@ objective registries.
 
 ## Features
 
-- **ECS core** – Fast component stores with explicit clone or in-place stepping
-- **Deterministic** – Procedural generation and rendering derive randomness from explicit seeds
-- **Fast iteration** – Direct ECS stepping with optional builder helpers
-- **Rich mechanics** – Portals, keys/doors, pushables, hazards, enemies, powerups (speed, immunity, phasing)
-- **RL ready** – Gymnasium env with image obs, structured info, 7-action discrete space
-- **Procedural** – Maze generator with configurable density
-- **Extensible** – Add or replace mechanics through focused plugins
-
----
-
-## Contents
-
-[Hello World](#hello-world) • [Installation](#installation) • [Quick Start](#quick-start) • [ECS Tick Order](#ecs-tick-order) • [Extending](#extending) • [Development](#development)
-
----
-
-## Hello World
-
-Minimal procedural usage:
-
-```python
-from grid_engine.examples.maze import generate
-from grid_engine.env import Action, to_plugin_action
-from grid_engine.plugins.agent.components import Agent
-from grid_engine.plugins.agent.resources import AgentAction
-from grid_engine.plugins.clock.resources import Clock
-from grid_engine.plugins.score.resources import Score
-from grid_engine.plugins.terminal.resources import TerminalState
-from grid_engine.builder import AppBuilder, default_bundles
-
-world = generate(width=6, height=6, seed=0)
-agent_id = next(iter(world.components(Agent)))
-app = AppBuilder().use(*default_bundles()).build()
-app.reset(world)
-
-for action in [Action.RIGHT, Action.DOWN, Action.PICK_UP]:
-    world.resources.set(AgentAction, AgentAction(to_plugin_action(action), agent_id))
-    app.step(world)
-
-score = world.resources.get(Score).value
-turn = world.resources.get(Clock).turn
-terminal = world.resources.get(TerminalState)
-print(score, turn, terminal.win, terminal.lose)
-```
-
-More examples below. Full API documentation is available at https://grid-universe.github.io/grid-engine/.
-
----
+- **Composable and extensible plugins**: build apps from focused gameplay and
+  observation plugins, swap mechanic variants, and extend the engine with your
+  own plugin bundles.
+- **Small ECS core**: `World`, typed component stores, resources, messages,
+  intents, deferred commands, and deterministic system schedules.
+- **Composable mechanics**: movement variants, objectives, scoring, pickup,
+  inventory, doors/keys, portals, pushing, damage, loss rules, AI, and effects.
+- **Builder API**: `WorldBuilder` for common entities and `AppBuilder` for
+  plugin bundles.
+- **Gymnasium ready**: `GridEngineEnv` exposes a 7-action discrete action space,
+  reward deltas, terminal/truncation state, and image or grid observations.
+- **Deterministic examples**: maze generators and curated gameplay worlds.
 
 ## Installation
 
-Grid Universe requires Python 3.13 or newer.
+Grid Engine requires Python 3.13 or newer.
 
 ```bash
 pip install -e .
-pip install -e ".[dev]"
-pip install -e ".[doc]"
+```
+
+For local development:
+
+```bash
+pip install -e ".[dev,doc]"
 ```
 
 ## Quick Start
 
-Run a procedural maze directly through the simulation step function:
+Create a world with the builder, create an app with the default plugin bundle,
+then reset and step the world.
 
 ```python
-from grid_engine.examples.maze import generate
-from grid_engine.env import Action, to_plugin_action
+from grid_engine.builder import AppBuilder, WorldBuilder, default_bundles
 from grid_engine.plugins.agent.components import Agent
-from grid_engine.plugins.agent.resources import AgentAction
-from grid_engine.builder import AppBuilder, default_bundles
-
-world = generate(width=7, height=7, seed=42)
-agent_id = next(iter(world.components(Agent)))
-world.resources.set(AgentAction, AgentAction(to_plugin_action(Action.UP), agent_id))
-app = AppBuilder().use(*default_bundles()).build()
-app.reset(world)
-app.step(world)
-```
-
-**Manual World**
-```python
-from grid_engine.builder import AppBuilder, WorldBuilder, movement, objectives, score
+from grid_engine.plugins.agent.api import submit_agent_action
+from grid_engine.plugins.movement.actions import MoveAction
+from grid_engine.plugins.score.resources import Score
+from grid_engine.plugins.terminal.resources import TerminalState
 
 world = (
-  WorldBuilder(5, 5)
-  .with_seed(123)
-  .with_step_cost(1)
-  .add_agent((1, 1))
-  .add_exit((3, 3))
-  .build()
+    WorldBuilder(5, 5)
+    .with_seed(123)
+    .with_step_cost(1)
+    .add_agent((1, 1))
+    .add_exit((3, 3))
+    .build()
 )
 
-app = AppBuilder().use(movement("cardinal"), objectives("exit"), score()).build()
+app = AppBuilder().use(default_bundles()).build()
 app.reset(world)
+
+agent_id = next(iter(world.components(Agent)))
+submit_agent_action(world, agent_id, MoveAction("right"))
+app.step(world)
+
+score = world.resources.get(Score).value
+terminal = world.resources.get(TerminalState)
+print(score, terminal.win, terminal.lose)
+```
+
+Generate a procedural maze instead:
+
+```python
+from grid_engine.builder import default_app
+from grid_engine.examples.maze import generate
+from grid_engine.plugins.agent.components import Agent
+from grid_engine.plugins.agent.api import submit_agent_action
+from grid_engine.plugins.movement.actions import MoveAction
+
+world = generate(width=9, height=9, seed=42)
+app = default_app(objectives=("collect", "exit"))
+app.reset(world)
+
+agent_id = next(iter(world.components(Agent)))
+submit_agent_action(world, agent_id, MoveAction("down"))
+app.step(world)
 ```
 
 Use the Gymnasium wrapper for RL-style loops:
 
 ```python
-from grid_engine.env import GridEngineEnv
+from grid_engine.env import Action, GridEngineEnv
 from grid_engine.examples.maze import generate
 
-env = GridEngineEnv(initial_state_fn=generate, width=7, height=7, seed=7)
+env = GridEngineEnv(
+    initial_state_fn=generate,
+    width=7,
+    height=7,
+    seed=7,
+    observation_type="image",
+)
+
 obs, info = env.reset()
-obs, reward, terminated, truncated, info = env.step(0)  # Action.UP
+obs, reward, terminated, truncated, info = env.step(Action.UP)
 ```
 
-Set `observation_type="gridstate"` to receive a symbolic `GridState` instead of
-an RGBA image observation.
+Set `observation_type="grid"` to receive a symbolic `GridObservation` resource
+instead of an image observation.
 
-## Core Concepts
+## Core Model
 
-`State` stores component dictionaries keyed by integer entity IDs. Systems
-mutate `State` and a per-step `StepContext`, keeping the reverse position index
-in sync through `set_position_component` and `remove_position_component`.
+`World` owns integer entity IDs, component stores keyed by component type,
+singleton resources, a message bus, an intent bus, and a command queue. Systems
+read and write the world in-place. Structural changes that should occur after a
+system runs are normally queued through `world.commands`.
 
-`App.step(world)` advances a world in place. Consumers that need immutable
-snapshots should clone the world before stepping it.
+`App` owns the plugin-built schedule. Call `app.reset(world)` before stepping a
+world; then call `submit_agent_action(...)` and `app.step(world)` for each turn.
 
-The action pipeline runs in this order:
+The step pipeline is:
 
-1. `STEP_START` – refresh indexes, reset per-step resources, and run terminal guards
-2. `ACTION` – inject agent input and AI intents
-3. `RESOLVE` – resolve movement, overlap, interaction, damage, objectives, and score
-4. `STEP_END` – tick clocks/status and evaluate end-of-step loss rules
-5. `CLEANUP` – remove entities marked for lifecycle cleanup
-6. `FINALIZE` – update observation resources for env/app consumers
+1. `STEP_START`: reset per-step resources and guard terminal/dead-agent states.
+2. `ACTION`: consume agent input, collect action intents, and run AI systems.
+3. `RESOLVE`: resolve movement, blocking, overlap, portals, damage, objectives,
+   terminal intents, and movement continuations.
+4. `STEP_END`: apply costs, advance clocks, and tick time-limited effects.
+5. `CLEANUP`: apply usage limits and remove entities marked for lifecycle cleanup.
+6. `FINALIZE`: publish metadata and build observation/rendering resources.
 
-Entities are integer IDs, components live in typed stores, structural mutations flow through deferred commands, and plugins communicate through resources, intents, and messages.
+## Built-In Bundles
 
----
+`default_bundles()` installs the common gameplay stack:
 
-**Movements**: `cardinal`, `wraparound`, `slippery`, `windy`, `gravity`, `mirror`
+- Movement: one of `cardinal`, `wraparound`, `mirror`, `slippery`, `windy`,
+  or `gravity`.
+- Objectives: any non-empty combination of `exit`, `collect`, `unlock`, `push`.
+- Mechanics: score, pickup, inventory, doors, portals, pushing, damage, agent
+  death loss, turn limit loss, speed boost, phasing, immunity, patrol AI,
+  greedy chase AI, path chase AI.
+- Observations: `none`, `grid`, or `image`.
 
-**Objectives**: `exit`, `collect`, `unlock`, `push`. Pass multiple objectives, for example `("collect", "exit")`, to require all of them.
+For smaller apps, compose explicit bundles:
 
-**Loss Rules**: `loss_agent_death()` and `loss_turn_limit()` are explicit app bundles. `default_bundles()` installs both.
+```python
+from grid_engine.builder import AppBuilder, movement, objectives, score
 
-Texture maps in `IMAGE_MAP_REGISTRY`: `imagen1`, `kenney`, `futurama`.
+app = AppBuilder().use(
+    movement("cardinal"),
+    objectives("exit"),
+    score(),
+).build()
+```
 
 ## Project Layout
 
-## Extending
-
-- **Movement**: Add a focused movement plugin that emits or resolves movement intents.
-- **Objective**: Add a focused objective plugin that maintains its own objective state; the base objective plugin aggregates enabled objectives into terminal win state.
-- **Loss**: Add a focused `loss_*` plugin that maps one failure condition into terminal loss.
-- **Component**: Keep plugin-owned component dataclasses in that plugin.
-- **System**: Register systems in the relevant schedule with explicit ordering.
-- **Observation**: Add or extend observation plugins that write resources during `FINALIZE`.
-
-**Rules**: derive randomness from explicit seeds; update positions through
-position intents/messages; no global state.
-
-
-
----
-
-## Structure
-
-```
+```text
 grid_engine/
-  step.py                     # Thin world step wrapper
-  actions.py                  # Action enum
-  core/                       # App, scheduler, world, commands, resources, messages, intents
-  env.py                      # Gymnasium wrapper
-  plugins/                    # Self-contained gameplay and observation plugins
-  examples/                   # maze.py, gameplay_worlds.py, cipher_objective_worlds.py
-  assets/                     # Texture packs
-tests/, docs/, scripts/
+  core/          # App, World, scheduler, commands, resources, messages, intents
+  builder/       # AppBuilder, WorldBuilder, plugin bundle helpers
+  env.py         # Gymnasium environment wrapper and discrete action adapter
+  plugins/       # Composable gameplay and observation plugins
+  examples/      # Maze generator, curated worlds, cipher objective helpers
+  assets/        # Bundled image asset packs
+tests/           # Core, plugin, integration, and visual tests
+docs/            # MkDocs documentation
 ```
 
 ## Development
 
 ```bash
-pytest                    # tests
-ruff format . && ruff check . --fix  # lint
-mypy grid_engine        # types
-mkdocs serve              # docs at http://127.0.0.1:8000
+ruff format .
+ruff check . --fix
+mypy grid_engine
+pytest
+mkdocs serve
 ```
 
-**Principles**: determinism, composable plugins, explicit dependencies, clear state-update boundaries.
-
----
+The codebase is intentionally direct: keep mechanics in focused plugins, derive
+randomness from explicit seeds, use typed dataclasses for components/resources,
+and prefer small reusable helpers over broad abstractions.
 
 ## License
 

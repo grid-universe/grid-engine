@@ -33,13 +33,15 @@ plugins:
 
 nav:
   - Home: index.md
-  
   - API Reference:
+    - Core Runtime: api/core.md
+    - Builders: api/builder.md
+    - Environment: api/env.md
     - Actions: api/actions.md
-    - Env: api/env.md
-    - Entity: api/entity.md
+    - Plugins: api/plugins.md
+    - Observations: api/observations.md
     - Examples:
       - Maze: api/examples/maze.md
+      - Maze Utilities: api/examples/maze_utils.md
       - Gameplay Worlds: api/examples/gameplay_worlds.md
       - Cipher Worlds: api/examples/cipher_objective_worlds.md
-    - Observation Image: api/plugins/observation_image/renderer.md
