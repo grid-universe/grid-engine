@@ -1,6 +1,6 @@
 """Maze generation and analysis helpers.
 
-Utility routines for producing and querying grid mazes used in sample levels
+Utility routines for producing and querying grid mazes used in sample worlds
 or procedural content generation. The algorithms favor clarity and
 deterministic reproducibility via an injected ``random.Random`` instance.
 

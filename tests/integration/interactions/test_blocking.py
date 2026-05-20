@@ -1,64 +1,54 @@
 from grid_universe.env import Action
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_box,
-    create_hazard,
-    create_monster,
-    create_wall,
-)
 
 from tests.integration.helpers import grid, position_of, step_agent, world_from
 
 
 def test_agent_and_box_targeting_same_tile_use_position_priority() -> None:
-    gridstate = grid(4, 1)
-    agent = create_agent()
-    box = create_box(patrol_direction="left")
-    gridstate.add((0, 0), agent)
-    gridstate.add((2, 0), box)
+    builder = grid(4, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    box = builder.add_box((2, 0), patrol_direction="left").last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (1, 0)
     assert position_of(world, box) == (2, 0)
 
 
 def test_agent_and_box_cannot_swap_positions() -> None:
-    gridstate = grid(2, 1)
-    agent = create_agent()
-    box = create_box(pushable=False, patrol_direction="left")
-    gridstate.add((0, 0), agent)
-    gridstate.add((1, 0), box)
+    builder = grid(2, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    box = builder.add_box(
+        (1, 0), pushable=False, patrol_direction="left"
+    ).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (0, 0)
     assert position_of(world, box) == (1, 0)
 
 
 def test_agent_cannot_enter_box_that_fails_to_vacate_out_of_bounds() -> None:
-    gridstate = grid(2, 1)
-    agent = create_agent()
-    box = create_box(pushable=False, patrol_direction="right")
-    gridstate.add((0, 0), agent)
-    gridstate.add((1, 0), box)
+    builder = grid(2, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    box = builder.add_box(
+        (1, 0), pushable=False, patrol_direction="right"
+    ).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (0, 0)
     assert position_of(world, box) == (1, 0)
 
 
 def test_agent_cannot_enter_box_that_fails_to_vacate_into_wall() -> None:
-    gridstate = grid(3, 1)
-    agent = create_agent()
-    box = create_box(pushable=False, patrol_direction="right")
-    wall = create_wall()
-    gridstate.add((0, 0), agent)
-    gridstate.add((1, 0), box)
-    gridstate.add((2, 0), wall)
+    builder = grid(3, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    box = builder.add_box(
+        (1, 0), pushable=False, patrol_direction="right"
+    ).last_entity_id
+    wall = builder.add_wall((2, 0)).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (0, 0)
     assert position_of(world, box) == (1, 0)
@@ -66,15 +56,14 @@ def test_agent_cannot_enter_box_that_fails_to_vacate_into_wall() -> None:
 
 
 def test_agent_cannot_enter_box_that_fails_to_vacate_into_body() -> None:
-    gridstate = grid(3, 1)
-    agent = create_agent()
-    box = create_box(pushable=False, patrol_direction="right")
-    monster = create_monster(damage=0)
-    gridstate.add((0, 0), agent)
-    gridstate.add((1, 0), box)
-    gridstate.add((2, 0), monster)
+    builder = grid(3, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    box = builder.add_box(
+        (1, 0), pushable=False, patrol_direction="right"
+    ).last_entity_id
+    monster = builder.add_monster((2, 0), damage=0).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (0, 0)
     assert position_of(world, box) == (1, 0)
@@ -82,15 +71,12 @@ def test_agent_cannot_enter_box_that_fails_to_vacate_into_body() -> None:
 
 
 def test_agent_can_push_box_onto_hazard() -> None:
-    gridstate = grid(4, 1)
-    agent = create_agent()
-    box = create_box()
-    hazard = create_hazard("spike", damage=1)
-    gridstate.add((0, 0), agent)
-    gridstate.add((1, 0), box)
-    gridstate.add((2, 0), hazard)
+    builder = grid(4, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    box = builder.add_box((1, 0)).last_entity_id
+    hazard = builder.add_hazard((2, 0), "spike", damage=1).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (1, 0)
     assert position_of(world, box) == (2, 0)
@@ -98,17 +84,17 @@ def test_agent_can_push_box_onto_hazard() -> None:
 
 
 def test_blocked_vacate_chain_keeps_agent_and_boxes_separate() -> None:
-    gridstate = grid(4, 1)
-    agent = create_agent()
-    first_box = create_box(pushable=False, patrol_direction="right")
-    second_box = create_box(pushable=False, patrol_direction="right")
-    wall = create_wall()
-    gridstate.add((0, 0), agent)
-    gridstate.add((1, 0), first_box)
-    gridstate.add((2, 0), second_box)
-    gridstate.add((3, 0), wall)
+    builder = grid(4, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    first_box = builder.add_box(
+        (1, 0), pushable=False, patrol_direction="right"
+    ).last_entity_id
+    second_box = builder.add_box(
+        (2, 0), pushable=False, patrol_direction="right"
+    ).last_entity_id
+    wall = builder.add_wall((3, 0)).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (0, 0)
     assert position_of(world, first_box) == (1, 0)
@@ -117,60 +103,60 @@ def test_blocked_vacate_chain_keeps_agent_and_boxes_separate() -> None:
 
 
 def test_moving_boxes_targeting_same_tile_use_left_to_right_priority() -> None:
-    gridstate = grid(3, 2)
-    agent = create_agent()
-    left_box = create_box(pushable=False, patrol_direction="right")
-    right_box = create_box(pushable=False, patrol_direction="left")
-    gridstate.add((1, 1), agent)
-    gridstate.add((0, 0), left_box)
-    gridstate.add((2, 0), right_box)
+    builder = grid(3, 2)
+    agent = builder.add_agent((1, 1)).last_entity_id
+    left_box = builder.add_box(
+        (0, 0), pushable=False, patrol_direction="right"
+    ).last_entity_id
+    right_box = builder.add_box(
+        (2, 0), pushable=False, patrol_direction="left"
+    ).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.WAIT)
+    world = step_agent(world_from(builder), agent, Action.WAIT)
 
     assert position_of(world, left_box) == (1, 0)
     assert position_of(world, right_box) == (2, 0)
 
 
 def test_moving_boxes_targeting_same_tile_use_top_to_bottom_priority() -> None:
-    gridstate = grid(2, 3)
-    agent = create_agent()
-    top_box = create_box(pushable=False, patrol_direction="down")
-    bottom_box = create_box(pushable=False, patrol_direction="up")
-    gridstate.add((1, 1), agent)
-    gridstate.add((0, 0), top_box)
-    gridstate.add((0, 2), bottom_box)
+    builder = grid(2, 3)
+    agent = builder.add_agent((1, 1)).last_entity_id
+    top_box = builder.add_box(
+        (0, 0), pushable=False, patrol_direction="down"
+    ).last_entity_id
+    bottom_box = builder.add_box(
+        (0, 2), pushable=False, patrol_direction="up"
+    ).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.WAIT)
+    world = step_agent(world_from(builder), agent, Action.WAIT)
 
     assert position_of(world, top_box) == (0, 1)
     assert position_of(world, bottom_box) == (0, 2)
 
 
 def test_moving_boxes_cannot_swap_positions() -> None:
-    gridstate = grid(2, 2)
-    agent = create_agent()
-    left_box = create_box(pushable=False, patrol_direction="right")
-    right_box = create_box(pushable=False, patrol_direction="left")
-    gridstate.add((0, 1), agent)
-    gridstate.add((0, 0), left_box)
-    gridstate.add((1, 0), right_box)
+    builder = grid(2, 2)
+    agent = builder.add_agent((0, 1)).last_entity_id
+    left_box = builder.add_box(
+        (0, 0), pushable=False, patrol_direction="right"
+    ).last_entity_id
+    right_box = builder.add_box(
+        (1, 0), pushable=False, patrol_direction="left"
+    ).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.WAIT)
+    world = step_agent(world_from(builder), agent, Action.WAIT)
 
     assert position_of(world, left_box) == (0, 0)
     assert position_of(world, right_box) == (1, 0)
 
 
 def test_pushed_moving_box_does_not_overlap_when_both_moves_are_blocked() -> None:
-    gridstate = grid(3, 1)
-    agent = create_agent()
-    box = create_box(patrol_direction="right")
-    wall = create_wall()
-    gridstate.add((0, 0), agent)
-    gridstate.add((1, 0), box)
-    gridstate.add((2, 0), wall)
+    builder = grid(3, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    box = builder.add_box((1, 0), patrol_direction="right").last_entity_id
+    wall = builder.add_wall((2, 0)).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (0, 0)
     assert position_of(world, box) == (1, 0)

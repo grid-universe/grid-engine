@@ -3,5 +3,5 @@ from dataclasses import dataclass
 
 @dataclass
 class ExitObjectiveState:
-    enabled: bool = False
+    enabled: bool = True
     satisfied: bool = False

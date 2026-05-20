@@ -1,11 +1,13 @@
 from typing import ClassVar
 
+from grid_universe.core.app import App
 from grid_universe.core.plugin import (
     DeclarativePlugin,
     PluginType,
     ResourceType,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
+from grid_universe.plugins.movement.api import configure_active_movement
 from grid_universe.plugins.agent.plugin import AgentPlugin
 from grid_universe.plugins.clock.plugin import ClockPlugin
 from grid_universe.plugins.movement.plugin import MovementPlugin
@@ -41,3 +43,7 @@ class WindyMovementPlugin(DeclarativePlugin):
             after={"grid.position.snapshot"},
         ),
     )
+
+    def build(self, app: App) -> None:
+        super().build(app)
+        configure_active_movement(app, "windy")

@@ -46,13 +46,28 @@ class World:
         self.entities.add(entity_id)
         return entity_id
 
+    def spawn(
+        self,
+        *components: object,
+        entity_id: EntityID | None = None,
+    ) -> EntityID:
+        resolved_id = self.create_entity() if entity_id is None else entity_id
+        if entity_id is not None and entity_id in self.entities:
+            raise ValueError(f"EntityID {entity_id} already exists")
+        self.add_components(resolved_id, *components)
+        return resolved_id
+
     def reserve_entity(self, entity_id: EntityID) -> None:
         self.entities.add(entity_id)
         self.allocator.reserve(entity_id)
 
-    def add_component(self, entity_id: EntityID, component: object) -> None:
+    def add_components(self, entity_id: EntityID, *components: object) -> None:
         self.reserve_entity(entity_id)
-        self._components.setdefault(type(component), {})[entity_id] = component
+        for component in components:
+            self._components.setdefault(type(component), {})[entity_id] = component
+
+    def add_component(self, entity_id: EntityID, component: object) -> None:
+        self.add_components(entity_id, component)
 
     def set_component(
         self, entity_id: EntityID, component_type: type[T], component: T

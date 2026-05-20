@@ -28,6 +28,20 @@ def test_resources_set_allows_explicit_resource_type() -> None:
     assert resources.get(Counter) == Counter(3)
 
 
+def test_resources_get_or_add_uses_existing_resource() -> None:
+    resources = Resources()
+    counter = Counter(3)
+    resources.add(counter)
+
+    assert resources.get_or_add(Counter, lambda: Counter(4)) is counter
+
+
+def test_resources_get_or_add_creates_missing_resource() -> None:
+    resources = Resources()
+
+    assert resources.get_or_add(Counter, lambda: Counter(4)) == Counter(4)
+
+
 def test_resources_raise_for_missing_required_resource() -> None:
     resources = Resources()
 

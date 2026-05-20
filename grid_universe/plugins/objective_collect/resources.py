@@ -5,6 +5,6 @@ from grid_universe.core.entity import EntityID
 
 @dataclass
 class CollectObjectiveState:
-    enabled: bool = False
+    enabled: bool = True
     satisfied: bool = False
     collected_ids: set[EntityID] = field(default_factory=set)

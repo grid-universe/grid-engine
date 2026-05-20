@@ -1,19 +1,14 @@
 import pytest
 
 from grid_universe.env import Action
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_exit,
-    create_hazard,
-)
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.builder import WorldBuilder
 from grid_universe.plugins.position.components import Position
 
 from tests.environment.helpers import (
     assert_env_observation,
     env_agent_health,
     env_agent_position,
-    env_from_gridstate,
+    env_from_builder,
     observed_world,
 )
 
@@ -22,18 +17,11 @@ from tests.environment.helpers import (
 def test_env_loss_playthrough_stays_terminal_after_later_actions(
     observation_type: str,
 ) -> None:
-    gridstate = GridState(
-        3,
-        1,
-        movement="cardinal",
-        objectives=("exit",),
-        turn_limit=10,
-        step_cost=0,
-    )
-    gridstate.add((0, 0), create_agent(health=1))
-    gridstate.add((1, 0), create_hazard("lava", damage=0, lethal=True))
-    gridstate.add((2, 0), create_exit())
-    env = env_from_gridstate(gridstate, observation_type)
+    builder = WorldBuilder(3, 1).with_turn_limit(10)
+    builder.add_agent((0, 0), health=1)
+    builder.add_hazard((1, 0), "lava", damage=0, lethal=True)
+    builder.add_exit((2, 0))
+    env = env_from_builder(builder, observation_type)
 
     obs, reward, terminated, truncated, _ = env.step(Action.RIGHT)
 

@@ -11,13 +11,13 @@ import time
 from dataclasses import dataclass
 from typing import Iterator
 
+from grid_universe.builder import default_app
 from grid_universe.env import Action, to_plugin_action
 from grid_universe.examples.maze import generate
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.observation_image import ImageRenderer
 from grid_universe.plugins.terminal.resources import TerminalState
-from grid_universe.presets.default import default_app_for_world
 
 
 def _action_stream(rng: random.Random) -> Iterator[Action]:
@@ -55,7 +55,7 @@ def _run_episode(
         height=height,
         seed=_episode_seed(seed, episode_index, reset_index),
     )
-    app = default_app_for_world(state)
+    app = default_app(objectives=("collect", "exit"))
     app.reset(state)
     agent_id = next(iter(state.components(Agent)))
     rng = random.Random(
@@ -85,7 +85,7 @@ def _run_episode(
                 height=height,
                 seed=_episode_seed(seed, episode_index, reset_index),
             )
-            app = default_app_for_world(state)
+            app = default_app(objectives=("collect", "exit"))
             app.reset(state)
             agent_id = next(iter(state.components(Agent)))
     return EpisodeResult(step_count, terminal_resets)

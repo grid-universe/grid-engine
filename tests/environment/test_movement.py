@@ -6,21 +6,13 @@ import pytest
 from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_exit,
-    create_wall,
-)
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.builder import MovementName, WorldBuilder
 from grid_universe.plugins.position.components import Position
-from grid_universe.presets.default import MovementName
 
 from tests.environment.helpers import assert_env_observation, env_agent_position
 
 
-def _movement_level(
-    movement: str,
+def _movement_world(
     start: tuple[int, int],
     *,
     width: int,
@@ -28,20 +20,12 @@ def _movement_level(
     walls: tuple[tuple[int, int], ...] = (),
 ) -> Callable[..., World]:
     def build(seed: int = 4) -> World:
-        gridstate = GridState(
-            width,
-            height,
-            movement=movement,
-            objectives=("exit",),
-            seed=seed,
-            turn_limit=10,
-            step_cost=0,
-        )
-        gridstate.add(start, create_agent())
-        gridstate.add((width - 1, height - 1), create_exit())
+        builder = WorldBuilder(width, height).with_seed(seed).with_turn_limit(10)
+        builder.add_agent(start)
+        builder.add_exit((width - 1, height - 1))
         for wall_position in walls:
-            gridstate.add(wall_position, create_wall())
-        return to_world(gridstate)
+            builder.add_wall(wall_position)
+        return builder.build()
 
     return build
 
@@ -68,8 +52,7 @@ def test_env_movement_variant_playthroughs(
     walls: tuple[tuple[int, int], ...],
 ) -> None:
     env = GridUniverseEnv(
-        initial_state_fn=_movement_level(
-            movement,
+        initial_state_fn=_movement_world(
             start,
             width=width,
             height=height,
@@ -102,8 +85,7 @@ def test_env_windy_movement_playthrough_uses_deterministic_wind(
         lambda world, position: Position(position.x + 1, position.y),
     )
     env = GridUniverseEnv(
-        initial_state_fn=_movement_level(
-            "windy",
+        initial_state_fn=_movement_world(
             (1, 1),
             width=4,
             height=4,

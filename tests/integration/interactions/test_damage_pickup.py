@@ -1,12 +1,6 @@
 from grid_universe.env import Action
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_coin,
-    create_hazard,
-)
 
 from tests.integration.helpers import (
-    entity_id,
     grid,
     health_of,
     inventory_of,
@@ -17,16 +11,13 @@ from tests.integration.helpers import (
 
 
 def test_damage_and_pickup_both_apply_on_same_step() -> None:
-    gridstate = grid(3, 1)
-    agent = create_agent(health=5)
-    coin = create_coin(reward=4)
-    hazard = create_hazard("spikes", damage=2)
-    gridstate.add((0, 0), agent)
-    gridstate.add((0, 0), coin)
-    gridstate.add((0, 0), hazard)
+    builder = grid(3, 1)
+    agent = builder.add_agent((0, 0), health=5).last_entity_id
+    coin = builder.add_coin((0, 0), reward=4).last_entity_id
+    builder.add_hazard((0, 0), "spikes", damage=2)
 
-    world = step_agent(world_from(gridstate), agent, Action.PICK_UP)
+    world = step_agent(world_from(builder), agent, Action.PICK_UP)
 
     assert health_of(world, agent) == 3
-    assert entity_id(coin) in inventory_of(world, agent)
+    assert coin in inventory_of(world, agent)
     assert score_of(world) == 4

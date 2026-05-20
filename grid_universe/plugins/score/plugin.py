@@ -27,7 +27,6 @@ class ScorePlugin(DeclarativePlugin):
         AgentPlugin,
         ClockPlugin,
         MetadataPlugin,
-        PickupPlugin,
         PositionPlugin,
         TerminalPlugin,
     )
@@ -41,12 +40,6 @@ class ScorePlugin(DeclarativePlugin):
             Schedule.RESOLVE,
             after={"grid.position.apply_reactions"},
             before={"grid.terminal.apply_intents", "grid.position.snapshot"},
-        ),
-        SystemSpec(
-            "grid.score.collected_reward",
-            collected_reward_system,
-            Schedule.ACTION,
-            after={"grid.pickup.collect"},
         ),
         SystemSpec(
             "grid.score.tile_cost",
@@ -65,5 +58,21 @@ class ScorePlugin(DeclarativePlugin):
             publish_state_system,
             Schedule.FINALIZE,
             before={"grid.metadata.ready"},
+        ),
+    )
+
+
+class PickupRewardPlugin(DeclarativePlugin):
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        PickupPlugin,
+        ScorePlugin,
+    )
+
+    systems: ClassVar[tuple[SystemSpec, ...]] = (
+        SystemSpec(
+            "grid.score.collected_reward",
+            collected_reward_system,
+            Schedule.ACTION,
+            after={"grid.pickup.collect"},
         ),
     )

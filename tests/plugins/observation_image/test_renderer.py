@@ -1,4 +1,4 @@
-from grid_universe.examples.gameplay_levels import build_level_basic_movement
+from grid_universe.examples.gameplay_worlds import build_basic_movement
 from grid_universe.plugins.appearance.components import Appearance, DirectionIndicator
 from grid_universe.plugins.metadata.ops import add_tag, set_group
 from grid_universe.plugins.metadata.components import Tags
@@ -11,7 +11,7 @@ from grid_universe.plugins.position.components import Position
 
 
 def test_image_renderer_renders_state() -> None:
-    state = build_level_basic_movement()
+    state = build_basic_movement()
 
     image = ImageRenderer(resolution=64).render(state)
 
@@ -20,7 +20,7 @@ def test_image_renderer_renders_state() -> None:
 
 
 def test_metadata_tags_drive_object_properties() -> None:
-    world = build_level_basic_movement()
+    world = build_basic_movement()
     entity_id = world.create_entity()
     world.add_component(entity_id, Position(0, 0))
     world.add_component(entity_id, Appearance(name="door"))
@@ -35,7 +35,7 @@ def test_metadata_tags_drive_object_properties() -> None:
 
 
 def test_visible_groups_recolor_only_when_category_has_multiple_values() -> None:
-    world = build_level_basic_movement()
+    world = build_basic_movement()
     first_id = world.create_entity()
     second_id = world.create_entity()
     third_id = world.create_entity()
@@ -52,7 +52,7 @@ def test_visible_groups_recolor_only_when_category_has_multiple_values() -> None
 
 
 def test_object_rendering_uses_appearance_direction_indicator() -> None:
-    world = build_level_basic_movement()
+    world = build_basic_movement()
     entity_id = world.create_entity()
     world.add_component(entity_id, Position(0, 0))
     world.add_component(entity_id, Appearance(name="monster"))

@@ -1,3 +1,3 @@
 # Env
 
-::: grid_universe.env
+::: grid_universe.env.GridUniverseEnv

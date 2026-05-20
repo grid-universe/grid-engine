@@ -6,11 +6,9 @@ from grid_universe.core.world import World
 from grid_universe.core.resources import ResourceError
 from grid_universe.env import Action
 from grid_universe.env import GridUniverseEnv
-from grid_universe.examples.gameplay_levels import build_level_basic_movement
+from grid_universe.examples.gameplay_worlds import build_basic_movement
 from grid_universe.examples.maze import generate
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.factories import create_agent, create_exit
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.builder import WorldBuilder
 from grid_universe.plugins.observation_grid.resources import GridObservation
 
 
@@ -64,7 +62,7 @@ def test_image_env_reset_and_step_observations_match_space() -> None:
 
 def test_image_env_space_uses_actual_reset_state_shape() -> None:
     env = GridUniverseEnv(
-        initial_state_fn=build_level_basic_movement,
+        initial_state_fn=build_basic_movement,
         render_resolution=70,
     )
 
@@ -97,16 +95,10 @@ def test_grid_env_reset_seed_overrides_initial_state_seed() -> None:
 
 def test_env_uses_one_app_across_resets() -> None:
     def build_world(seed: int = 0) -> World:
-        gridstate = GridState(
-            3,
-            1,
-            movement="cardinal",
-            objectives=("exit",),
-            seed=seed,
-        )
-        gridstate.add((0, 0), create_agent())
-        gridstate.add((2, 0), create_exit())
-        return to_world(gridstate)
+        builder = WorldBuilder(3, 1).with_seed(seed)
+        builder.add_agent((0, 0))
+        builder.add_exit((2, 0))
+        return builder.build()
 
     env = GridUniverseEnv(
         initial_state_fn=build_world,
@@ -121,11 +113,11 @@ def test_env_uses_one_app_across_resets() -> None:
 
 
 def test_grid_observation_can_snapshot_loaded_world() -> None:
-    gridstate = GridState(3, 1, movement="cardinal", objectives=("exit",))
-    gridstate.add((0, 0), create_agent())
-    gridstate.add((2, 0), create_exit())
+    builder = WorldBuilder(3, 1)
+    builder.add_agent((0, 0))
+    builder.add_exit((2, 0))
     env = GridUniverseEnv(
-        initial_state_fn=lambda seed=0: to_world(gridstate),
+        initial_state_fn=lambda seed=0: builder.build(),
         observation_type="grid",
     )
 
@@ -140,7 +132,7 @@ def test_grid_observation_can_snapshot_loaded_world() -> None:
 
 def test_env_steps_world_in_place() -> None:
     env = GridUniverseEnv(
-        initial_state_fn=build_level_basic_movement,
+        initial_state_fn=build_basic_movement,
         observation_type="grid",
     )
     world = env.state
@@ -151,11 +143,11 @@ def test_env_steps_world_in_place() -> None:
 
 
 def test_grid_step_observations_are_snapshots() -> None:
-    gridstate = GridState(3, 1, movement="cardinal", objectives=("exit",))
-    gridstate.add((0, 0), create_agent())
-    gridstate.add((2, 0), create_exit())
+    builder = WorldBuilder(3, 1)
+    builder.add_agent((0, 0))
+    builder.add_exit((2, 0))
     env = GridUniverseEnv(
-        initial_state_fn=lambda seed=0: to_world(gridstate),
+        initial_state_fn=lambda seed=0: builder.build(),
         observation_type="grid",
     )
     first, _ = env.reset()
@@ -171,7 +163,7 @@ def test_grid_step_observations_are_snapshots() -> None:
 
 def test_grid_env_does_not_expose_observation_info() -> None:
     env = GridUniverseEnv(
-        initial_state_fn=build_level_basic_movement,
+        initial_state_fn=build_basic_movement,
         observation_type="grid",
     )
 
@@ -180,7 +172,7 @@ def test_grid_env_does_not_expose_observation_info() -> None:
 
 
 def test_env_initial_state_fn_must_return_world() -> None:
-    gridstate = GridState(3, 1, movement="cardinal", objectives=("exit",))
+    builder = WorldBuilder(3, 1)
 
     with pytest.raises(TypeError, match="must return World"):
-        GridUniverseEnv(initial_state_fn=lambda seed=0: gridstate)
+        GridUniverseEnv(initial_state_fn=lambda seed=0: builder)

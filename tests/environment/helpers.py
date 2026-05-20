@@ -8,24 +8,25 @@ from grid_universe.env import (
     ImageObservation,
     StateInfo,
 )
+from grid_universe.builder import MovementName, ObjectiveNames, WorldBuilder
 from grid_universe.plugins.observation_info import InfoEntity, InfoWorld
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.gridstate import GridState
 from grid_universe.plugins.damage.components import Health
 from grid_universe.plugins.observation_grid.resources import GridObservation
 from grid_universe.plugins.position.components import Position
-from grid_universe.presets.default import MovementName
 
 
-def env_from_gridstate(
-    gridstate: GridState,
+def env_from_builder(
+    builder: WorldBuilder,
     observation_type: str,
+    *,
+    movement: MovementName = "cardinal",
+    objectives: ObjectiveNames = ("exit",),
 ) -> GridUniverseEnv:
     return GridUniverseEnv(
-        initial_state_fn=lambda seed=0: to_world(gridstate),
+        initial_state_fn=lambda seed=0: builder.build(),
         observation_type=cast(EnvObservationName, observation_type),
-        movement=cast(MovementName, gridstate.movement),
-        objectives=gridstate.objectives,
+        movement=movement,
+        objectives=objectives,
         render_resolution=48,
     )
 

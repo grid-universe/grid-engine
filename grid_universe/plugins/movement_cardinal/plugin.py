@@ -1,11 +1,13 @@
 from typing import ClassVar
 
+from grid_universe.core.app import App
 from grid_universe.core.plugin import (
     DeclarativePlugin,
     PluginType,
     ResourceType,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
+from grid_universe.plugins.movement.api import configure_active_movement
 from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.movement_cardinal.resources import CardinalMoveState
 from grid_universe.plugins.movement_cardinal.systems import (
@@ -37,3 +39,7 @@ class CardinalMovementPlugin(DeclarativePlugin):
             after={"grid.position.snapshot"},
         ),
     )
+
+    def build(self, app: App) -> None:
+        super().build(app)
+        configure_active_movement(app, "cardinal")

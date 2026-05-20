@@ -60,6 +60,7 @@ from grid_universe.plugins.observation_info import (
     InfoWorld,
     ObservationInfo,
 )
+from grid_universe.plugins.observation_image.resources import ImageObservationConfig
 from grid_universe.plugins.pickup.actions import PickupAction
 from grid_universe.plugins.position.resources import GridConfig
 from grid_universe.plugins.score.resources import Score
@@ -69,13 +70,13 @@ from grid_universe.plugins.observation_image import (
     DEFAULT_RESOLUTION,
     DEFAULT_IMAGE_MAP,
     ImageMap,
-    ImageObservationConfig,
     RenderedImage,
 )
-from grid_universe.presets.default import (
+from grid_universe.builder import (
+    AppBuilder,
     MovementName,
     ObjectiveNames,
-    add_default_plugins,
+    default_bundles,
 )
 
 EnvObservationName = Literal["grid", "image"]
@@ -199,11 +200,13 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
         """
         if observation_type not in {"image", "grid"}:
             raise ValueError(
-                f"Unsupported observation_type '{observation_type}'. Expected 'image' or 'grid'."
+                f"Unsupported observation_type '{observation_type}'. "
+                f"Expected 'image' or 'grid'."
             )
         if render_mode not in self.metadata["render_modes"]:
             raise ValueError(
-                f"Unsupported render_mode '{render_mode}'. Expected one of {self.metadata['render_modes']}."
+                f"Unsupported render_mode '{render_mode}'. "
+                f"Expected one of {self.metadata['render_modes']}."
             )
 
         self._observation_type: EnvObservationName = observation_type
@@ -393,28 +396,27 @@ class GridUniverseEnv(gym.Env[ImageObservation | GridObservation, np.integer]):
 
         return list(Action)[action_index]
 
-    def _configure_image_observation(self, config: ImageObservationConfig) -> None:
-        config.enabled = True
-        config.resolution = self._render_resolution
-        config.image_map = self._render_image_map
-        config.asset_root = self._render_asset_root
-
     def _build_app(self, movement: MovementName, objectives: ObjectiveNames) -> App:
-        app = App()
-        add_default_plugins(
-            app,
-            movement=movement,
-            objectives=objectives,
-            observation=self._observation_type,
+        builder = AppBuilder().use(
+            default_bundles(
+                movement_name=movement,
+                objective_names=objectives,
+                observation_name=self._observation_type,
+            )
         )
         if self._observation_type == "image":
-            app.configure_resource(
-                ImageObservationConfig,
-                self._configure_image_observation,
-            )
-        app.finalize()
-        return app
+            resolution = self._render_resolution
+            image_map = self._render_image_map
+            asset_root = self._render_asset_root
+
+            def configure(config: ImageObservationConfig) -> None:
+                config.enabled = True
+                config.resolution = resolution
+                config.image_map = image_map
+                config.asset_root = asset_root
+
+            builder.configure_resource(ImageObservationConfig, configure)
+        return builder.build()
 
     def close(self) -> None:
-        """Release any renderer resources (no-op placeholder)."""
         pass

@@ -130,8 +130,8 @@ class App:
         self._ensure_finalized("reset world")
         world.clear_transient_state()
         self._ensure_resources(world)
-        self._run_schedule(Schedule.INIT, world)
         self._configure_resources(world)
+        self._run_schedule(Schedule.INIT, world)
         world.resources.set(_InitializedWorld, _InitializedWorld(id(self)))
         self._run_schedule(Schedule.FINALIZE, world)
 

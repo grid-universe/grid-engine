@@ -1,13 +1,13 @@
 from __future__ import annotations
 from collections.abc import Iterable
+from dataclasses import dataclass
 import random
 
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv, ImageObservation
-from grid_universe.gridstate.convert import set_objectives
-from grid_universe.gridstate.gridstate import ObjectiveNames
+from grid_universe.builder import ObjectiveNames
 from grid_universe.plugins.observation_grid.resources import GridObservation
-from grid_universe.plugins.terminal.resources import TerminalState
+from grid_universe.plugins.terminal.api import set_terminal_message
 from grid_universe.examples import maze
 
 
@@ -16,6 +16,12 @@ OBJECTIVE_NAMES: frozenset[str] = frozenset({"collect", "exit", "push", "unlock"
 
 
 CipherObjectivePair = tuple[str, ObjectiveNames]
+
+
+@dataclass(frozen=True)
+class CipherChallenge:
+    world: World
+    objectives: ObjectiveNames
 
 
 def _sample_cipher_pair(
@@ -49,31 +55,31 @@ def _sample_cipher_pair(
     return rng.choice(items)
 
 
-def to_cipher_level(
-    base_state: World,
+def to_cipher_challenge(
+    base_world: World,
     cipher_text_pairs: Iterable[CipherObjectivePair],
     seed: int | None = None,
-) -> World:
-    """Transform an existing state into a cipher micro-level variant.
+) -> CipherChallenge:
+    """Transform an existing state into a cipher micro-world variant.
 
     Args:
-        base_state: Source world (e.g. from ``maze.generate``).
+        base_world: Source world (e.g. from ``maze.generate``).
         cipher_text_pairs: Iterable of (cipher_text, objective_names) pairs (required).
             At least one valid pair (objective registered) must be present.
         seed: Optional seed for deterministic sampling of the pair.
 
     Returns:
-        World: New world with updated ``objectives`` and ``message``.
+        CipherChallenge: New world with terminal cipher text, plus the selected
+            app objective names to install separately.
 
     Raises:
         ValueError: If no valid pairs are supplied.
     """
     rng = random.Random(seed)
     cipher, objectives = _sample_cipher_pair(rng, cipher_text_pairs)
-    world = base_state.clone()
-    set_objectives(world, objectives)
-    world.resources.get(TerminalState).message = cipher
-    return world
+    world = base_world.clone()
+    set_terminal_message(world, cipher)
+    return CipherChallenge(world=world, objectives=objectives)
 
 
 def generate(
@@ -82,8 +88,8 @@ def generate(
     num_required_items: int,
     cipher_objective_pairs: Iterable[CipherObjectivePair],
     seed: int | None = None,
-) -> World:
-    """Generate a cipher micro-level using the maze generator and adapt it.
+) -> CipherChallenge:
+    """Generate a cipher micro-world using the maze generator and adapt it.
 
     Args:
         width: Grid width.
@@ -93,7 +99,7 @@ def generate(
         seed: Deterministic seed for maze + cipher sampling.
 
     Returns:
-        World: Cipher micro-level state.
+        CipherChallenge: Cipher world state and the app objectives to install.
     """
     base = maze.generate(
         width=width,
@@ -115,7 +121,7 @@ def generate(
         turn_limit=TURN_LIMIT,
     )
 
-    return to_cipher_level(base, cipher_objective_pairs, seed=seed)
+    return to_cipher_challenge(base, cipher_objective_pairs, seed=seed)
 
 
 def redact_objective(
@@ -134,8 +140,9 @@ def patch_env_redact_objective(env: GridUniverseEnv) -> None:
 
 
 __all__ = [
+    "CipherChallenge",
     "generate",
-    "to_cipher_level",
+    "to_cipher_challenge",
     "redact_objective",
     "patch_env_redact_objective",
 ]

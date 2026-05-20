@@ -6,15 +6,11 @@ from grid_universe.core.plugin import (
     ResourceType,
 )
 from grid_universe.core.schedule import Schedule, SystemSpec
-from grid_universe.plugins.agent.plugin import AgentPlugin
-from grid_universe.plugins.clock.plugin import ClockPlugin
-from grid_universe.plugins.damage.plugin import DamagePlugin
 from grid_universe.plugins.metadata.plugin import MetadataPlugin
+from grid_universe.plugins.movement.plugin import MovementPlugin
 from grid_universe.plugins.terminal.systems import (
     apply_terminal_intents_system,
     guard_terminal_step_system,
-    lose_on_agent_died_system,
-    lose_on_turn_limit_system,
     publish_state_system,
 )
 from grid_universe.plugins.terminal.resources import TerminalState
@@ -22,38 +18,22 @@ from grid_universe.plugins.terminal.resources import TerminalState
 
 class TerminalPlugin(DeclarativePlugin):
     dependencies: ClassVar[tuple[PluginType, ...]] = (
-        AgentPlugin,
-        ClockPlugin,
-        DamagePlugin,
         MetadataPlugin,
+        MovementPlugin,
     )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (TerminalState,)
 
     systems: ClassVar[tuple[SystemSpec, ...]] = (
         SystemSpec(
-            "grid.action_guard.terminal",
+            "grid.terminal.guard_step",
             guard_terminal_step_system,
             Schedule.STEP_START,
-        ),
-        SystemSpec(
-            "grid.terminal.lose_dead",
-            lose_on_agent_died_system,
-            Schedule.RESOLVE,
-            after={"grid.damage.apply"},
-            before={"grid.terminal.apply_intents"},
-        ),
-        SystemSpec(
-            "grid.terminal.lose_turn_limit",
-            lose_on_turn_limit_system,
-            Schedule.STEP_END,
-            after={"grid.clock.advance"},
         ),
         SystemSpec(
             "grid.terminal.apply_intents",
             apply_terminal_intents_system,
             Schedule.RESOLVE,
-            after={"grid.terminal.lose_dead"},
             before={"grid.position.snapshot"},
         ),
         SystemSpec(

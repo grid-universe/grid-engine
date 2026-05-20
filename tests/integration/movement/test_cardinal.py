@@ -1,7 +1,6 @@
 import pytest
 
 from grid_universe.env import Action
-from grid_universe.gridstate.factories import create_agent, create_wall
 
 from tests.integration.helpers import grid, position_of, step_agent, world_from
 
@@ -18,11 +17,10 @@ from tests.integration.helpers import grid, position_of, step_agent, world_from
 def test_cardinal_moves_one_tile_in_each_direction(
     action: Action, expected: tuple[int, int]
 ) -> None:
-    gridstate = grid(3, 3)
-    agent = create_agent()
-    gridstate.add((1, 1), agent)
+    builder = grid(3, 3)
+    agent = builder.add_agent((1, 1)).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, action)
+    world = step_agent(world_from(builder), agent, action)
 
     assert position_of(world, agent) == expected
 
@@ -37,23 +35,20 @@ def test_cardinal_moves_one_tile_in_each_direction(
     ],
 )
 def test_cardinal_blocks_edges(start: tuple[int, int], action: Action) -> None:
-    gridstate = grid(3, 3)
-    agent = create_agent()
-    gridstate.add(start, agent)
+    builder = grid(3, 3)
+    agent = builder.add_agent(start).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, action)
+    world = step_agent(world_from(builder), agent, action)
 
     assert position_of(world, agent) == start
 
 
 def test_cardinal_blocks_walls() -> None:
-    gridstate = grid(3, 3)
-    agent = create_agent()
-    wall = create_wall()
-    gridstate.add((1, 1), agent)
-    gridstate.add((2, 1), wall)
+    builder = grid(3, 3)
+    agent = builder.add_agent((1, 1)).last_entity_id
+    wall = builder.add_wall((2, 1)).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.RIGHT)
+    world = step_agent(world_from(builder), agent, Action.RIGHT)
 
     assert position_of(world, agent) == (1, 1)
     assert position_of(world, wall) == (2, 1)

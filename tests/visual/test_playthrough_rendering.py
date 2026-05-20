@@ -9,90 +9,48 @@ from PIL import Image
 from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv, ImageObservation
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_box,
-    create_coin,
-    create_core,
-    create_door,
-    create_exit,
-    create_hazard,
-    create_immunity_effect,
-    create_key,
-    create_phasing_effect,
-    create_portal,
-    create_speed_boost_effect,
-    create_wall,
-)
-from grid_universe.gridstate.gridstate import GridState, ObjectiveNames
+from grid_universe.builder import ObjectiveNames, WorldBuilder
 
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures"
 
 
-def _combined_plugin_level(seed: int = 1) -> World:
-    gridstate = GridState(
-        8,
-        3,
-        movement="cardinal",
-        objectives=("collect", "exit"),
-        seed=seed,
-        turn_limit=20,
-        step_cost=0,
-    )
-    gridstate.add((0, 1), create_agent(health=5))
-    gridstate.add((0, 1), create_coin(reward=5))
-    gridstate.add((0, 1), create_core(required=True))
-    gridstate.add((0, 1), create_key("red"))
-    gridstate.add((0, 1), create_speed_boost_effect(move_budget=2, usage=1))
-    gridstate.add((0, 1), create_immunity_effect(usage=1))
-    gridstate.add((1, 1), create_door("red"))
-    gridstate.add((2, 1), create_hazard("spike", damage=3))
-    first_portal = create_portal()
-    second_portal = create_portal(pair=first_portal)
-    gridstate.add((3, 1), first_portal)
-    gridstate.add((5, 1), second_portal)
-    gridstate.add((6, 1), create_exit())
-    gridstate.add((6, 1), create_box())
-    return to_world(gridstate)
+def _combined_plugin_world(seed: int = 1) -> World:
+    builder = WorldBuilder(8, 3).with_seed(seed).with_turn_limit(20)
+    builder.add_agent((0, 1), health=5)
+    builder.add_coin((0, 1), reward=5)
+    builder.add_core((0, 1), required=True)
+    builder.add_key((0, 1), "red")
+    builder.add_speed_boost((0, 1), move_budget=2, usage=1)
+    builder.add_immunity((0, 1), usage=1)
+    builder.add_door((1, 1), "red")
+    builder.add_hazard((2, 1), "spike", damage=3)
+    first_portal = builder.add_portal((3, 1)).last_entity_id
+    builder.add_portal((5, 1), pair=first_portal)
+    builder.add_exit((6, 1))
+    builder.add_box((6, 1))
+    return builder.build()
 
 
-def _phasing_level(seed: int = 2) -> World:
-    gridstate = GridState(
-        3,
-        1,
-        movement="cardinal",
-        objectives=("exit",),
-        seed=seed,
-        turn_limit=10,
-        step_cost=0,
-    )
-    gridstate.add((0, 0), create_agent())
-    gridstate.add((0, 0), create_phasing_effect(usage=1))
-    gridstate.add((1, 0), create_door("missing"))
-    gridstate.add((2, 0), create_exit())
-    return to_world(gridstate)
+def _phasing_world(seed: int = 2) -> World:
+    builder = WorldBuilder(3, 1).with_seed(seed).with_turn_limit(10)
+    builder.add_agent((0, 0))
+    builder.add_phasing((0, 0), usage=1)
+    builder.add_door((1, 0), "missing")
+    builder.add_exit((2, 0))
+    return builder.build()
 
 
-def _slippery_level(seed: int = 3) -> World:
-    gridstate = GridState(
-        5,
-        3,
-        movement="slippery",
-        objectives=("exit",),
-        seed=seed,
-        turn_limit=10,
-        step_cost=0,
-    )
-    gridstate.add((1, 1), create_agent())
-    gridstate.add((4, 1), create_wall())
-    gridstate.add((4, 2), create_exit())
-    return to_world(gridstate)
+def _slippery_world(seed: int = 3) -> World:
+    builder = WorldBuilder(5, 3).with_seed(seed).with_turn_limit(10)
+    builder.add_agent((1, 1))
+    builder.add_wall((4, 1))
+    builder.add_exit((4, 2))
+    return builder.build()
 
 
 def _capture_frames(
-    build_level: Callable[..., World],
+    build_world: Callable[..., World],
     actions: Sequence[Action],
     *,
     render_resolution: int,
@@ -100,7 +58,7 @@ def _capture_frames(
     objectives: ObjectiveNames = ("exit",),
 ) -> list[NDArray[np.uint8]]:
     env = GridUniverseEnv(
-        initial_state_fn=build_level,
+        initial_state_fn=build_world,
         observation_type="image",
         movement=movement,
         objectives=objectives,
@@ -160,7 +118,7 @@ def _assert_frames_match(
 
 def test_combined_plugin_playthrough_visual_regression(tmp_path: Path) -> None:
     frames = _capture_frames(
-        _combined_plugin_level,
+        _combined_plugin_world,
         [
             Action.PICK_UP,
             Action.USE_KEY,
@@ -177,7 +135,7 @@ def test_combined_plugin_playthrough_visual_regression(tmp_path: Path) -> None:
 
 def test_phasing_playthrough_visual_regression(tmp_path: Path) -> None:
     frames = _capture_frames(
-        _phasing_level,
+        _phasing_world,
         [
             Action.PICK_UP,
             Action.RIGHT,
@@ -191,7 +149,7 @@ def test_phasing_playthrough_visual_regression(tmp_path: Path) -> None:
 
 def test_slippery_movement_visual_regression(tmp_path: Path) -> None:
     frames = _capture_frames(
-        _slippery_level,
+        _slippery_world,
         [Action.RIGHT],
         render_resolution=50,
         movement="slippery",

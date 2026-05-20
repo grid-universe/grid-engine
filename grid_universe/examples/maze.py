@@ -1,15 +1,12 @@
-"""Procedural maze level generator example.
+"""Procedural maze world generator example.
 
-This module demonstrates building a parameterized maze-based level using the
-``GridState`` editing API and factory helpers, then converting to a ``State``
-suitable for simulation or Gym-style environments.
+This module demonstrates building a parameterized maze-based world with
+``WorldBuilder``.
 
 Design Goals
 ------------
-* Showcase composition of factories (agent, walls, doors, portals, hazards,
-    power-ups, enemies) with reference wiring (e.g., portal pairing,
-  enemy chase target reference to the agent) that are resolved during
-  ``to_world`` conversion.
+* Showcase direct entity creation for agents, walls, doors, portals, hazards,
+  power-ups, and enemies.
 * Provide tunable difficulty levers: wall density, counts of required
   objectives, rewards, hazards, enemies, doors, portals and power-ups.
 * Illustrate how AI strategies (static, patrol, greedy chase,
@@ -18,9 +15,9 @@ Design Goals
 Usage Example
 -------------
     from grid_universe.examples import maze
-    state = maze.generate(width=20, height=20, seed=123)
+    world = maze.generate(width=20, height=20, seed=123)
 
-    # Render / step the state using the engine's systems or gym wrapper.
+    # Render / step the world using the engine's systems or gym wrapper.
 
 Key Concepts Illustrated
 ------------------------
@@ -40,33 +37,17 @@ Essential Path:
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from enum import StrEnum, auto
-from typing import Any, Literal
+from typing import Literal, TypedDict
 
 import random
 
 from grid_universe.core.world import World
-from grid_universe.plugins.movement.actions import Direction
-from grid_universe.gridstate.gridstate import GridState, ObjectiveNames, Position
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.entity import Entity
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_wall,
-    create_exit,
-    create_coin,
-    create_core,
-    create_key,
-    create_door,
-    create_portal,
-    create_box,
-    create_monster,
-    create_hazard,
-    create_speed_boost_effect,
-    create_immunity_effect,
-    create_phasing_effect,
+from grid_universe.builder import (
+    Position,
+    WorldBuilder,
 )
+from grid_universe.plugins.movement.actions import Direction
 from grid_universe.examples.maze_utils import (
     generate_perfect_maze,
     adjust_maze_wall_percentage,
@@ -78,7 +59,11 @@ from grid_universe.examples.maze_utils import (
 # Specs and defaults
 # -------------------------
 
-EffectOption = dict[str, Any]
+
+class EffectOption(TypedDict, total=False):
+    move_budget: int
+
+
 EffectType = Literal["speed_boost", "phasing", "immunity"]
 EffectLimit = Literal["time", "usage"]
 EffectLimitAmount = int
@@ -174,15 +159,13 @@ def generate(
     hazards: list[HazardSpec] = DEFAULT_HAZARDS,
     enemies: list[EnemySpec] = DEFAULT_ENEMIES,
     wall_percentage: float = 0.8,
-    movement: str = "cardinal",
-    objectives: ObjectiveNames = ("collect", "exit"),
     seed: int | None = None,
     turn_limit: int | None = None,
 ) -> World:
-    """Generate a randomized maze game state.
+    """Generate a randomized maze world.
 
     This function orchestrates maze carving, tile classification, entity
-    placement and reference wiring before producing the simulation ``State``.
+    placement and reference wiring before producing the simulation ``World``.
 
     Args:
         width (int): Width of the maze grid.
@@ -200,12 +183,10 @@ def generate(
         hazards (List[HazardSpec]): Hazard specifications ``(appearance, damage, lethal)``.
         enemies (List[EnemySpec]): Enemy specifications ``(damage, lethal, movement type, speed)``.
         wall_percentage (float): Fraction of original maze walls to retain (``0.0`` => open field, ``1.0`` => perfect maze).
-        movement (str): Movement plugin rule name for the level.
-        objectives: Win condition configuration for the level.
         seed (int | None): RNG seed for deterministic generation.
 
     Returns:
-        State: Fully wired state ready for simulation.
+        World: Fully wired world ready for simulation.
     """
     rng = random.Random(seed)
 
@@ -213,16 +194,10 @@ def generate(
     maze_grid = generate_perfect_maze(width, height, rng)
     maze_grid = adjust_maze_wall_percentage(maze_grid, wall_percentage, rng)
 
-    # 2) GridState
-    gridstate = GridState(
-        width=width,
-        height=height,
-        movement=movement,
-        objectives=objectives,
-        seed=seed,
-        turn_limit=turn_limit,
-        step_cost=movement_cost,
-    )
+    # 2) Builder
+    builder = WorldBuilder(width, height).with_seed(seed).with_step_cost(movement_cost)
+    if turn_limit is not None:
+        builder.with_turn_limit(turn_limit)
 
     # 3) Collect positions
     open_positions: list[Position] = [
@@ -235,11 +210,10 @@ def generate(
 
     # 4) Agent and exit
     start_pos: Position = _pop_or_fallback(open_positions, (0, 0))
-    agent = create_agent(health=health)
-    gridstate.add(start_pos, agent)
+    agent = builder.add_agent(start_pos, health=health).last_entity_id
 
     goal_pos: Position = _pop_or_fallback(open_positions, (width - 1, height - 1))
-    gridstate.add(goal_pos, create_exit())
+    builder.add_exit(goal_pos)
 
     # 5) Required cores
     required_positions: list[Position] = []
@@ -247,7 +221,7 @@ def generate(
         if not open_positions:
             break
         pos = open_positions.pop()
-        gridstate.add(pos, create_core(reward=required_item_reward, required=True))
+        builder.add_core(pos, reward=required_item_reward, required=True)
         required_positions.append(pos)
 
     # Compute essential path set
@@ -259,16 +233,14 @@ def generate(
     for _ in range(num_reward_items):
         if not open_positions:
             break
-        gridstate.add(open_positions.pop(), create_coin(reward=reward_item_reward))
+        builder.add_coin(open_positions.pop(), reward=reward_item_reward)
 
     # 7) Portals (explicit pairing by reference)
     for _ in range(num_portals):
         if len(open_positions) < 2:
             break
-        p1 = create_portal()
-        p2 = create_portal(pair=p1)  # reciprocal reference
-        gridstate.add(open_positions.pop(), p1)
-        gridstate.add(open_positions.pop(), p2)
+        p1 = builder.add_portal(open_positions.pop()).last_entity_id
+        builder.add_portal(open_positions.pop(), pair=p1)
 
     # 8) Doors/keys
     for i in range(num_doors):
@@ -277,25 +249,27 @@ def generate(
         key_pos = open_positions.pop()
         door_pos = open_positions.pop()
         key_id_str = f"key{i}"
-        gridstate.add(key_pos, create_key(key_id=key_id_str))
-        gridstate.add(door_pos, create_door(key_id=key_id_str))
+        builder.add_key(key_pos, key_id_str)
+        builder.add_door(door_pos, key_id_str)
 
     # 9) Powerups (as pickups)
-    create_effect_fn_map: dict[EffectType, Callable[..., Entity]] = {
-        "speed_boost": create_speed_boost_effect,
-        "immunity": create_immunity_effect,
-        "phasing": create_phasing_effect,
-    }
     for type_, lim_type, lim_amount, extra in powerups:
         if not open_positions:
             break
         pos = open_positions.pop()
-        create_effect_fn = create_effect_fn_map[type_]
-        kwargs = {
-            "time": lim_amount if lim_type == "time" else None,
-            "usage": lim_amount if lim_type == "usage" else None,
-        }
-        gridstate.add(pos, create_effect_fn(**extra, **kwargs))
+        time = lim_amount if lim_type == "time" else None
+        usage = lim_amount if lim_type == "usage" else None
+        if type_ == "speed_boost":
+            builder.add_speed_boost(
+                pos,
+                move_budget=extra.get("move_budget", 2),
+                time=time,
+                usage=usage,
+            )
+        elif type_ == "immunity":
+            builder.add_immunity(pos, time=time, usage=usage)
+        else:
+            builder.add_phasing(pos, time=time, usage=usage)
 
     # 10) Non-essential positions (for enemies, hazards, moving boxes)
     open_non_essential: list[Position] = [
@@ -309,12 +283,12 @@ def generate(
             break
         pos = open_non_essential.pop()
         direction = _random_direction(rng) if speed > 0 else None
-        box = create_box(
+        builder.add_box(
+            pos,
             pushable=pushable,
             patrol_direction=direction,
             patrol_speed=speed,
         )
-        gridstate.add(pos, box)
 
     # 12) Enemies (wire chasing strategies to agent by reference if requested)
     for dmg, lethal, mtype, mspeed in enemies:
@@ -323,42 +297,35 @@ def generate(
         pos = open_non_essential.pop()
 
         if mtype == MovementType.GREEDY_CHASE:
-            enemy = create_monster(
-                damage=dmg,
-                lethal=lethal,
-                greedy_chase_target=agent,
-            )
+            builder.add_monster(pos, damage=dmg, lethal=lethal, greedy_chase=agent)
         elif mtype == MovementType.PATH_CHASE:
-            enemy = create_monster(
-                damage=dmg,
-                lethal=lethal,
-                path_chase_target=agent,
-            )
+            builder.add_monster(pos, damage=dmg, lethal=lethal, path_chase=agent)
         elif mtype == MovementType.PATROL:
             mdirection = _random_direction(rng) if mspeed > 0 else None
-            enemy = create_monster(
+            builder.add_monster(
+                pos,
                 damage=dmg,
                 lethal=lethal,
                 patrol_direction=mdirection,
                 patrol_speed=mspeed,
             )
         else:
-            enemy = create_monster(damage=dmg, lethal=lethal)
-
-        gridstate.add(pos, enemy)
+            builder.add_monster(pos, damage=dmg, lethal=lethal)
 
     # 13) Hazards
     for app_name, dmg, lethal in hazards:
         if not open_non_essential:
             break
-        gridstate.add(
+        builder.add_hazard(
             open_non_essential.pop(),
-            create_hazard(app_name, damage=dmg, lethal=lethal, priority=7),
+            app_name,
+            damage=dmg,
+            lethal=lethal,
+            priority=7,
         )
 
     # 14) Walls
     for pos in wall_positions:
-        gridstate.add(pos, create_wall())
+        builder.add_wall(pos)
 
-    # Convert to World (wiring is resolved inside to_world)
-    return to_world(gridstate)
+    return builder.build()

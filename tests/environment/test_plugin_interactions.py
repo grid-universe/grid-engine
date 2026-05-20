@@ -3,21 +3,7 @@ import pytest
 from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_box,
-    create_coin,
-    create_core,
-    create_door,
-    create_exit,
-    create_hazard,
-    create_immunity_effect,
-    create_key,
-    create_portal,
-    create_speed_boost_effect,
-)
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.builder import WorldBuilder
 from grid_universe.plugins.doorkey.components import Locked
 from grid_universe.plugins.observation_grid.resources import GridObservation
 from grid_universe.plugins.position.components import Position
@@ -55,31 +41,21 @@ EXPECTED_INFO_AGENT_KEYS = {
 }
 
 
-def _combined_plugin_level(seed: int = 1) -> World:
-    gridstate = GridState(
-        8,
-        3,
-        movement="cardinal",
-        objectives=("collect", "exit"),
-        seed=seed,
-        turn_limit=20,
-        step_cost=0,
-    )
-    gridstate.add((0, 1), create_agent(health=5))
-    gridstate.add((0, 1), create_coin(reward=5))
-    gridstate.add((0, 1), create_core(required=True))
-    gridstate.add((0, 1), create_key("red"))
-    gridstate.add((0, 1), create_speed_boost_effect(move_budget=2, usage=1))
-    gridstate.add((0, 1), create_immunity_effect(usage=1))
-    gridstate.add((1, 1), create_door("red"))
-    gridstate.add((2, 1), create_hazard("spike", damage=3))
-    first_portal = create_portal()
-    second_portal = create_portal(pair=first_portal)
-    gridstate.add((3, 1), first_portal)
-    gridstate.add((5, 1), second_portal)
-    gridstate.add((6, 1), create_exit())
-    gridstate.add((6, 1), create_box())
-    return to_world(gridstate)
+def _combined_plugin_world(seed: int = 1) -> World:
+    builder = WorldBuilder(8, 3).with_seed(seed).with_turn_limit(20)
+    builder.add_agent((0, 1), health=5)
+    builder.add_coin((0, 1), reward=5)
+    builder.add_core((0, 1), required=True)
+    builder.add_key((0, 1), "red")
+    builder.add_speed_boost((0, 1), move_budget=2, usage=1)
+    builder.add_immunity((0, 1), usage=1)
+    builder.add_door((1, 1), "red")
+    builder.add_hazard((2, 1), "spike", damage=3)
+    first_portal = builder.add_portal((3, 1)).last_entity_id
+    builder.add_portal((5, 1), pair=first_portal)
+    builder.add_exit((6, 1))
+    builder.add_box((6, 1))
+    return builder.build()
 
 
 def _assert_observation_info_contract(
@@ -106,7 +82,7 @@ def _assert_observation_info_contract(
 @pytest.mark.parametrize("observation_type", ["grid", "image"])
 def test_env_combined_plugin_playthrough_reaches_win(observation_type: str) -> None:
     env = GridUniverseEnv(
-        initial_state_fn=_combined_plugin_level,
+        initial_state_fn=_combined_plugin_world,
         observation_type=observation_type,
         objectives=("collect", "exit"),
         render_resolution=80,

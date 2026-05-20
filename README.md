@@ -2,7 +2,7 @@
 
 > Modular, deterministic ECS gridworld for RL research, teaching, and rapid prototyping.
 
-Entity–Component–System engine with ordered systems, procedural generators, Gymnasium wrapper, and small plugins for movement, objectives, observation, and interaction mechanics. Build puzzles and action mechanics with portals, powerups, hazards, keys/doors, enemies, and pathfinding – all deterministic and reproducible.
+Entity–Component–System engine with ordered systems, procedural generators, Gymnasium wrapper, and small plugins for movement, objectives, loss rules, observation, and interaction mechanics. Build puzzles and action mechanics with portals, powerups, hazards, keys/doors, enemies, and pathfinding – all deterministic and reproducible.
 
 ---
 
@@ -27,7 +27,7 @@ Entity–Component–System engine with ordered systems, procedural generators, 
 
 - **ECS core** – Fast component stores with explicit clone or in-place stepping
 - **Deterministic** – Procedural generation and rendering derive randomness from explicit seeds
-- **Fast iteration** – Direct ECS stepping with optional authoring helpers
+- **Fast iteration** – Direct ECS stepping with optional builder helpers
 - **Rich mechanics** – Portals, keys/doors, pushables, hazards, enemies, powerups (speed, immunity, phasing)
 - **RL ready** – Gymnasium env with image obs, structured info, 7-action discrete space
 - **Procedural** – Maze generator with configurable density
@@ -53,11 +53,12 @@ from grid_universe.plugins.agent.resources import AgentAction
 from grid_universe.plugins.clock.resources import Clock
 from grid_universe.plugins.score.resources import Score
 from grid_universe.plugins.terminal.resources import TerminalState
-from grid_universe.presets.default import default_app
+from grid_universe.builder import AppBuilder, default_bundles
 
 world = generate(width=6, height=6, seed=0)
 agent_id = next(iter(world.components(Agent)))
-app = default_app()
+app = AppBuilder().use(*default_bundles()).build()
+app.reset(world)
 
 for action in [Action.RIGHT, Action.DOWN, Action.PICK_UP]:
     world.resources.set(AgentAction, AgentAction(to_plugin_action(action), agent_id))
@@ -93,31 +94,31 @@ from grid_universe.examples.maze import generate
 from grid_universe.env import Action, to_plugin_action
 from grid_universe.plugins.agent.components import Agent
 from grid_universe.plugins.agent.resources import AgentAction
-from grid_universe.presets.default import default_app
+from grid_universe.builder import AppBuilder, default_bundles
 
 world = generate(width=7, height=7, seed=42)
 agent_id = next(iter(world.components(Agent)))
 world.resources.set(AgentAction, AgentAction(to_plugin_action(Action.UP), agent_id))
-default_app().step(world)
+app = AppBuilder().use(*default_bundles()).build()
+app.reset(world)
+app.step(world)
 ```
 
-**Manual Level**
+**Manual World**
 ```python
-from grid_universe.gridstate.gridstate import GridState
-from grid_universe.gridstate.factories import create_agent, create_exit
-from grid_universe.gridstate.convert import to_world
+from grid_universe.builder import AppBuilder, WorldBuilder, movement, objectives, score
 
-gridstate = GridState(
-  width=5,
-  height=5,
-  movement="cardinal",
-  objectives=("exit",),
-  seed=123,
-  step_cost=1,
+world = (
+  WorldBuilder(5, 5)
+  .with_seed(123)
+  .with_step_cost(1)
+  .add_agent((1, 1))
+  .add_exit((3, 3))
+  .build()
 )
-gridstate.add((1, 1), create_agent())
-gridstate.add((3, 3), create_exit())
-world = to_world(gridstate)
+
+app = AppBuilder().use(movement("cardinal"), objectives("exit"), score()).build()
+app.reset(world)
 ```
 
 **Gymnasium**
@@ -144,7 +145,7 @@ The action pipeline runs in this order:
 1. `STEP_START` – refresh indexes, reset per-step resources, and run terminal guards
 2. `ACTION` – inject agent input and AI intents
 3. `RESOLVE` – resolve movement, overlap, interaction, damage, objectives, and score
-4. `STEP_END` – tick clocks/status and evaluate terminal conditions
+4. `STEP_END` – tick clocks/status and evaluate end-of-step loss rules
 5. `CLEANUP` – remove entities marked for lifecycle cleanup
 6. `FINALIZE` – update observation resources for env/app consumers
 
@@ -156,6 +157,8 @@ Entities are integer IDs, components live in typed stores, structural mutations 
 
 **Objectives**: `exit`, `collect`, `unlock`, `push`. Pass multiple objectives, for example `("collect", "exit")`, to require all of them.
 
+**Loss Rules**: `loss_agent_death()` and `loss_turn_limit()` are explicit app bundles. `default_bundles()` installs both.
+
 **Gym Env**: `Discrete(7)` actions, `(H,W,4)` RGBA image obs + info dict (agent health/effects/inventory, score, turn). Reward = delta score.
 
 ---
@@ -164,6 +167,7 @@ Entities are integer IDs, components live in typed stores, structural mutations 
 
 - **Movement**: Add a focused movement plugin that emits or resolves movement intents.
 - **Objective**: Add a focused objective plugin that maintains its own objective state; the base objective plugin aggregates enabled objectives into terminal win state.
+- **Loss**: Add a focused `loss_*` plugin that maps one failure condition into terminal loss.
 - **Component**: Keep plugin-owned component dataclasses in that plugin.
 - **System**: Register systems in the relevant schedule with explicit ordering.
 - **Observation**: Add or extend observation plugins that write resources during `FINALIZE`.
@@ -184,7 +188,7 @@ grid_universe/
   core/                       # App, scheduler, world, commands, resources, messages, intents
   env.py                      # Gymnasium wrapper
   plugins/                    # Self-contained gameplay and observation plugins
-  examples/                   # maze.py, gameplay_levels.py, cipher_objective_levels.py
+  examples/                   # maze.py, gameplay_worlds.py, cipher_objective_worlds.py
   assets/                     # Texture packs
 tests/, docs/, scripts/
 ```

@@ -1,14 +1,7 @@
 from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_exit,
-    create_monster,
-    create_wall,
-)
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.builder import WorldBuilder
 from grid_universe.plugins.observation_grid.resources import GridObservation
 from grid_universe.plugins.ai_greedy_chase.components import GreedyChase
 from grid_universe.plugins.ai_path_chase.components import PathChase
@@ -18,31 +11,19 @@ from grid_universe.plugins.position.components import Position
 from tests.environment.helpers import env_world
 
 
-def _ai_level(seed: int = 3) -> World:
-    gridstate = GridState(
-        7,
-        5,
-        movement="cardinal",
-        objectives=("exit",),
-        seed=seed,
-        turn_limit=10,
-        step_cost=0,
-    )
-    agent = create_agent(health=20)
-    gridstate.add((4, 2), agent)
-    gridstate.add((1, 2), create_monster(damage=1, greedy_chase_target=agent))
-    gridstate.add((0, 2), create_monster(damage=1, path_chase_target=agent))
-    gridstate.add(
-        (2, 0),
-        create_monster(damage=1, patrol_direction="right", patrol_speed=2),
-    )
-    gridstate.add((1, 2), create_wall())
-    gridstate.add((6, 4), create_exit())
-    return to_world(gridstate)
+def _ai_world(seed: int = 3) -> World:
+    builder = WorldBuilder(7, 5).with_seed(seed).with_turn_limit(10)
+    agent = builder.add_agent((4, 2), health=20).last_entity_id
+    builder.add_monster((1, 2), damage=1, greedy_chase=agent)
+    builder.add_monster((0, 2), damage=1, path_chase=agent)
+    builder.add_monster((2, 0), damage=1, patrol_direction="right", patrol_speed=2)
+    builder.add_wall((1, 2))
+    builder.add_exit((6, 4))
+    return builder.build()
 
 
 def test_grid_env_ai_plugins_move_on_wait() -> None:
-    env = GridUniverseEnv(initial_state_fn=_ai_level, observation_type="grid")
+    env = GridUniverseEnv(initial_state_fn=_ai_world, observation_type="grid")
     env.reset()
 
     obs, reward, terminated, truncated, _ = env.step(Action.WAIT)

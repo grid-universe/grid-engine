@@ -1,9 +1,7 @@
 import pytest
 
 from grid_universe.env import Action
-from grid_universe.gridstate.entity import Entity
-from grid_universe.gridstate.factories import create_agent, create_wall
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.builder import WorldBuilder
 from grid_universe.plugins.appearance.components import Appearance
 from grid_universe.plugins.position.components import Position
 from grid_universe.plugins.score.components import Cost, Reward
@@ -11,7 +9,7 @@ from grid_universe.plugins.score.components import Cost, Reward
 from tests.environment.helpers import (
     assert_env_observation,
     env_agent_position,
-    env_from_gridstate,
+    env_from_builder,
     observed_world,
 )
 
@@ -20,25 +18,16 @@ from tests.environment.helpers import (
 def test_env_score_tile_playthrough_applies_current_tile_after_blocked_move(
     observation_type: str,
 ) -> None:
-    gridstate = GridState(
-        4,
-        1,
-        movement="cardinal",
-        objectives=("exit",),
-        turn_limit=10,
-        step_cost=2,
-    )
-    gridstate.add((0, 0), create_agent())
-    gridstate.add(
+    builder = WorldBuilder(4, 1).with_turn_limit(10).with_step_cost(2)
+    builder.add_agent((0, 0))
+    builder.add(
         (1, 0),
-        Entity(
-            appearance=Appearance("coin", priority=4),
-            reward=Reward(8),
-            cost=Cost(3),
-        ),
+        Appearance("coin", priority=4),
+        Reward(8),
+        Cost(3),
     )
-    gridstate.add((2, 0), create_wall())
-    env = env_from_gridstate(gridstate, observation_type)
+    builder.add_wall((2, 0))
+    env = env_from_builder(builder, observation_type)
 
     obs, reward, terminated, truncated, _ = env.step(Action.RIGHT)
 

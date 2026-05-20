@@ -21,6 +21,7 @@ def test_exit_objective_emits_win_when_agent_reaches_exit() -> None:
 
 def test_exit_objective_ignores_messages_when_disabled() -> None:
     world = make_world()
+    world.resources.set(ExitObjectiveState, ExitObjectiveState(enabled=False))
     add_entity(world, Position(0, 0), Agent())
     add_entity(world, Position(0, 0), Exit())
     detect_overlap_system(world)

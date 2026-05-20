@@ -1,17 +1,11 @@
 from grid_universe.env import Action
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_hazard,
-    create_immunity_effect,
-    create_phasing_effect,
-    create_wall,
-)
 from grid_universe.plugins.effect_immunity.components import Immunity
 from grid_universe.plugins.effect_phasing.components import Phasing
 from grid_universe.plugins.effect.components import TimeLimit, UsageLimit
+from grid_universe.plugins.appearance.components import Appearance
+from grid_universe.plugins.effect_immunity.components import GrantsImmunity
 
 from tests.integration.helpers import (
-    entity_id,
     grid,
     health_of,
     position_of,
@@ -22,15 +16,12 @@ from tests.integration.helpers import (
 
 
 def test_time_limited_phasing_powerup_expires_and_is_cleaned_up() -> None:
-    gridstate = grid(4, 1)
-    agent = create_agent()
-    phasing = create_phasing_effect(time=2)
-    wall = create_wall()
-    gridstate.add((0, 0), agent)
-    gridstate.add((0, 0), phasing)
-    gridstate.add((1, 0), wall)
+    builder = grid(4, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    builder.add_phasing((0, 0), time=2)
+    builder.add_wall((1, 0))
 
-    world = world_from(gridstate)
+    world = world_from(builder)
     world = step_agent(world, agent, Action.PICK_UP)
     effect_id = next(iter(status_effects_of(world, agent)))
 
@@ -46,17 +37,13 @@ def test_time_limited_phasing_powerup_expires_and_is_cleaned_up() -> None:
 
 
 def test_unlimited_and_usage_limited_immunity_stack_independently() -> None:
-    gridstate = grid(4, 1)
-    agent = create_agent(health=10)
-    unlimited = create_immunity_effect()
-    limited = create_immunity_effect(usage=1)
-    hazard = create_hazard("spikes", damage=3)
-    gridstate.add((0, 0), agent)
-    gridstate.add((0, 0), unlimited)
-    gridstate.add((0, 0), limited)
-    gridstate.add((1, 0), hazard)
+    builder = grid(4, 1)
+    agent = builder.add_agent((0, 0), health=10).last_entity_id
+    builder.add_immunity((0, 0))
+    builder.add_immunity((0, 0), usage=1)
+    builder.add_hazard((1, 0), "spikes", damage=3)
 
-    world = world_from(gridstate)
+    world = world_from(builder)
     world = step_agent(world, agent, Action.PICK_UP)
     effect_ids = status_effects_of(world, agent)
 
@@ -75,15 +62,12 @@ def test_unlimited_and_usage_limited_immunity_stack_independently() -> None:
 
 
 def test_powerups_with_expired_limits_are_not_granted() -> None:
-    gridstate = grid(3, 1)
-    agent = create_agent()
-    expired_time = create_phasing_effect(time=0)
-    expired_usage = create_immunity_effect(usage=-2)
-    gridstate.add((0, 0), agent)
-    gridstate.add((0, 0), expired_time)
-    gridstate.add((0, 0), expired_usage)
+    builder = grid(3, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    expired_time = builder.add_phasing((0, 0), time=0).last_entity_id
+    expired_usage = builder.add_immunity((0, 0), usage=-2).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.PICK_UP)
+    world = step_agent(world_from(builder), agent, Action.PICK_UP)
 
     assert status_effects_of(world, agent) == set()
     assert position_of(world, expired_time) is None
@@ -91,31 +75,28 @@ def test_powerups_with_expired_limits_are_not_granted() -> None:
 
 
 def test_non_collectible_powerup_is_not_granted() -> None:
-    gridstate = grid(3, 1)
-    agent = create_agent()
-    powerup = create_immunity_effect()
-    powerup.collectible = None
-    gridstate.add((0, 0), agent)
-    gridstate.add((0, 0), powerup)
+    builder = grid(3, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    powerup = builder.add(
+        (0, 0),
+        Appearance(name="shield", icon=True, priority=4),
+        GrantsImmunity(),
+    ).last_entity_id
 
-    world = step_agent(world_from(gridstate), agent, Action.PICK_UP)
+    world = step_agent(world_from(builder), agent, Action.PICK_UP)
 
     assert status_effects_of(world, agent) == set()
     assert position_of(world, powerup) == (0, 0)
 
 
 def test_status_effects_are_isolated_between_agents() -> None:
-    gridstate = grid(5, 1)
-    first_agent = create_agent()
-    second_agent = create_agent()
-    immunity = create_immunity_effect(usage=2)
-    phasing = create_phasing_effect(time=2)
-    gridstate.add((0, 0), first_agent)
-    gridstate.add((0, 0), immunity)
-    gridstate.add((2, 0), second_agent)
-    gridstate.add((2, 0), phasing)
+    builder = grid(5, 1)
+    first_agent = builder.add_agent((0, 0)).last_entity_id
+    second_agent = builder.add_agent((2, 0)).last_entity_id
+    builder.add_immunity((0, 0), usage=2)
+    builder.add_phasing((2, 0), time=2)
 
-    world = world_from(gridstate)
+    world = world_from(builder)
     world = step_agent(world, first_agent, Action.PICK_UP)
     world = step_agent(world, second_agent, Action.PICK_UP)
 
@@ -133,17 +114,14 @@ def test_status_effects_are_isolated_between_agents() -> None:
 
 
 def test_phasing_effect_applies_on_first_move_after_pickup() -> None:
-    gridstate = grid(3, 1)
-    agent = create_agent()
-    phasing = create_phasing_effect(time=2)
-    wall = create_wall()
-    gridstate.add((0, 0), agent)
-    gridstate.add((0, 0), phasing)
-    gridstate.add((1, 0), wall)
+    builder = grid(3, 1)
+    agent = builder.add_agent((0, 0)).last_entity_id
+    phasing = builder.add_phasing((0, 0), time=2).last_entity_id
+    builder.add_wall((1, 0))
 
-    world = world_from(gridstate)
+    world = world_from(builder)
     world = step_agent(world, agent, Action.PICK_UP)
     world = step_agent(world, agent, Action.RIGHT)
 
     assert position_of(world, agent) == (1, 0)
-    assert entity_id(phasing) not in world.entities
+    assert phasing not in world.entities

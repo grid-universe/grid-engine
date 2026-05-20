@@ -3,5 +3,5 @@ from dataclasses import dataclass
 
 @dataclass
 class UnlockObjectiveState:
-    enabled: bool = False
+    enabled: bool = True
     satisfied: bool = False

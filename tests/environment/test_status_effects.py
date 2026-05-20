@@ -3,14 +3,7 @@ import pytest
 from grid_universe.env import Action
 from grid_universe.core.world import World
 from grid_universe.env import GridUniverseEnv
-from grid_universe.gridstate.convert import to_world
-from grid_universe.gridstate.factories import (
-    create_agent,
-    create_door,
-    create_exit,
-    create_phasing_effect,
-)
-from grid_universe.gridstate.gridstate import GridState
+from grid_universe.builder import WorldBuilder
 from grid_universe.plugins.position.components import Position
 
 from tests.environment.helpers import (
@@ -23,21 +16,13 @@ from tests.environment.helpers import (
 )
 
 
-def _phasing_image_level(seed: int = 2) -> World:
-    gridstate = GridState(
-        3,
-        1,
-        movement="cardinal",
-        objectives=("exit",),
-        seed=seed,
-        turn_limit=10,
-        step_cost=0,
-    )
-    gridstate.add((0, 0), create_agent())
-    gridstate.add((0, 0), create_phasing_effect(usage=1))
-    gridstate.add((1, 0), create_door("missing"))
-    gridstate.add((2, 0), create_exit())
-    return to_world(gridstate)
+def _phasing_image_world(seed: int = 2) -> World:
+    builder = WorldBuilder(3, 1).with_seed(seed).with_turn_limit(10)
+    builder.add_agent((0, 0))
+    builder.add_phasing((0, 0), usage=1)
+    builder.add_door((1, 0), "missing")
+    builder.add_exit((2, 0))
+    return builder.build()
 
 
 @pytest.mark.parametrize("observation_type", ["grid", "image"])
@@ -45,7 +30,7 @@ def test_env_phasing_playthrough_observes_effect_and_win(
     observation_type: str,
 ) -> None:
     env = GridUniverseEnv(
-        initial_state_fn=_phasing_image_level,
+        initial_state_fn=_phasing_image_world,
         observation_type=observation_type,
         render_resolution=60,
     )

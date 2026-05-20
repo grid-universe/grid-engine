@@ -19,7 +19,10 @@ from grid_universe.plugins.overlap.plugin import OverlapPlugin
 
 
 class DamagePlugin(DeclarativePlugin):
-    dependencies: ClassVar[tuple[PluginType, ...]] = (MetadataPlugin, OverlapPlugin)
+    dependencies: ClassVar[tuple[PluginType, ...]] = (
+        MetadataPlugin,
+        OverlapPlugin,
+    )
 
     resources: ClassVar[tuple[ResourceType, ...]] = (
         DamageHitPairs,
